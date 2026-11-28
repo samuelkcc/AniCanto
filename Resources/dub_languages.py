@@ -96,7 +96,8 @@ def track_cues(cues,language):
         from output_language import field
         key=field(language)
         for c in result:
-            if c.get('enabled',True) and not c.get(key,'').strip() and not c.get(key+'GenerationFailed'):raise ValueError(LANGUAGES[language][0]+'配音稿未完成，請先準備及批核台詞。')
+            preserve=c.get('preserveOriginalSpeech') and (c.get('originalSpeechReason')=='confirmed-source-song' or c.get('sourceClockFallback')=='incomplete-source-pcm' or c.get('sourcePolicyBlocked'))
+            if c.get('enabled',True) and not c.get(key,'').strip() and not c.get(key+'GenerationFailed') and not preserve:raise ValueError(LANGUAGES[language][0]+'配音稿未完成，請先準備及批核台詞。')
             c['sourceCantonese']=c.get('cantonese','')
             c['cantonese']=c.get(key,'')
             c['captionText']=c.get(key+'CaptionText') or c.get(key,'')

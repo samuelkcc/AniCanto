@@ -84,7 +84,7 @@ def build_cues(segments, spans, captions, duration, offset=0):
         if segment.get('sourceClockRecoveryIncomplete') and not segment.get('words'):
             a,b=segment['start'],segment['end'];hints=[c['text'] for c in captions if c['end']>a and c['start']<b]
             cues.append(dict(start=a,end=b,text='',japanese='',cantonese='',enabled=True,subtitleHint=' ／ '.join(hints),
-                sourceClockUnconfirmed=True,sourceClockFallback='unconfirmed-audio-window',sourceClockOriginal=segment.get('sourceClockOriginal'),
+                sourceClockUnconfirmed=True,sourceClockFallback='incomplete-source-pcm' if segment.get('incompletePCM') else 'unconfirmed-audio-window',sourceClockOriginal=segment.get('sourceClockOriginal'),
                 preserveOriginalSpeech=True,originalSpeechReason='uncertain-source-clock',timingSource='unconfirmed-audio-window',
                 reviewNote='局部原聲仍未確認；此為音訊覆核區間，不代表逐字發聲時間。'))
     for words in groups:
@@ -233,12 +233,13 @@ def analyze(cfg,job,captions,run,emit):
     if saved.get('key')!=key:
         emit('日語原聲','按原裝中文字幕時段辨識日語同逐字時間。' if chinese else '未有中文字幕；按原片音軌辨識日語同逐字時間。',.21)
         raw=run([cfg['ffmpeg'],'-v','error','-i',path,'-f','f32le','pipe:1'])
-        audio=np.frombuffer(raw,dtype=np.float32)
+        from source_pcm_windows import checked
+        audio,verified_windows,unknown=checked(cfg,job,raw,run)
         options=dict(threshold=.3,min_speech_duration_ms=100,min_silence_duration_ms=220,speech_pad_ms=120)
         spans=get_speech_timestamps(audio,VadOptions(**options))
         spans=[dict(start=s['start']/16000,end=s['end']/16000) for s in spans]
         voice_audio=None
-        if cfg.get('dialoguePath'):
+        if cfg.get('dialoguePath') and not unknown and not cfg.get('_sourceSeparationFallback'):
             voice=run([cfg['ffmpeg'],'-v','error','-i',cfg['dialoguePath'],'-ar','16000','-ac','1','-f','f32le','pipe:1'])
             voice_audio=np.frombuffer(voice,dtype=np.float32)
             voice_spans=get_speech_timestamps(voice_audio,VadOptions(**dict(options,threshold=.15)))
@@ -246,19 +247,25 @@ def analyze(cfg,job,captions,run,emit):
         if chinese:
             # Do not repeatedly re-listen to songs/effects without source captions.
             spans=merge_spans([dict(start=max(s['start'],c['start']),end=min(s['end'],c['end'])) for s in spans for c in chinese if min(s['end'],c['end'])>max(s['start'],c['start'])])
-        model=load_whisper(cfg,job,emit)
+        listen_windows=caption_windows
+        if unknown:
+            listen_windows=merge_ranges([dict(start=max(a['start'],b['start']),end=min(a['end'],b['end']))
+                for a in verified_windows for b in (caption_windows or verified_windows)])
         # Preserve the whole original waveform. Filtering first discarded the
         # first 13 seconds of voiced dialogue in the anime regression sample.
-        transcribe_options=dict(clip_timestamps=[t for r in caption_windows for t in (r['start'],r['end'])]) if caption_windows else {}
-        segments,_=model.transcribe(audio,language=cfg.get('sourceLanguage','ja'),word_timestamps=True,vad_filter=False,
-                                    condition_on_previous_text=False,beam_size=5,**transcribe_options)
+        transcribe_options=dict(clip_timestamps=[t for r in listen_windows for t in (r['start'],r['end'])]) if listen_windows else {}
+        segments=[]
+        if not unknown or listen_windows:
+            model=load_whisper(cfg,job,emit)
+            segments,_=model.transcribe(audio,language=cfg.get('sourceLanguage','ja'),word_timestamps=True,vad_filter=False,
+                                        condition_on_previous_text=False,beam_size=5,**transcribe_options)
         rows=[]
         for s in timed_segments(segments,cfg['duration'],emit):
             rows.append(dict(start=float(s.start),end=float(s.end),text=s.text,
                 words=[dict(start=float(w.start),end=float(w.end),word=w.word,probability=float(w.probability)) for w in (s.words or [])]))
         # Recheck locally when separation exposes a voiced passage missed in the
         # original music-heavy mix. Caption text is only an existence hint here.
-        if spans and not one_pass(cfg):
+        if spans and not unknown and not one_pass(cfg):
             recovery_audio=voice_audio if voice_audio is not None else audio
             gaps=uncovered_spans(spans,rows)
             if gaps: emit('日語原聲','覆核原聲遺漏片段。',.28,workID='japanese-coverage',workCompleted=0,workTotal=len(gaps))
@@ -285,20 +292,22 @@ def analyze(cfg,job,captions,run,emit):
                 emit('日語原聲',f'已覆核 {gap_index+1}/{len(gaps)} 段遺漏候選。',.28,workID='japanese-coverage',workCompleted=gap_index+1,workTotal=len(gaps))
             rows.sort(key=lambda s:s['start'])
         cfg['_sourceClockModelRevision']=choice(variant)['revision']
-        rows=__import__('source_clock_recovery').repair(model,audio,rows,cfg,job,emit)
-        from source_timing_review import repair as repair_source_clock
-        cfg['_sourceClockModelRevision']=choice(variant)['revision']
-        # Corroborate the abnormal original word clock against that same
-        # original waveform; separation may itself truncate quiet speech.
-        rows=repair_source_clock(model,audio,spans,rows,cfg,job,emit)
-        from source_fragment_repair import repair as repair_fragments
-        rows=repair_fragments(model,audio,rows,cfg,job,emit)
-        saved=dict(key=key,segments=rows,spans=spans,actualCompute=getattr(model,'chosen',dict(backend='cpu',id=variant)))
+        if unknown:
+            # A short read does not tell us where inside that interval the samples are missing.
+            rows=[row for row in rows if not any(row['start']<r['end'] and row['end']>r['start'] for r in unknown)]
+            rows.extend(dict(window,text='',words=[],sourceClockRecoveryIncomplete=True,incompletePCM=True) for window in unknown)
+        else:
+            rows=__import__('source_clock_recovery').repair(model,audio,rows,cfg,job,emit)
+            from source_timing_review import repair as repair_source_clock
+            rows=repair_source_clock(model,audio,spans,rows,cfg,job,emit)
+            from source_fragment_repair import repair as repair_fragments
+            rows=repair_fragments(model,audio,rows,cfg,job,emit)
+        saved=dict(key=key,segments=rows,spans=spans,unknownPCM=unknown,actualCompute=getattr(model,'chosen',dict(backend='cpu',id=variant)))
         if __import__('caption_only').enabled(cfg) and voice_audio is not None:
             saved['noDialogueEvidence']=dict(complete=True,dualInput=abs(len(voice_audio)-len(audio))<=800,sourceSHA256=hashlib.sha256(path.read_bytes()).hexdigest(),stemSHA256=hashlib.sha256(Path(cfg['dialoguePath']).read_bytes()).hexdigest(),startOffset=cfg.get('startOffset',0))
         atomic_json(cache,saved)
     cues=build_cues(saved['segments'],saved['spans'],captions,cfg['duration'],cfg.get('startOffset',0))
-    if one_pass(cfg):
+    if one_pass(cfg) and not saved.get('unknownPCM'):
         cues=__import__('caption_gap445').corroborate(model,audio,cfg,job,cues,captions,variant,atomic_json,emit)
     del model
     if not cues: raise ValueError('原片未辨識到有效日語，請檢查音軌同開始位置；未改用 OCR 碎句配音。')

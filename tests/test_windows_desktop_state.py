@@ -55,7 +55,7 @@ class DesktopStateTests(unittest.TestCase):
    request=store.submit(row);before=request.read_bytes();row['status']='paused'
    store.mode='expert';store.settings['selectedEngines']=['cosyvoice3'];store.language_default('zh-HK')
    self.assertEqual(store.submit(row),request);self.assertEqual(request.read_bytes(),before)
-   self.assertEqual(read(request)['dubLanguages'],['yue','en']);self.assertEqual(store.settings['dubLanguages'],['yue'])
+   self.assertEqual(read(request)['dubLanguages'],['en']);self.assertEqual(store.settings['dubLanguages'],['yue'])
    self.assertEqual(read(request)['selectedEngines'],['drama3'])
  def test_restart_changes_only_running_queue_rows_to_paused(self):
   with tempfile.TemporaryDirectory() as tmp:

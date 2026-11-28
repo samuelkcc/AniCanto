@@ -33,7 +33,7 @@ def decision(c,original,stem,cfg):
 
 def apply(cfg,job,cues,run,emit):
     targets=[c for c in cues if candidate(c,cfg) and c.get('enabled',True) and not c.get('preserveOriginalSpeech') and not any(c.get(k) for k in ('cantonese','english','mandarin','editorAudio'))]
-    if not targets or not cfg.get('preserveNonverbal') or not cfg.get('dialoguePath'):return cues
+    if not targets or not cfg.get('preserveNonverbal') or not cfg.get('dialoguePath') or cfg.get('_sourceSeparationFallback'):return cues
     original=Path(job)/'japanese-original.wav'
     if not original.is_file():return cues
     try:

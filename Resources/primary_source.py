@@ -232,6 +232,16 @@ def prepare(w,cfg,job,cues):
  # never asked to translate the same caption twice.
  for keys in [window for component in components for window in allocation_windows(component,owners)]:
   fallback=False
+  if len(keys)>MAX_ALLOCATION_TURNS:
+   # A caption chain without a clean split cannot be assigned safely to individual turns.
+   # Keep the source for those turns, then continue with the other components.
+   for key in keys:
+    index=int(key);cue=cues[index]
+    cue.update(sourcePolicyBlocked=True,preserveOriginalSpeech=True,originalSpeechReason='subtitle-allocation-unconfirmed')
+    cue['primarySource']['status']='unresolved'
+    cue['reviewNote']=(cue.get('reviewNote','')+' 字幕橫跨太多原聲時段，已保留原聲及完整字幕，請核對。').strip()
+    unresolved.append(index+1)
+   continue
   selected={cid:by_id[cid] for cid,ids in owners.items() if set(ids)&set(keys)}
   if len(keys)==1:
    mapping={keys[0]:dict(text=' '.join(row['text'] for row in selected.values()),ids=list(selected))}

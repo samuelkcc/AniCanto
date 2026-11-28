@@ -27,4 +27,9 @@ def normalize(cfg, cue, text, language):
     from primary_source import content, authored
     # Chinese captions remain the primary text. Do not reinterpret them as Japanese.
     source_language = 'zh' if authored(cue) else cfg.get('sourceLanguage', 'ja')
-    return names(text, content(cue), source_language, language)
+    source=content(cue)
+    result=names(text,source,source_language,language)
+    if language=='yue':
+        from hk_spoken_style import source_weather
+        result=source_weather(cfg,result,source,cue.get('primarySource',{}).get('language') or source_language)
+    return result

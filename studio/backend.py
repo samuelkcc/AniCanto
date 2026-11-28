@@ -119,8 +119,14 @@ class Studio:
         if running and self.store.selected!=running['id']:
             self.store.selected=running['id'];self.store.save()
         selected=next((r for r in self.store.queue if r['id']==self.store.selected),None)
+        frozen_opening=None
+        if selected and selected.get('status') in ('running','paused') and selected.get('request'):
+            frozen=read(Path(selected['request']), None)
+            if isinstance(frozen,dict):
+                frozen_opening={key:frozen.get(key,default) for key,default in
+                    (('autoSkipOP',True),('translateOPED',False),('openingDetectionMinutes',5),('fullFilmSinging',False))}
         return dict(schemaVersion=1,language=self.store.language,mode=self.store.mode,settings=self.store.settings,productionSettings=self.store.settings_for(selected),
-            queue=[presentation(self.root,r,self.store.settings.get('exportFolder','')) for r in self.store.queue],selected=self.store.selected,ui=self.store.ui,storage=str(self.root),platform=self.platform,useTermsAccepted=accepted(self.root))
+            frozenOpeningPolicy=frozen_opening,queue=[presentation(self.root,r,self.store.settings.get('exportFolder','')) for r in self.store.queue],selected=self.store.selected,ui=self.store.ui,storage=str(self.root),platform=self.platform,useTermsAccepted=accepted(self.root))
 
     def review_path(self,row):
         path=Path(row.get('review') or Path(row.get('job','/nonexistent'))/'review.json').resolve()
@@ -382,6 +388,9 @@ class Studio:
             patch=p.get('settings',{})
             if not isinstance(patch,dict) or set(patch)-SETTING_KEYS:raise ValueError('Unsupported production setting.')
             patch=dict(patch)
+            explicit_language=not target and 'dubLanguages' in patch
+            if not target and p.get('language') is not None and not explicit_language and not self.store.ui.get('explicitDubbingLanguage'):
+                patch['dubLanguages']=defaults(p['language'])['dubLanguages']
             if target and set(patch)&__import__('production_scope').GLOBAL_ONLY:raise ValueError('This setting applies globally.')
             # Since work_modes revision 2 there is one work mode. Basic and Expert
             # differ only in which controls are shown.
@@ -389,7 +398,7 @@ class Studio:
             if patch.get('normalRepairPolicy','missing-only') not in ('missing-only','verified'):raise ValueError('Unknown normal repair policy.')
             if patch.get('speechAcceleration','auto') not in ('auto','cpu'):raise ValueError('Unknown speech acceleration mode.')
             if patch.get('independentAsrBackend','auto') not in ('auto','mlx','cpu'):raise ValueError('Unknown independent ASR backend.')
-            if (any(k in patch and patch[k]!=base.get(k) for k in ('productionMode','workMode','fullAIReview','aiAutoFix','limitSpeechDuration','contentChecks','repairExcessiveAudibleOverlap','skipNonDialogueCaptions','translationTextReview','safeEndpointCheck','analyzeBackgroundGaps'))
+            if (any(k in patch and patch[k]!=base.get(k) for k in ('productionMode','workMode','fullAIReview','aiAutoFix','limitSpeechDuration','contentChecks','repairExcessiveAudibleOverlap','skipNonDialogueCaptions','translationTextReview','safeEndpointCheck','analyzeBackgroundGaps','fullFilmSinging'))
                     and any(r.get('status')=='running' and r.get('request') for r in self.store.queue)):
                 raise ValueError('Production mode is locked until processing finishes.')
             if 'failedVoicePolicy' in patch and any(r.get('status')=='running' and r.get('request') for r in self.store.queue):
@@ -435,7 +444,9 @@ class Studio:
             from subtitle_policy import configure as subtitle_policy
             subtitle_policy(cfg)
             if target:target['productionSettings']=__import__('production_scope').snapshot(cfg)
-            else:self.store.settings=cfg
+            else:
+                self.store.settings=cfg
+                if explicit_language:self.store.ui['explicitDubbingLanguage']=True
             if isinstance(p.get('ui'),dict):self.store.ui.update(p['ui'])
             self.store.save();return self.state()
         if op=='add':

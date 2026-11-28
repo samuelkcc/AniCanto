@@ -2,7 +2,16 @@
 
 > Language standard: English, ASD-STE100 style. See docs/DOCUMENTATION-STANDARD.md.
 
-## Decision
+## Archive and approval
+
+Samuel set the archive procedure on 2026-11-27. Apply it before the historical procedures on this page.
+Select obsolete files by verified dependency and build identity. Move approved obsolete project files to `Archive/`.
+Keep old project inputs and the original path in the move receipt. Preserve matching source and required recovery materials.
+Use retention scans in report mode. Keep a generated item in place when the tool cannot archive it safely.
+Samuel must approve deletion of the exact archive item. Earlier retention rules identify old items for review.
+Use the project `temp/` for temporary files. Keep unique source, required assets and evidence at their recorded project paths.
+
+## Earlier retention limits
 
 Samuel changed generated-build retention on 2026-11-18.
 Keep only the latest desktop build version and the latest iOS/iPadOS build version.
@@ -10,6 +19,7 @@ This rule replaces the previous five-version budget.
 Remove obsolete generated App bundles, archives, installation packages and compiler caches.
 Keep source, records, required assets, matching-source and relink materials, installed models and owner data.
 Keep App Store and TestFlight state records even when their obsolete local packages are removed.
+Keep the complete frozen mobile release source outside `.build`. Keep its private backup and verification record. See `MOBILE-RECOVERY.md`.
 A protected source parent must not protect obsolete generated children.
 
 Samuel changed the storage rule on 2026-11-06.

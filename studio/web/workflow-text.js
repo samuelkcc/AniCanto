@@ -17,7 +17,12 @@ export function workerText(text,language,stage=false){
  return stage?'Processing':'Worker diagnostic received; see Detailed process log for the original text.';
 }
 export function projectWarning(text,language){
- if(language==='zh-HK'||!cjk.test(String(text||'')))return String(text||'');
+ text=String(text||'');
+ if(language==='zh-HK')return text;
+ if(language==='zh-CN')return '转换需要检查。请打开校对报告查看原因，并在终端查看详细记录。';
+ if(language==='ja')return '変換結果の確認が必要です。校正レポートで原因を、ターミナルで詳細ログを確認してください。';
+ if(!cjk.test(text))return text;
+ if(text.includes('人聲分離超過進度等待上限'))return 'Voice separation stopped because it made no new progress. See the detailed process log.';
  const rows=[...String(text).matchAll(/對白覆蓋：([^·\n]+) · ([^—\n]+) — 有錄音 (\d+)\/(\d+)；缺聲 (\d+)/gu)];
  if(rows.length)return rows.map(m=>`${workerText(m[1].trim(),language)} · ${m[2].trim()} — recorded ${m[3]}/${m[4]}, missing ${m[5]}.`).join(' ')+' Open Review report for affected lines and recovery status.';
  return 'Dubbing needs attention. Open Review report for affected lines and recovery status.';

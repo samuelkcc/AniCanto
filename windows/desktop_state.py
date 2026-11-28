@@ -26,8 +26,8 @@ def write(path,value):
 
 def defaults(language='en'):
     return dict(animeTheme='studio',randomAnimeTheme=False,selectedEngines=['drama3'],ttsBackend='drama3',defaultAudioEngine='drama3',
-        dubLanguages=['yue','en'] if language=='en' else ['yue'],includeOriginal=True,
-        subtitleModes=['yue','english','dual','original'] if language=='en' else ['yue','original'],subtitleSelection='automatic',
+        dubLanguages=['en'] if language=='en' else ['yue'],includeOriginal=True,
+        subtitleModes=['english','original'] if language=='en' else ['yue','original'],subtitleSelection='automatic',
         subtitleSource='embedded',batchAutoSubtitles=True,sourceWorkflow='auto',defaultSubtitleWorkflow='subtitles-speech',defaultOCRWorkflow='speech-ocr',workMode='performance',workModeRevision=__import__('work_modes').REVISION,fullAIReview=False,productionMode='fast',normalRepairPolicy='missing-only',independentAsrBackend='auto',speechAcceleration='auto',
         translationSource=COMBINED,roleAnalysisMode='independent',visualRoleAnalysisEnabled=False,translate=True,autoApprove=True,autoSpeakers=True,
         autoApproveSourceLanguage=True,keepOriginalNamePronunciation=False,
@@ -37,7 +37,7 @@ def defaults(language='en'):
         fillMissingVoiceScripts=True,requireCompleteDubbing=True,fallbackToRoleVoice=True,automaticAlternateVoice=False,preferFirstAudibleTake=True,
         failedVoicePolicy='first-take',automaticSystemVoice=False,
         separateBackground=True,independentReferences=True,voiceStyleMode='clone',
-        cantoneseLocale='yue-HK',maxNaturalCandidates=0,autoSkipOP=True,translateOPED=False,
+        cantoneseLocale='yue-HK',maxNaturalCandidates=0,autoSkipOP=True,translateOPED=False,openingDetectionMinutes=5,fullFilmSinging=False,
         burnOutputCaptions=False,startOffset=0,limit=0,mixOriginal=0,subtitleOutput='none')
 
 def restore_requested_drama(store,ready,small_capable):
@@ -67,6 +67,7 @@ class Store:
             if recover_running and row.get('status')=='running':row['status']='paused'
         self.selected=saved.get('selected');self.ui=saved.get('ui',{})
         self.ui.setdefault('interfaceLanguageInitialized',saved.get('language') in ('en','zh-HK','zh-CN','ja'))
+        self.ui.setdefault('explicitDubbingLanguage','dubLanguages' in saved.get('settings',{}))
         # The expanded AI exclusion policy requires a fresh opt-in for new jobs.
         marker=self.root/'migrations/caption-speech-opt-in-300.json'
         if not marker.exists():
@@ -93,9 +94,11 @@ class Store:
         self.save();write(marker,dict(previous=True,reason='AI repair became a user switch with default off'))
         return True
     def language_default(self,language):
-        # Welcome selection changes defaults for future jobs, never submissions.
+        # Welcome selection changes only an automatic preference for future jobs.
         self.language=language
-        self.settings.update({k:v for k,v in defaults(language).items() if k in ('dubLanguages','includeOriginal','subtitleModes')})
+        if not self.ui.get('explicitDubbingLanguage'):
+            self.settings['dubLanguages']=defaults(language)['dubLanguages']
+            __import__('subtitle_policy').configure(self.settings)
         self.save()
     def add(self,paths):
         for file in paths:
@@ -115,6 +118,7 @@ class Store:
         settings['sourcePolicyRevision']=source_revision
         settings['sourceAllocationRevision']=allocation_revision
         settings['deliveryPolicyRevision']=__import__('delivery_policy').REVISION
+        settings['exportPackageRevision']=__import__('export_packages').REVISION
         settings['workModeRevision']=__import__('work_modes').REVISION
         settings['speechDurationRevision']=__import__('speech_duration').REVISION
         settings['repairPermissionsRevision']=__import__('repair_permissions').REVISION
@@ -125,6 +129,7 @@ class Store:
         settings['captionSpeechGuardMaxWindows']=12
         settings['captionSpeechGuardBudgetSeconds']=600
         settings['hongKongStyleRevision']=__import__('hk_spoken_style').REVISION
+        settings['compactCantoneseRevision']=__import__('hk_spoken_style').COMPACT_REVISION
         settings['voiceReferencePaddingRevision']=__import__('independent_voices').PADDING_REVISION342
         settings['audioEdgeEnvelopeRevision']=__import__('pcm_mix').EDGE_REVISION
         settings['voiceReferenceIdentityRevision']=__import__('independent_voices').IDENTITY_REVISION379

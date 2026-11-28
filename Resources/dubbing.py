@@ -62,6 +62,16 @@ def _model_job_impl(cfg, action, request, emit):
   preserve_request(cfg,action,request)
 
 
+def advance_separation_watchdog(event, completed, last, emit):
+ if not isinstance(event,dict) or 'separationWindowsCompleted' not in event:return False
+ count=event['separationWindowsCompleted'];total=event.get('separationWindowsTotal')
+ if type(count) is int and type(total) is int and completed[0]<count<=total:
+  completed[0]=count;last[0]=time.monotonic()
+  emit('分離',f'人聲分離進度：{count/total:.0%}',componentProgress=count/total,
+       workID='voice-separation',workCompleted=count,workTotal=total)
+ return True
+
+
 def _run_model_job(cfg, action, request, emit):
  from runtime_paths import python_for
  request=dict(request,asrModel=cfg.get('asrModel'))
@@ -88,7 +98,7 @@ def _run_model_job(cfg, action, request, emit):
   p=subprocess.Popen([str(python),str(Path(__file__).with_name(script)),action,str(req)],stdout=subprocess.PIPE,stderr=errors,env=env,text=True)
   # A stalled model must not hold the queue indefinitely. Progress events reset
   # the deadline; termination is of this child only, not another user process.
-  last=[time.monotonic()];stalled=[False];finish_now=[False];finished=threading.Event()
+  last=[time.monotonic()];completed=[0];stalled=[False];finish_now=[False];finished=threading.Event()
   def watchdog():
    while not finished.wait(2):
     from normal_policy import finish_requested
@@ -101,16 +111,20 @@ def _run_model_job(cfg, action, request, emit):
      return
   threading.Thread(target=watchdog,daemon=True).start()
   for line in p.stdout:
-   last[0]=time.monotonic()
+   if action!='separate':last[0]=time.monotonic()
    try:
     event=json.loads(line)
+    if action=='separate' and advance_separation_watchdog(event,completed,last,emit):continue
+    if not isinstance(event,dict):continue
     if event.get('stage')=='錯誤': error=event['message']
     fields={key:event[key] for key in ('cueIndex','workID','workCompleted','workTotal','componentProgress','seconds') if event.get(key) is not None}
     if fields.get('workID')=='tts' and 'primaryGeneration' in request:fields['primaryGeneration']=bool(request['primaryGeneration'])
     emit(event['stage'],event['message'],event.get('progress'),**fields)
    except (json.JSONDecodeError,KeyError): pass
-  code=p.wait();finished.set()
-  if stalled[0]:raise RuntimeError('模型超過等待上限；已保存成功錄音，未完成片段列入摘要。')
+  p.stdout.close();code=p.wait();finished.set()
+  if stalled[0]:
+   if action=='separate':raise RuntimeError('人聲分離超過進度等待上限；未完成背景及對白音軌。')
+   raise RuntimeError('模型超過等待上限；已保存成功錄音，未完成片段列入摘要。')
  if finish_now[0]:return
  if code:
   from track_control import check
@@ -161,6 +175,31 @@ def validate_stems(cfg, folder, run, emit=None):
   if emit:emit('分離修正','已核對原音訊，自動對齊片尾長度；保留已完成嘅背景及對白音軌。',.18)
 
 
+class SeparationUnavailable(RuntimeError):
+ def __init__(self,source,cause):
+  super().__init__(str(cause))
+  self.source=source
+
+
+def separation_source(cfg,folder,video,identity,run):
+ from atomic_files import write_json
+ from tempfile import TemporaryDirectory
+ from separation_blocks import digest
+
+ source=folder/'original.wav';marker=folder/'source-pcm.json'
+ try:
+  record=json.loads(marker.read_text())
+  if record['identity']==identity and record['sha256']==digest(source):return source
+ except (FileNotFoundError,ValueError,TypeError,KeyError):pass
+ with TemporaryDirectory(prefix='source-',dir=folder) as temp:
+  staged=Path(temp)/'original.wav'
+  run([cfg['ffmpeg'],'-v','error','-y','-ss',str(cfg.get('startOffset',0)),'-i',video,'-map',f"0:{cfg['sourceAudioStream']}" if cfg.get('sourceAudioStream') is not None else '0:a:0','-t',str(cfg['duration']),'-vn','-af','apad','-ac','2','-ar','44100','-c:a','pcm_s16le',staged])
+  checksum=digest(staged)
+  staged.replace(source)
+ write_json(marker,dict(identity=identity,sha256=checksum))
+ return source
+
+
 def separate(cfg, run, emit):
  video=Path(cfg['video']);stat=video.stat()
  identity=[str(video.resolve()),stat.st_size,stat.st_mtime_ns,cfg.get('startOffset',0),cfg['duration'],REVISION,cfg.get('sourceAudioStream')]
@@ -174,14 +213,37 @@ def separate(cfg, run, emit):
   except (RuntimeError,ValueError,subprocess.CalledProcessError):pass
  if not ready:
   emit('分離','抽取所選片段，準備分離日語對白。',0.06)
-  source=folder/'original.wav'
-  run([cfg['ffmpeg'],'-v','error','-y','-ss',str(cfg.get('startOffset',0)),'-i',video,'-map',f"0:{cfg['sourceAudioStream']}" if cfg.get('sourceAudioStream') is not None else '0:a:0','-t',str(cfg['duration']),'-vn','-af','apad','-ac','2','-ar','44100','-c:a','pcm_s16le',source])
-  model_job(cfg,'separate',dict(storage=cfg['storage'],input=str(source),out=str(folder),device=cfg.get('separationDevice','mps')),emit)
-  validate_stems(cfg,folder,run,emit)
+  source=separation_source(cfg,folder,video,identity,run)
+  try:
+   model_job(cfg,'separate',dict(storage=cfg['storage'],input=str(source),out=str(folder),device=cfg.get('separationDevice','mps'),blocks=True),emit)
+   validate_stems(cfg,folder,run,emit)
+  except (RuntimeError,ValueError,subprocess.CalledProcessError) as error:
+   __import__('final_background445').mandatory(error,cfg)
+   if __import__('export_retry').terminal(error):raise
+   raise SeparationUnavailable(source,error) from error
  (folder/'complete.json').write_text(json.dumps(identity))
  __import__('final_background445').remember(cfg,folder)
  emit('背景已就緒','可獨立試聽背景軌，檢查音效同日語殘留。',0.18,background=str(bg),dialogue=str(dialogue))
  return bg,dialogue
+
+
+def prepare_conversion_separation(cfg,job,run,emit):
+ from atomic_files import write_json
+
+ notice=Path(job)/'source-separation-fallback.json'
+ try:
+  background,dialogue=separate(cfg,run,emit)
+ except SeparationUnavailable as error:
+  from track_control import check
+  check(cfg)
+  # Original audio is evidence for recognition and reference selection only.
+  # Final rendering uses the existing source-mix fallback instead of treating it as a stem.
+  cfg.update(backgroundPath='',dialoguePath=str(error.source),_sourceSeparationFallback=True)
+  write_json(notice,dict(state='source-mix',error=str(error)[:500],start=cfg.get('startOffset',0),duration=cfg['duration']))
+  emit('Background warning','Voice separation could not finish. Use the verified source audio and flag the result for review.')
+ else:
+  cfg.update(backgroundPath=str(background),dialoguePath=str(dialogue),_sourceSeparationFallback=False)
+  if notice.is_file():write_json(notice,dict(state='recovered'))
 
 
 def profile_for(cue,cfg):

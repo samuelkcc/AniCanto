@@ -61,7 +61,7 @@ def launch_spec(cfg, action, request):
 
 def run_model_job(cfg, action, request, emit):
     from track_control import check
-    from dubbing import model_error_detail
+    from dubbing import advance_separation_watchdog, model_error_detail
     request=dict(request,asrModel=cfg.get('asrModel'))
     if cfg.get('_trackControl'):request['_trackControl']=cfg['_trackControl']
     check(request)
@@ -78,7 +78,7 @@ def run_model_job(cfg, action, request, emit):
     if sys.platform=='win32':kwargs['creationflags']=subprocess.CREATE_NO_WINDOW
     with log.open('w',encoding='utf-8') as errors:
         process=subprocess.Popen([str(python),str(HERE/'shared_inference.py'),action,str(req)],stderr=errors,**kwargs)
-        last=[time.monotonic()];stalled=[False];done=threading.Event()
+        last=[time.monotonic()];completed=[0];stalled=[False];done=threading.Event()
         def watchdog():
             while not done.wait(1):
                 if time.monotonic()-last[0]>float(cfg.get('modelStallSeconds',600)):
@@ -89,9 +89,10 @@ def run_model_job(cfg, action, request, emit):
         threading.Thread(target=watchdog,daemon=True).start()
         try:
             for line in process.stdout:
-                last[0]=time.monotonic()
+                if action!='separate':last[0]=time.monotonic()
                 try:event=json.loads(line)
                 except ValueError:continue
+                if action=='separate' and advance_separation_watchdog(event,completed,last,emit):continue
                 if not isinstance(event,dict) or not event.get('stage'):continue
                 if event['stage']=='錯誤':error=event.get('message')
                 fields={k:event[k] for k in ('cueIndex','workID','workCompleted','workTotal','componentProgress') if event.get(k) is not None}
@@ -105,7 +106,9 @@ def run_model_job(cfg, action, request, emit):
                 process.terminate()
                 try:process.wait(timeout=10)
                 except subprocess.TimeoutExpired:process.kill();process.wait()
-        if stalled[0]:raise RuntimeError(f'Windows native model stalled; completed recordings retained. See {log}')
+        if stalled[0]:
+            if action=='separate':raise RuntimeError(f'Voice separation stopped after no new progress. See {log}')
+            raise RuntimeError(f'Windows native model stalled; completed recordings retained. See {log}')
     if code:
         check(request)
         raise RuntimeError(f'Native model exited {code}: {error or model_error_detail(log.read_text(errors="replace"))} (see {log})')

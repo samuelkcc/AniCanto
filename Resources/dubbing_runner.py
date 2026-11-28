@@ -73,6 +73,22 @@ def prepare_separator(root):
  emit('部署配音','背景分離模型已下載並通過 SHA-256 校驗。')
 
 
+def separation_progress(completed,total):
+ print(json.dumps(dict(separationWindowsCompleted=completed,separationWindowsTotal=total)),flush=True)
+
+
+def separation_windows(windows,report=separation_progress):
+ total=len(windows)
+ last_report=None
+ for completed,window in enumerate(windows,1):
+  yield window
+  now=time.monotonic()
+  if last_report is None or completed==total or now-last_report>=5:
+   # The model loop returns to this iterator only after it completes a window.
+   report(completed,total)
+   last_report=now
+
+
 def separate(cfg):
  root=Path(cfg['storage']); out=Path(cfg['out']);out.mkdir(parents=True,exist_ok=True)
  offline()
@@ -95,13 +111,30 @@ def separate(cfg):
  # Write model stems explicitly as stereo float WAV, preserving their levels.
  import soundfile as sf
  import numpy as np
- def write_stem(name,data):
-  data=np.asarray(data)
-  if data.ndim!=2 or data.shape[1]!=2 or not np.isfinite(data).all(): raise ValueError('分離模型輸出聲道／數值無效')
-  target=out/Path(name).name
-  tmp=target.with_suffix('.partial.wav');sf.write(tmp,data,44100,subtype='FLOAT');tmp.replace(target)
- separator.model_instance.write_audio=write_stem
- files=separator.separate(cfg['input'],{'Vocals':'dialogue','Instrumental':'background','other':'background'})
+ # The pinned MDXC loops report through this iterator. Keep the change in the model child.
+ from audio_separator.separator.architectures import mdxc_separator
+ original_progress=mdxc_separator.tqdm
+ def infer(source,destination,first=None,count=None,source_frames=None):
+  def write_stem(name,data):
+   data=np.asarray(data)
+   if data.ndim!=2 or data.shape[1]!=2 or not np.isfinite(data).all(): raise ValueError('分離模型輸出聲道／數值無效')
+   target=destination/Path(name).name
+   tmp=target.with_suffix('.partial.wav');sf.write(tmp,data,44100,subtype='FLOAT');tmp.replace(target)
+  separator.model_instance.write_audio=write_stem
+  def report(completed,total):
+   if first is None:separation_progress(completed,total)
+   else:separation_progress(first+count*completed//total,source_frames)
+  try:
+   mdxc_separator.tqdm=lambda windows:separation_windows(windows,report)
+   return separator.separate(str(source),{'Vocals':'dialogue','Instrumental':'background','other':'background'})
+  finally:
+   mdxc_separator.tqdm=original_progress
+ from separation_blocks import MINIMUM_FRAMES, separate as separate_blocks
+ source=Path(cfg['input'])
+ if cfg.get('blocks') and sf.info(source).frames>MINIMUM_FRAMES:
+  files=separate_blocks(source,out,MEL_SHA+':'+device,infer,separation_progress)
+ else:
+  files=infer(source,out)
  emit('分離','音軌已寫入，正在完成程序檢查。',files=files,seconds=round(time.monotonic()-started,2))
 
 

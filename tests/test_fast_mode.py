@@ -128,7 +128,13 @@ class FastModeTests(unittest.TestCase):
     def test_three_language_mux_preserves_mandarin_metadata_and_simplified_subtitles(self):
         self.check_one_pass_mux('fast',mandarin=True)
 
-    def check_one_pass_mux(self, mode,missing_script=False,preview=False,mandarin=False):
+    def test_new_submission_exports_all_dubs_with_optional_package_policy(self):
+        self.check_one_pass_mux('fast',mandarin=True,verified_packages=True)
+
+    def test_unavailable_separation_delivers_dubbing_and_reports_source_mix(self):
+        self.check_one_pass_mux('fast',verified_packages=True,separation_failed=True)
+
+    def check_one_pass_mux(self, mode,missing_script=False,preview=False,mandarin=False,verified_packages=False,separation_failed=False):
         from contextlib import ExitStack
         with tempfile.TemporaryDirectory() as folder,ExitStack() as stack:
             job=Path(folder);video=job/'source.mp4'
@@ -136,6 +142,9 @@ class FastModeTests(unittest.TestCase):
             bg=job/'background.wav';voice=job/'dialogue.wav'
             for path in (bg,voice):worker.run([FF,'-v','error','-y','-i',video,'-vn','-ar','24000','-ac','2','-c:a','pcm_s16le',path])
             cfg=dict(normalRepairPolicy="verified",productionMode=mode,video=str(video),storage=str(job/'storage'),ffmpeg=FF,ffprobe=PROBE,duration=3,ttsBackend='cosyvoice3',selectedEngines=['cosyvoice3'],dubLanguages=['yue','en'],includeOriginal=True,subtitleModes=['yue','english'],interfaceMode='simple',model='qwen',port=1,backgroundPath=str(bg),dialoguePath=str(voice),exportFolder=str(job/'export'))
+            if verified_packages:
+                from export_packages import REVISION
+                cfg['exportPackageRevision']=REVISION
             if mandarin:cfg.update(dubLanguages=['yue','zh','en'],subtitleModes=['yue','zh','english'])
             if preview:cfg.update(speechRatePolicy='natural',automaticRecovery=False)
             (job/'export').mkdir();(job/'storage').mkdir()
@@ -146,6 +155,10 @@ class FastModeTests(unittest.TestCase):
             original=copy.deepcopy(cues)
             worker.atomic_json(job/'cues.json',cues)
             meta=json.loads(worker.run([PROBE,'-v','error','-show_streams','-show_format','-of','json',video]))
+            if separation_failed:
+                cfg['separateBackground']=True
+                with patch('dubbing.separate',side_effect=dubbing.SeparationUnavailable(voice,RuntimeError('fixture model failed'))):
+                    dubbing.prepare_conversion_separation(cfg,job,worker.run,Mock())
             worker.atomic_json(job/'review.json',dict(config=cfg,meta=meta,cues=cues,status='approved'))
             def audio(cfg,folder,cues,run,emit):
                 paths=[]
@@ -168,7 +181,14 @@ class FastModeTests(unittest.TestCase):
                 stack.enter_context(patch(name,side_effect=AssertionError('Fast called '+name)))
             worker.render_review(dict(review=str(job/'review.json')))
             report=json.loads((job/'report.json').read_text())
+            if verified_packages:
+                self.assertEqual(report['exportPackagingWarnings'],[])
+                self.assertEqual(len(report['originalAudioStreams']),1)
             output=Path(report['exportedOutput']);self.assertTrue(output.is_file())
+            if separation_failed:
+                from review_notices import project
+                self.assertFalse(report['backgroundSeparated'])
+                self.assertEqual([item['code'] for item in project(job)],['source-separation-fallback'])
             self.assertEqual(report['qualityStatus'],'needs-review' if preview else 'targeted-checks-only' if mode=='normal' else 'not-checked-fast-mode')
             self.assertEqual(json.loads((job/'review.json').read_text())['status'],'complete')
             result=json.loads(worker.run([PROBE,'-v','error','-show_streams','-of','json',output]))

@@ -4,6 +4,7 @@ No model inference is mocked as a successful conversion. Native hardware
 acceptance remains separate from the desktop/data contract.
 """
 import copy,hashlib,importlib.util,json,sys,tempfile,unittest
+import subprocess
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
@@ -14,9 +15,17 @@ from desktop_state import write,read,defaults
 class SharedStudioTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)/'SamCantoSync';self.root.mkdir()
-        self.video=self.root/'日本語 episode.mp4';self.video.write_bytes(b'fixture source')
+        self.video=self.root/'日本語 episode.mp4'
+        resources=ROOT/'dist/AniCanto.app/Contents/Resources'
+        captions=Path(self.tmp.name)/'embedded.srt'
+        captions.write_text('1\n00:00:00,000 --> 00:00:01,000\n出發前準備好了。\n')
+        subprocess.run([str(resources/'bin/ffmpeg'),'-v','error','-f','lavfi','-i','color=s=16x16:r=1:d=1',
+                        '-f','lavfi','-i','sine=frequency=200:duration=1','-i',str(captions),'-c:v','mpeg4',
+                        '-c:a','aac','-c:s','mov_text','-metadata:s:a:0','language=jpn',
+                        '-metadata:s:s:0','language=zho',str(self.video)],check=True)
+        self.original_video=self.video.read_bytes()
         self.helper=self.root/'native-helper';self.helper.write_text('fixture executable')
-        self.app=Studio(self.root,ROOT/'Resources',platform='darwin',helper=self.helper)
+        self.app=Studio(self.root,resources,platform='darwin',helper=self.helper)
         from use_terms import document
         self.app.dispatch('accept-use-terms',dict(accepted=True,sha256=document()['sha256'],language='en'))
     def tearDown(self):self.tmp.cleanup()
@@ -58,7 +67,7 @@ class SharedStudioTests(unittest.TestCase):
         self.assertTrue(any(r['engine']=='wsyue' for r in choices))
     def test_both_views_share_one_setting_and_request(self):
         ident=self.add();self.app.dispatch('configure',dict(mode='expert',settings={'ttsBackend':'gpt-sovits-v2'}))
-        other=Studio(self.root,ROOT/'Resources',helper=self.helper)
+        other=Studio(self.root,self.app.shared,helper=self.helper)
         s=other.dispatch('configure',dict(mode='basic',settings={}))
         self.assertEqual(s['settings']['selectedEngines'],['gpt-sovits-v2'])
         spec=other.dispatch('start',{'id':ident});cfg=read(Path(spec['args'][-1]))
@@ -117,8 +126,8 @@ class SharedStudioTests(unittest.TestCase):
     def test_english_welcome_defaults_and_explicit_subtitle_choice(self):
         self.app.dispatch('configure',dict(language='zh-HK',settings={}))
         state=self.app.dispatch('configure',dict(language='en',settings={}))
-        self.assertEqual(state['settings']['dubLanguages'],['yue','en'])
-        self.assertEqual(state['settings']['subtitleModes'],['yue','english','dual','original']);self.assertTrue(state['settings']['includeOriginal'])
+        self.assertEqual(state['settings']['dubLanguages'],['en'])
+        self.assertEqual(state['settings']['subtitleModes'],['english','original']);self.assertTrue(state['settings']['includeOriginal'])
         self.assertEqual(self.app.dispatch('configure',dict(settings={'subtitleModes':['yue']}))['settings']['subtitleModes'],['yue'])
     def test_interface_language_does_not_change_production_languages(self):
         self.app.dispatch('configure',dict(settings={'dubLanguages':['yue'],'subtitleModes':['yue','original']}))
@@ -133,7 +142,8 @@ class SharedStudioTests(unittest.TestCase):
         self.app.dispatch('configure',dict(mode='basic',settings={}))
         cfg=read(Path(self.app.dispatch('start',dict(id=ident))['args'][-1]))
         self.assertEqual(cfg['subtitleModes'],['english','original'])
-        self.assertTrue(cfg['includeOriginal']);self.assertTrue(cfg['separateBackground'])
+        self.assertFalse(cfg['includeOriginal'],'Keep the explicit original-track opt-out in Basic')
+        self.assertTrue(cfg['separateBackground'])
         self.assertEqual(cfg['mixOriginal'],0);self.assertEqual(cfg['selectedEngines'],['drama3'])
         self.assertEqual(self.app.store.settings['subtitleModes'],[],'Basic projection overwrote expert preferences')
     def test_automatic_expert_defaults_follow_language_but_custom_choices_survive(self):
@@ -152,8 +162,8 @@ class SharedStudioTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Confirm'):self.app.dispatch('start',dict(id=ident))
         spec=self.app.dispatch('start',dict(id=ident,sourceConfirmed='source-token'))
         cfg=read(Path(spec['args'][-1]))
-        self.assertEqual(cfg['sourceLanguage'],'en');self.assertEqual(cfg['dubLanguages'],['yue','en'])
-        self.assertEqual(cfg['subtitleModes'],['yue','english','dual','original']);self.assertEqual(cfg['sourceAudioStream'],1)
+        self.assertEqual(cfg['sourceLanguage'],'en');self.assertEqual(cfg['dubLanguages'],['en'])
+        self.assertEqual(cfg['subtitleModes'],['english','original']);self.assertEqual(cfg['sourceAudioStream'],1)
     def test_unsupported_source_cannot_start_with_a_confirmation_token(self):
         ident=self.add();self.app.row(ident)['sourcePreflight']=dict(language='fr',needsConfirmation=True,supported=False,token='token',reason='Unsupported voice reference')
         self.app.store.save()
@@ -326,7 +336,7 @@ class SharedStudioTests(unittest.TestCase):
         row.update(status='complete',output=str(external));self.app.store.save()
         result=self.app.dispatch('remove',dict(id=ident))
         self.assertEqual(result['state']['queue'],[]);self.assertIsNone(result['state']['selected'])
-        self.assertFalse(folder.exists());self.assertEqual(self.video.read_bytes(),b'fixture source')
+        self.assertFalse(folder.exists());self.assertEqual(self.video.read_bytes(),self.original_video)
         self.assertEqual(external.read_bytes(),b'export outside project');self.assertEqual(model.read_bytes(),b'model')
         self.assertEqual(result['preservedExports'],[]) # external final exists; do not duplicate intermediate movies
         self.assertEqual(Studio(self.root,ROOT/'Resources',helper=self.helper).state()['queue'],[])
@@ -340,7 +350,7 @@ class SharedStudioTests(unittest.TestCase):
         self.assertEqual(result['state']['queue'],[])
         self.assertTrue(result['cleanupWarning'])
         self.assertTrue(folder.exists());self.assertTrue(outside.exists())
-        self.assertEqual(source.read_bytes(),b'fixture source')
+        self.assertEqual(source.read_bytes(),self.original_video)
         self.assertEqual(Studio(self.root,ROOT/'Resources',helper=self.helper).state()['queue'],[])
     def test_remove_unselected_and_running_project_behaviour(self):
         first=self.add();second=self.root/'second.mp4';second.write_bytes(b'second source')

@@ -632,7 +632,7 @@ def validate_review(cues, original, duration, require_ready=True, target_languag
         if not cue.get("enabled", True):
             continue
         text = cue.get("cantonese")
-        original_fallback=cue.get('subtitleContentOnlyGap') is True or cue.get("missingScript") is True or (cue.get("preserveOriginalSpeech") is True and cue.get("originalSpeechReason")=="missing-script")
+        original_fallback=cue.get('subtitleContentOnlyGap') is True or cue.get("missingScript") is True or (cue.get("preserveOriginalSpeech") is True and (cue.get("originalSpeechReason") in ("missing-script","confirmed-source-song") or cue.get('sourceClockFallback')=='incomplete-source-pcm' or cue.get('sourcePolicyBlocked')))
         if not isinstance(text, str) or (require_ready and not text.strip() and not original_fallback):
             raise ValueError(f"第 {index+1} 句配音稿係空白；請填寫或停用呢句。")
         if not all(math.isfinite(cue[k]) for k in ("start", "end")) or not 0 <= cue["start"] < cue["end"] <= duration:
@@ -924,9 +924,9 @@ def convert(cfg):
     emit("範圍", f"由原片 {srt_time(cfg['startOffset'])} 開始，處理 {cfg['duration']:.2f} 秒。", 0.04)
     if cfg.get("separateBackground"):
         import dubbing
-        bg, dialogue = dubbing.separate(cfg, run, emit)
-        cfg["backgroundPath"] = str(bg)
-        cfg["dialoguePath"] = str(dialogue)
+        dubbing.prepare_conversion_separation(cfg,job,run,emit)
+    import full_film_singing
+    full_film_singing.prepare(cfg,job,run,emit)
     cache = job / "cues.json"
     cached_cues=cache.exists()
     phase(job,"recognition",cached=cached_cues)
@@ -954,7 +954,7 @@ def convert(cfg):
         cues = window_subtitles(cues, 0, cfg["duration"])
         if cfg.get('opRanges'):
             import opening
-            ranges=opening.local_ranges(dict(cfg,_captionPreserveRanges=[]))
+            ranges=opening.local_ranges(dict(cfg,_captionPreserveRanges=[],_fullFilmSongs=[]))
             cues=[c for c in cues if not opening.excludes(c,ranges)]
         cues = [dict(c, sourceStart=c["start"]+cfg["startOffset"], sourceEnd=c["end"]+cfg["startOffset"]) for c in cues]
         if not cues and __import__('caption_only').enabled(cfg):
@@ -986,6 +986,7 @@ def convert(cfg):
         atomic_json(cache, cues)
     from source_performance import apply as preserve_performance
     cues=preserve_performance(cfg,job,cues,run,emit)
+    full_film_singing.apply(cfg,cues,job)
     phase(job,"roles",cached=cached_cues)
     phase(job,"translation")
     from translation_source import remove_caption_evidence
@@ -1289,6 +1290,8 @@ def render_review(request):
     for i,c in enumerate(submitted):
         if c.get('subtitleContentOnlyGap'):
             selected_submitted.append(c)
+        elif c.get('preserveOriginalSpeech') and (c.get('originalSpeechReason')=='confirmed-source-song' or c.get('sourceClockFallback')=='incomplete-source-pcm' or c.get('sourcePolicyBlocked')):
+            selected_submitted.append(c)
         elif cfg.get("continueOnError",True) and c.get("enabled",True) and not c.get("cantonese","").strip():
             record_issue(cfg,review_path.parent,dict(c,reviewIndex=i),"missing-script","配音台詞未能生成；保留原始辨識供手動修正。")
             selected_submitted.append(dict(c,preserveOriginalSpeech=False,missingScript=True,originalSpeechReason="missing-script"))
@@ -1320,7 +1323,7 @@ def render_review(request):
             if c.get('overlapRepair'):
                 saved=latest['cues'][c['reviewIndex']];field=__import__('output_language').field(cfg.get('targetLanguage','yue'));saved[field]=c['cantonese'];saved.setdefault('overlapRepairs',{})[cfg.get('targetLanguage','yue')]=c['overlapRepair']
         atomic_json(review_path,latest)
-    caption_cues = [dict(c, cantonese=c.get('captionText', c['cantonese'])) for c in cues]
+    caption_cues = [dict(c, cantonese=c.get('originalSongCaption') or c.get('captionText', c['cantonese'])) for c in cues]
     save_srt(job / "cantonese.srt", caption_cues)
     if warnings:
         latest=json.loads(review_path.read_text())
@@ -1336,8 +1339,10 @@ def render_review(request):
     temporary = job / "output.partial.mp4"
     has_audio = any(s.get("codec_type") == "audio" for s in meta["streams"])
     caption_mixed=bool(cfg.get('captionPolicy',{}).get('mode')=='original-chinese' and has_audio)
-    optional_background=__import__('final_background445').enabled(cfg) and cfg.get('separateBackground')
-    final_background=__import__('final_background445').prepare(cfg,job,run,emit) if optional_background else None
+    separation_fallback=cfg.get('_sourceSeparationFallback',False)
+    optional_background=separation_fallback or (__import__('final_background445').enabled(cfg) and cfg.get('separateBackground'))
+    final_background=__import__('final_background445').prepare(cfg,job,run,emit) if optional_background and not separation_fallback else None
+    from full_film_singing import mix_background as singing_background
     if caption_mixed:
         background=None
         if cfg.get('separateBackground'):
@@ -1345,11 +1350,14 @@ def render_review(request):
             background=final_background if optional_background else dubbing.separate(cfg,run,emit)[0]
             if background is not None:
                 background=__import__('final_background445').preserve(cfg,job,background,run,emit) if optional_background else nonverbal.preserve_background(cfg,job,background,run,emit)
+                background=singing_background(cfg,job,background,cues,run)
         from source_evidence import mix_caption_audio
         audio=mix_caption_audio(sys.modules[__name__],cfg,job,audio,background)
     has_captions=bool((job/"cantonese.srt").read_text().strip())
+    defer_packages=cfg.get('_singleEngine') and __import__('export_packages').enabled(cfg)
+    caption_input=has_captions and not defer_packages
     cmd = [cfg["ffmpeg"], "-v", "error", "-y", "-ss", str(cfg.get("startOffset",0)), "-t", str(cfg["duration"]), "-i", video, "-i", audio]
-    if has_captions:cmd += ["-i",job/"cantonese.srt"]
+    if caption_input:cmd += ["-i",job/"cantonese.srt"]
     has_audio = any(s.get("codec_type") == "audio" for s in meta["streams"])
     if caption_mixed:
         cmd += ['-map','0:v:0','-map','1:a:0']
@@ -1358,6 +1366,7 @@ def render_review(request):
         background = final_background if optional_background else dubbing.separate(cfg, run, emit)[0]
         import nonverbal
         background = __import__('final_background445').preserve(cfg,job,background,run,emit) if optional_background else nonverbal.preserve_background(cfg,job,background,run,emit)
+        background = singing_background(cfg,job,background,cues,run)
         gain = float(cfg.get("backgroundGain", 0.8))
         if not math.isfinite(gain) or not 0 <= gain <= 1.5:
             raise ValueError("背景音量設定無效。")
@@ -1368,7 +1377,7 @@ def render_review(request):
         balance=resolve_mix_balance(cfg,job,background)
         if balance=='auto':emit('混音自動修復','偵測到細聲配音被背景掩蓋；說話期間有限降低背景，保留原裝日文音軌。')
         mix=separated_filter(gain,label,balance)
-        if not has_captions:mix=mix.replace('[3:a:0]','[2:a:0]')
+        if not caption_input:mix=mix.replace('[3:a:0]','[2:a:0]')
         if ranges:mix+=';'+opening.preserve_filter(ranges,original=__import__('source_language').audio_label(cfg))
         cmd += ["-i", background, "-filter_complex", mix, "-map", "0:v:0", "-map", "[dub]"]
     elif optional_background and has_audio:
@@ -1379,7 +1388,7 @@ def render_review(request):
         ranges=opening.local_ranges(cfg)
         if ranges:mix=mix.replace('[dub]','[mixed]')+';'+opening.preserve_filter(ranges,original=original)
         cmd += ['-filter_complex',mix,'-map','0:v:0','-map','[dub]']
-    elif cfg.get('opRanges') and has_audio:
+    elif (cfg.get('opRanges') or cfg.get('_fullFilmSongs')) and has_audio:
         import opening
         ranges=opening.local_ranges(cfg)
         if ranges:
@@ -1390,8 +1399,9 @@ def render_review(request):
         cmd += ["-filter_complex", "["+__import__("source_language").audio_label(cfg)+"]volume=0.12[bg];[1:a:0][bg]amix=inputs=2:duration=first:normalize=0[dub]", "-map", "0:v:0", "-map", "[dub]"]
     else:
         cmd += ["-map", "0:v:0", "-map", "1:a:0"]
-    cmd += ["-map", f"0:{cfg['sourceAudioStream']}?" if cfg.get("sourceAudioStream") is not None else "0:a:0?"]
-    if has_captions:cmd += ["-map","2:s:0"]
+    if not defer_packages:
+        cmd += ["-map", f"0:{cfg['sourceAudioStream']}?" if cfg.get("sourceAudioStream") is not None else "0:a:0?"]
+    if caption_input:cmd += ["-map","2:s:0"]
     cmd += ["-t",str(cfg.get("outputDuration",cfg["duration"]))]
     extension=max(0,cfg.get("outputDuration",cfg["duration"])-cfg["duration"])
     burn=bool(cfg.get('burnOutputCaptions',False)) and has_captions
@@ -1416,14 +1426,14 @@ def render_review(request):
     cmd += ["-ac:a:0", "2", "-channel_layout:a:0", "stereo"]
     source_audio = next((s for s in meta["streams"] if s.get("codec_type") == "audio" and (cfg.get('sourceAudioStream') is None or s['index']==cfg['sourceAudioStream'])), {})
     source_layout = source_audio.get("channel_layout") or {1:"mono", 2:"stereo"}.get(source_audio.get("channels"))
-    if source_layout:
+    if source_layout and not defer_packages:
         cmd += ["-channel_layout:a:1", source_layout]
     cmd += ["-c:a", "aac", "-b:a", "192k", "-c:s", "mov_text", "-metadata:s:a:0", "language="+voice_language[2], "-metadata:s:a:0", "title="+voice_language[1]+" · "+cfg.get("ttsBackend", ""), "-disposition:a:0", "default", "-metadata:s:s:0", "language="+voice_language[2], "-movflags", "+faststart"]
     cmd += ["-disposition:s:0", "0" if burn else "default", "-metadata:s:s:0", "title=廣東話字幕"]
     voice_label = {"cosyvoice3":"CosyVoice 3", "gpt-sovits":"GPT-SoVITS V4", "gpt-sovits-v2":"GPT-SoVITS V2 Pro Plus", "gpt-sovits-v3":"GPT-SoVITS V3", "qwen-tts":"Qwen3-TTS", "voxcpm2":"VoxCPM2", "wsyue":"WenetSpeech-Yue", "drama3":"Drama 3"}.get(cfg.get("ttsBackend"), "Cantonese")
     cmd += ["-metadata:s:a:0", "handler_name="+voice_language[1]+" / "+voice_language[0]+" · " + voice_label, "-metadata:s:s:0", "handler_name="+voice_language[1]+" / "+voice_language[0]]
     if burn:cmd += ["-metadata", "comment=CantoSync:burned-captions", "-fps_mode:v", "vfr", "-enc_time_base:v", "1:90000"]
-    if has_audio:
+    if has_audio and not defer_packages:
         source_language=cfg.get('sourceLanguage','ja')
         from source_language import NAMES,iso_code
         source_code=iso_code(source_language)

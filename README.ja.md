@@ -1,8 +1,8 @@
 [English](README.md) · [繁體中文](README.zh-HK.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-## 0.25.54 Beta：吹き替え処理の更新
+## 0.25.57 Beta：長尺動画の音声分離を再開
 
-エキスパートで人名の元の発音を指定できます。原音未確認と吹き替え欠落を分け、短い繰り返しの翻訳を既存の再試行回数内で拒否します。保存済みジョブと使用済み回数は保持します。
+長尺動画の音声分離が中断しても、検証済みの区間から再開できます。分離に失敗した場合は原音で変換を続け、確認レポートに記録します。
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,21 +19,21 @@
 
 ## ダウンロード
 
-**[Mac 0.25.54](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.54-beta/AniCanto-macOS-0.25.54.zip)** · **[Windows 0.25.54](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.54-beta/AniCanto.exe)**
+**[Mac 0.25.57](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto-macOS-0.25.57.zip)** · **[Windows 0.25.57](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto.exe)**
 
-[リリースノート](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.54-beta) · [対応ソース](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.54-beta/AniCanto-0.25.54-source-materials-reviewed.tar.gz) · [ソースの保管と再ビルド](docs/BUILD-AND-RECOVERY.md)
+[リリースノート](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.57-beta) · [対応ソース](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto-0.25.57-source-materials-reviewed.tar.gz) · [ソースの保管と再ビルド](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · 独立したモバイル版**
 
 <a href="https://apps.apple.com/jp/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-ja.svg" height="44" alt="App Storeからダウンロード"></a>
 
-## 最近の更新 · 0.25.54 / build 446
+## 最近の更新 · 0.25.57 / build 449
 
-- 変換中の動画選択を固定し、一時停止と保存の完了後に切り替えます。
-- 声の参照音声を、そのセリフの時間範囲内に限定します。
-- 字幕の空白区間の分類と、書き出し時の任意音声キャッシュ処理を改善しました。
-- 保存済み録音、原音の時間軸、使用済みの修復回数を保持します。
+- 検証済みの音声分離結果を保存し、中断後に再利用します。
+- 原音の読み取りや字幕の重なりで安全に吹き替えられない区間では、利用可能な原音を保持します。詳細は確認レポートに表示されます。
+- 「全編の歌声を検出」を有効にすると、歌声が確認された区間の原音を保持します。この設定は既定ではオフです。
+- 英語表示で新規に変換する場合、英語の吹き替えと字幕が既定になります。広東語の翻訳には、モデル呼び出しを増やさず短い表現のヒントを加えます。
 
 ## AniCanto を作った理由
 

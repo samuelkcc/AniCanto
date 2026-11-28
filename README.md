@@ -1,8 +1,8 @@
 **English** · [繁體中文](README.zh-HK.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-## 0.25.54 Beta — conversion and reference handling
+## 0.25.57 Beta — resume long audio separation
 
-Keep the active video selected during conversion. Confirmed voice references stay inside their own dialogue cue. Subtitle-gap and optional export-audio handling are improved. Saved recordings and spent attempts remain intact.
+Long audio separation can resume from verified blocks. If separation fails, the conversion continues with original audio and adds a note to the Review report.
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,23 +19,21 @@ Turn Japanese anime dialogue into **Hong Kong Cantonese, Mandarin or English dub
 
 ## Download
 
-**[Mac 0.25.54](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.54-beta/AniCanto-macOS-0.25.54.zip)** · **[Windows 0.25.54](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.54-beta/AniCanto.exe)**
+**[Mac 0.25.57](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto-macOS-0.25.57.zip)** · **[Windows 0.25.57](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto.exe)**
 
-[Release notes](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.54-beta) · [Source materials](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.54-beta/AniCanto-0.25.54-source-materials-reviewed.tar.gz) · [Source backup and rebuild guide](docs/BUILD-AND-RECOVERY.md)
+[Release notes](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.57-beta) · [Source materials](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto-0.25.57-source-materials-reviewed.tar.gz) · [Source backup and rebuild guide](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · Separate mobile edition**
 
 <a href="https://apps.apple.com/us/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-en.svg" height="44" alt="Download on the App Store"></a>
 
-## Recent update · 0.25.54 / build 446
+## Recent update · 0.25.57 / build 449
 
-- Keep the active video selected during conversion. Use Pause & save before switching videos.
-- Keep confirmed voice-reference ranges inside their own dialogue cue.
-- Improve subtitle-gap classification and reuse verified optional background audio during export.
-- Preserve saved recordings, source clocks and spent recovery attempts.
-
-Mac and Windows package checks pass. Physical Windows GPU inference and whole-film voice quality remain separate acceptance work.
+- Keep verified separation blocks and reuse them after an interruption.
+- Use original sound for affected ranges when the source audio or subtitle timing cannot support a safe dub. Check the Review report for details.
+- Use **Detect singing throughout the video** to keep confirmed songs in the original sound. This option is off by default.
+- New jobs in English default to English dubbing and subtitles. Cantonese translation uses short wording hints without an extra model call.
 
 ## Why AniCanto exists
 

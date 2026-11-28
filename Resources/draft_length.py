@@ -33,8 +33,15 @@ def apply(cfg,job,cues,rows,language):
  for key,row in rows.items():
   index=int(key);cue=cues[index]
   from primary_source import content as primary_content
-  examples=__import__('hk_spoken_style').retrieve(cfg,primary_content(cue),language,source_language=cue.get('primarySource',{}).get('language') or cfg.get('sourceLanguage'))
-  if examples:row['spokenStyleExamples']=examples
+  from hk_spoken_style import compact, compact_hints, retrieve
+  source=primary_content(cue)
+  source_language=cue.get('primarySource',{}).get('language') or cfg.get('sourceLanguage')
+  if compact(cfg):
+   hints=compact_hints(cfg,source,source_language) if language=='yue' else []
+   if hints:row['cantoneseWordingHints']=hints
+  else:
+   examples=retrieve(cfg,source,language,source_language=source_language)
+   if examples:row['spokenStyleExamples']=examples
   if cue.get('captionOnly'):
    row['captionOnly']=True;row['captionInstruction']='Translate the screen text for display only. Preserve its full meaning; no spoken-duration target or narrator.'
    for key_to_remove in ('targetCharacters','targetWords','durationGuidance'):row.pop(key_to_remove,None)

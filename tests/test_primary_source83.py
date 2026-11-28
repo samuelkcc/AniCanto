@@ -31,6 +31,16 @@ class PrimarySourceTests(unittest.TestCase):
  def test_bad_allocation_is_bounded_reported_and_never_bad_asr_fallback(self):
   self.captions([dict(start=0,end=4,text='小茜 我只用右手打倒佢')]);self.w.ollama_chat=lambda *a,**k:'{}';cues=[self.cue(0,1),self.cue(1,4)];p.prepare(self.w,self.cfg,self.job,cues);self.assertTrue(all(c['sourcePolicyBlocked'] and c['preserveOriginalSpeech'] for c in cues));report=json.loads((self.job/'source-policy.json').read_text());self.assertEqual(report['unresolved'],[1,2]);self.assertEqual(p.content(cues[0]),'')
   ledger=json.loads((self.job/'primary-allocation.json').read_text());self.assertEqual(next(iter(ledger.values()))['attempts'],2)
+ def test_an_unsplittable_caption_chain_keeps_original_and_allows_the_next_cue(self):
+  self.cfg['sourceAllocationRevision']=p.ALLOCATION_REVISION
+  size=p.MAX_ALLOCATION_TURNS+2
+  self.captions([dict(start=0,end=size,text='一個跨越多句但無法分配嘅字幕'),dict(start=size+1,end=size+2,text='下一句獨立對白')])
+  cues=[self.cue(i,i+1) for i in range(size)]+[self.cue(size+1,size+2)]
+  p.prepare(self.w,self.cfg,self.job,cues)
+  self.assertEqual(self.requests,[])
+  self.assertTrue(all(c['preserveOriginalSpeech'] and c['sourcePolicyBlocked'] for c in cues[:-1]))
+  self.assertEqual(p.content(cues[-1]),'下一句獨立對白')
+  self.assertEqual(json.loads((self.job/'source-policy.json').read_text())['unresolved'],list(range(1,size+1)))
  def test_no_subtitles_uses_asr_and_gap_is_reported_without_inventing_clock(self):
   self.captions([dict(start=10,end=12,text='無語音時鐘字幕')]);c=self.cue();p.prepare(self.w,self.cfg,self.job,[c]);self.assertEqual(p.content(c),c['japanese']);self.assertEqual(c['primarySource']['kind'],'asr');self.assertEqual(c['primarySource']['language'],'ja');self.assertEqual(len(json.loads((self.job/'source-policy.json').read_text())['subtitleClockGaps']),1)
  def test_ocr_remains_a_comparison_and_does_not_overwrite_transcript(self):

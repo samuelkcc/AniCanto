@@ -9,6 +9,31 @@ def read(path):
 def project(root):
  root=Path(root);notices=[]
  def metric(label,value):return dict(label=label,value=len(value) if isinstance(value,list) else value)
+ incomplete=read(root/'source-pcm-warning.json').get('unconfirmed')
+ if incomplete:
+  notices.append(dict(code='incomplete-source-pcm',title='Incomplete source audio',
+   message='Some source intervals could not be read completely. Original sound is kept where available.',
+   metrics=[metric('Unconfirmed source intervals',incomplete)],detail=str(incomplete)))
+ separation=read(root/'source-separation-fallback.json')
+ if separation.get('state')=='source-mix':
+  notices.append(dict(code='source-separation-fallback',title='Voice separation unavailable',
+   message='Voice separation did not finish. Check the output for original dialogue or music under the dub.',
+   metrics=[metric('Affected source seconds',separation.get('duration',0))],detail=separation.get('error')))
+ songs=read(root/'full-film-singing.json')
+ if songs:
+  notices.append(dict(code='whole-film-singing',title='Whole-film singing analysis',
+   message='Check confirmed songs, singing with dialogue, and sections without classification results.',
+   metrics=[metric('Confirmed song sections',songs.get('songs',[])),metric('Singing with dialogue',songs.get('mixed',[])),
+            metric('Unavailable sections',songs.get('unavailableWindows',0))]))
+  mix_warning=read(root/'singing-background-warning.json')
+  if mix_warning:
+   notices.append(dict(code='singing-mix-fallback',title='Singing mix needs review',
+    message='The verified background was kept after the original mix could not be restored.',detail=mix_warning.get('error')))
+ packages=read(root/'report.json').get('exportPackagingWarnings')
+ if isinstance(packages,list) and packages:
+  notices.append(dict(code='optional-export-packaging', title='Optional tracks omitted',
+   message='The verified movie was saved. Some original audio or embedded subtitles could not be added.',
+   metrics=[metric('Packaging warnings',packages)]))
  ocr=read(root/'ocr-status.json');source=read(root/'input-source.json')
  if ocr.get('status') in ('failed','partial') or source.get('ocrError'):
   notices.append(dict(code='ocr-incomplete',title='OCR needs attention',message='Some screen subtitles could not be read. Audio transcription was used; existing recordings are retained.',metrics=[metric('Unread subtitle frames',ocr.get('failedFrames',0))],detail=ocr.get('error') or source.get('ocrError') or str(ocr.get('failedFrames',0))))
