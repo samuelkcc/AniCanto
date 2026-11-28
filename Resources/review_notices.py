@@ -29,7 +29,18 @@ def project(root):
   if mix_warning:
    notices.append(dict(code='singing-mix-fallback',title='Singing mix needs review',
     message='The verified background was kept after the original mix could not be restored.',detail=mix_warning.get('error')))
- packages=read(root/'report.json').get('exportPackagingWarnings')
+ report=read(root/'report.json')
+ performance_reports=[read(Path(track['report']).parent/'nonverbal-report.json')
+                      for track in report.get('tracks',[])
+                      if isinstance(track,dict) and track.get('report')
+                      and Path(track['report']).resolve().is_relative_to(root.resolve()/'tracks')]
+ if not performance_reports:performance_reports=[read(root/'nonverbal-report.json')]
+ omitted=sum(len(item.get('omittedEvents',[])) for item in performance_reports if item.get('restoreStatus')=='fallback')
+ if omitted:
+  notices.append(dict(code='performance-mix-fallback',title='Original sound mix needs review',
+   message='The finished dub was kept. Some original sound effects could not be mixed in.',
+   metrics=[metric('Original sound intervals omitted',omitted)]))
+ packages=report.get('exportPackagingWarnings')
  if isinstance(packages,list) and packages:
   notices.append(dict(code='optional-export-packaging', title='Optional tracks omitted',
    message='The verified movie was saved. Some original audio or embedded subtitles could not be added.',

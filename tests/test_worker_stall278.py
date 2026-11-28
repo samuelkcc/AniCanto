@@ -70,4 +70,35 @@ class WorkerStallTests(unittest.TestCase):
   self.app.dispatch=lambda op,params:(_ for _ in ()).throw(AssertionError('no second start'))
   self.assertIsNone(queue_dispatch(self.app,'queue-next',dict(epoch=8)))
 
+ def test_stall_retry_reuses_the_frozen_request_and_progress(self):
+  row=self.row()
+  video=Path(row['video']);video.write_bytes(b'fixture')
+  subtitle=video.with_suffix('.srt');subtitle.write_bytes(b'caption fixture')
+  from subtitle_snapshot import freeze
+  cfg=dict(video=str(video),subtitle=str(subtitle),ttsBackend='drama3',
+           sourcePolicyRevision='subtitle-first-1',
+           sourceVideoSnapshot=dict(path=str(video),bytes=video.stat().st_size,mtimeNS=video.stat().st_mtime_ns))
+  freeze(cfg,self.root,'frozen-a')
+  request=Path(row['request']);write(request,cfg);saved=request.read_bytes()
+  row.update(status='attention',progress=.788,job=str(self.root/'jobs/saved'),
+             stallRecovery=dict(reason='worker-silent'))
+  queue_dispatch(self.app,'queue-arm',dict(epoch=9,id='a',includeAttention=True))
+  row['sourcePreflight']=dict(needsConfirmation=True,token='stale')
+  with patch('use_terms.require'),patch('engine_availability.require'),patch('subtitle_choice.preflight',side_effect=AssertionError('read current settings')), \
+       patch.object(self.app,'task',return_value={'action':'batch'}) as task:
+   spec=queue_dispatch(self.app,'queue-next',dict(epoch=9))
+   self.assertIsNotNone(spec,read(self.root/'studio/queue-session.json',{}).get('errors'))
+   self.assertEqual(spec['nativeQueue'],9)
+   task.assert_called_once_with('batch',request,row)
+  self.assertEqual(request.read_bytes(),saved)
+  self.assertEqual(row['progress'],.788)
+  self.assertEqual(row['job'],str(self.root/'jobs/saved'))
+  self.assertEqual(read(self.root/'studio/queue-session.json',{})['stalledRetried'],['a'])
+
+  with patch('use_terms.require'),patch('engine_availability.require'),patch.object(self.app,'task') as task:
+   Path(cfg['subtitle']).write_bytes(b'changed frozen evidence')
+   with self.assertRaisesRegex(ValueError,'frozen subtitle'):
+    self.app.dispatch('start',dict(id='a'))
+   task.assert_not_called()
+
 if __name__=='__main__':unittest.main()

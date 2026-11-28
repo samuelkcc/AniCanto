@@ -31,6 +31,9 @@ def emit(stage, message, progress=None, **extra):
     if extra.get('primaryVoiceFraction') is not None:
         from production_progress import advance
         advance('voice',extra['primaryVoiceFraction'])
+    if extra.get('voiceMixFraction') is not None:
+        from production_progress import voice_mix
+        voice_mix(extra['voiceMixFraction'])
     from production_progress import snapshot
     journey=snapshot()
     if journey is not None:

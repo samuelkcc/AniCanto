@@ -82,6 +82,11 @@ class Journey:
         # Reserve the last 10% of a phase for preparation/alignment/reporting.
         bounded=min(.9,max(0,fraction)*.9)
         self.value=max(self.value,ANCHORS[i]+(ANCHORS[i+1]-ANCHORS[i])*bounded)
+    def voice_mix(self,fraction):
+        i=PHASES.index('voice')
+        if self.current==i and math.isfinite(fraction):
+            tail=.9+.1*min(.99,max(0,fraction))
+            self.value=max(self.value,ANCHORS[i]+(ANCHORS[i+1]-ANCHORS[i])*tail)
     def snapshot(self):
         self.tick()
         return dict(version=1,job=str(self.job),progress=self.value,milestones=self.rows,complete=self.done,resumed=self.resumed,qualityStatus=self.quality_status)
@@ -114,6 +119,10 @@ def finish(partial=False,exported=False):
 @locked
 def advance(phase,fraction):
     if _active is not None:_active.advance(phase,fraction)
+
+@locked
+def voice_mix(fraction):
+    if _active is not None:_active.voice_mix(fraction)
 
 @locked
 def snapshot():

@@ -351,6 +351,8 @@ def render(w, request):
             fraction = .55 + .37 * (index + (max(0, min(1, progress)) if progress is not None else 0)) / len(pairs)
             if extra.get('workID')=='tts' and extra.get('primaryGeneration') and extra.get('workTotal',0)>0:
                 extra['primaryVoiceFraction']=(index+max(0,min(1,extra.get('workCompleted',0)/extra['workTotal'])))/len(pairs)
+            if index<len(pairs)-1:
+                extra.pop('voiceMixFraction',None)
             from output_delivery import track_event
             original_emit(stage, f'音軌 {index+1}/{len(pairs)} · {dub_languages.LANGUAGES[language][0]} · {ENGINES[engine]} · {message}', fraction,**track_event(extra))
         try:

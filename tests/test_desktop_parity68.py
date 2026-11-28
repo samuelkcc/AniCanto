@@ -102,7 +102,7 @@ class DeliveryTests(unittest.TestCase):
     # Speech=.15 excludes whole-original restoration but permits an isolated event.
     rows=[performance_row(start=1.,duration=.5,laughter=.9,speech=.15)]
     with patch.object(nonverbal,'classification',return_value=rows):
-     result=nonverbal.restore(cfg,root,[],voice,tool,lambda *a:None)
+     result=nonverbal.restore(cfg,root,[],voice,tool,lambda *a,**kw:None)
     with wave.open(str(result)) as f:
      self.assertEqual(f.getframerate(),sr);self.assertEqual(f.getnframes(),3*sr)
      samples=np.frombuffer(f.readframes(f.getnframes()),dtype='<i2').astype(float)

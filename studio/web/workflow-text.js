@@ -1,7 +1,16 @@
 import {WORKFLOW} from './assets/workflow-localization.js';
 const cjk=/[\u3400-\u9fff]/u;
+const mixText={
+ '原聲表演混音':{'zh-CN':'正在混合原声',ja:'原音のミックス中'},
+ '原聲表演待覆核':{'zh-CN':'原声混音需复核',ja:'原音ミックスの確認が必要'},
+ '原聲表演未能混入；保留已完成配音並繼續匯出。':{
+  'zh-CN':'部分原声未能混入。已保留完成的配音并继续导出。',
+  ja:'一部の原音をミックスできませんでした。完成した吹き替えを保持して書き出しを続けます。'
+ }
+};
 export function workerText(text,language,stage=false){
  text=String(text||'');if(language==='zh-HK')return text;
+ if(mixText[text]?.[language])return mixText[text][language];
  if(Object.hasOwn(WORKFLOW.exact,text))return WORKFLOW.exact[text];
  if(!cjk.test(text))return text;
  const track=text.match(/^音軌 (\d+)\/(\d+) · ([^·]+) · ([^·]+) · (.*)$/u);

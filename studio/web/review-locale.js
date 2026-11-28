@@ -1,5 +1,8 @@
 export const reviewLocale={
   "zh-HK": {
+    "Original sound mix needs review": "原聲混音需覆核",
+    "The finished dub was kept. Some original sound effects could not be mixed in.": "已保留完成的配音。部分原聲音效未能混入。",
+    "Original sound intervals omitted": "未混入的原聲片段",
     "Optional tracks omitted": "附加音軌或字幕未加入",
     "The verified movie was saved. Some original audio or embedded subtitles could not be added.": "已儲存驗證通過的影片。部分原裝音軌或內嵌字幕未能加入。",
     "Packaging warnings": "封裝提示",
@@ -47,6 +50,9 @@ export const reviewLocale={
     "Recording presence does not certify pronunciation. Delivery problems and optional listening notes are reported separately.": "有錄音唔代表讀音已驗證；目標配音未交付同可選試聽提示會分開顯示。"
   },
   "zh-CN": {
+    "Original sound mix needs review": "原声混音需复核",
+    "The finished dub was kept. Some original sound effects could not be mixed in.": "已保留完成的配音。部分原声音效未能混入。",
+    "Original sound intervals omitted": "未混入的原声片段",
     "Optional tracks omitted": "附加音轨或字幕未添加",
     "The verified movie was saved. Some original audio or embedded subtitles could not be added.": "已保存验证通过的视频。部分原版音轨或内嵌字幕未能添加。",
     "Packaging warnings": "封装提示",
@@ -94,6 +100,9 @@ export const reviewLocale={
     "Recording presence does not certify pronunciation. Delivery problems and optional listening notes are reported separately.": "有录音不代表读音已验证；目标配音未交付与可选试听提示会分开显示。"
   },
   "ja": {
+    "Original sound mix needs review": "原音ミックスの確認が必要",
+    "The finished dub was kept. Some original sound effects could not be mixed in.": "完成した吹き替えを保持しました。一部の原音効果をミックスできませんでした。",
+    "Original sound intervals omitted": "ミックスできなかった原音区間",
     "Optional tracks omitted": "追加トラックの省略",
     "The verified movie was saved. Some original audio or embedded subtitles could not be added.": "検証済みの動画を保存しました。一部の元音声または埋め込み字幕を追加できませんでした。",
     "Packaging warnings": "パッケージの警告",

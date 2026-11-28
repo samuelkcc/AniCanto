@@ -1,8 +1,8 @@
 [English](README.md) · [繁體中文](README.zh-HK.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-## 0.25.57 Beta：長尺動画の音声分離を再開
+## 0.25.58 Beta：原音ミックスと再試行を改善
 
-長尺動画の音声分離が中断しても、検証済みの区間から再開できます。分離に失敗した場合は原音で変換を続け、確認レポートに記録します。
+原音ミックスでは処理済みの音声の進捗を表示します。追加ミックスに失敗しても、完成した吹き替えで書き出しを続けます。
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,21 +19,20 @@
 
 ## ダウンロード
 
-**[Mac 0.25.57](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto-macOS-0.25.57.zip)** · **[Windows 0.25.57](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto.exe)**
+**[Mac 0.25.58](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto-macOS-0.25.58.zip)** · **[Windows 0.25.58](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto.exe)**
 
-[リリースノート](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.57-beta) · [対応ソース](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto-0.25.57-source-materials-reviewed.tar.gz) · [ソースの保管と再ビルド](docs/BUILD-AND-RECOVERY.md)
+[リリースノート](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.58-beta) · [対応ソース](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto-0.25.58-source-materials-reviewed.tar.gz) · [ソースの保管と再ビルド](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · 独立したモバイル版**
 
 <a href="https://apps.apple.com/jp/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-ja.svg" height="44" alt="App Storeからダウンロード"></a>
 
-## 最近の更新 · 0.25.57 / build 449
+## 最近の更新 · 0.25.58 / build 450
 
-- 検証済みの音声分離結果を保存し、中断後に再利用します。
-- 原音の読み取りや字幕の重なりで安全に吹き替えられない区間では、利用可能な原音を保持します。詳細は確認レポートに表示されます。
-- 「全編の歌声を検出」を有効にすると、歌声が確認された区間の原音を保持します。この設定は既定ではオフです。
-- 英語表示で新規に変換する場合、英語の吹き替えと字幕が既定になります。広東語の翻訳には、モデル呼び出しを増やさず短い表現のヒントを加えます。
+- 原音区間の多い長尺動画を、1本のゲイントラックでミックスします。
+- 原音ミックスに失敗しても、完成した吹き替えを保持します。省略した区間は校正レポートで確認できます。
+- 自動再試行では元の動画と字幕を確認し、保存済みの変換設定と録音を再利用します。
 
 ## AniCanto を作った理由
 

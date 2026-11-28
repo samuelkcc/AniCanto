@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "guide-desktop-long-film-recovery",
+  "revision": "guide-desktop-final-audio-450",
   "authority": "docs/DESKTOP-IPAD-RECOVERY-WORKFLOW.md",
   "controlGuide": "docs/WORKFLOW-CONTROLS-GUIDE.json",
   "locales": [
@@ -391,6 +391,12 @@
               "zh-HK": "只要模型持續完成新片段，人聲分離就會繼續。長影片可在續做時沿用已驗證的片段。如果分離失敗而原聲仍可讀取，轉換會使用原聲混音繼續。請在校對報告查看受影響的音訊。",
               "zh-CN": "只要模型持续完成新片段，人声分离就会继续。长视频可以在继续处理时复用已验证的片段。如果分离失败而原声仍可读取，转换会使用原声混音继续。请在校对报告查看受影响的音频。",
               "ja": "モデルが新しい区間を処理している間は、音声分離が続きます。長い動画では、再開時に検証済みの区間を再利用できます。分離に失敗しても原音を読み取れる場合は、原音を使用して変換を続けます。影響がある音声は校正レポートで確認できます。"
+            },
+            {
+              "en": "Mixing original sound shows the progress of audio already written. If optional mixing fails, export can continue with the saved dub. The Review report identifies the omitted sound intervals. A queue retry uses the same saved request and recordings.",
+              "zh-HK": "「原聲表演混音」會顯示已處理音訊的進度。若附加混音失敗，匯出可使用已儲存的配音繼續。校對報告會標示未混入的原聲片段。佇列重試會沿用原有設定及錄音。",
+              "zh-CN": "“正在混合原声”会显示已处理音频的进度。如果附加混音失败，导出可使用已保存的配音继续。校对报告会标明未混入的原声片段。队列重试会沿用原有设置和录音。",
+              "ja": "「原音のミックス中」は処理済みの音声の進捗を表示します。追加ミックスに失敗しても、保存済みの吹き替えで書き出しを続けられます。ミックスできなかった区間は校正レポートに表示されます。キューで再試行すると、保存済みの設定と録音を使用します。"
             },
             {
               "en": "If the English interface has no saved dubbing-language preference, new jobs default to English. An explicit choice and the language of any saved job are retained.",

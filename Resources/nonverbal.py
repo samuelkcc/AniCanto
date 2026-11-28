@@ -182,22 +182,28 @@ def restore(cfg,job,cues,voice,run,emit):
     # Already excluded original lexical speech above. Preserve the performance
     # even if the NEW Cantonese line runs across it; duck only that overlap.
     events=duck_events(events,audible)
-    (job/'nonverbal-report.json').write_text(json.dumps(dict(events=events,originalSoundRanges=original_ranges,tailChecks=str(job/'performance-tail-report.json'),tailError=refinement_error,reviewEvents=missing_events(rows+original_rows,events+[dict(start=a,end=b) for a,b in original_ranges+retained],cfg['duration']),classificationRevision=CLASSIFICATION_REVISION,unsupportedCategories=[] if rows and all('moaning_groaning' in row for row in rows) else ['moaning_groaning'],**classification_profile(),method='local-sound-classifier; original-lexical-speech-excluded; cantonese-overlap-ducked',limitation='Sounds overlapping original speech or not confidently classified remain excluded. Apple SoundAnalysis has no independent moaning/groaning class; breath/sigh evidence is not proof of a moan.'),ensure_ascii=False,indent=2))
+    from atomic_files import write_json
+    report_path=job/'nonverbal-report.json'
+    report=dict(events=events,originalSoundRanges=original_ranges,tailChecks=str(job/'performance-tail-report.json'),tailError=refinement_error,reviewEvents=missing_events(rows+original_rows,events+[dict(start=a,end=b) for a,b in original_ranges+retained],cfg['duration']),classificationRevision=CLASSIFICATION_REVISION,unsupportedCategories=[] if rows and all('moaning_groaning' in row for row in rows) else ['moaning_groaning'],**classification_profile(),method='local-sound-classifier; original-lexical-speech-excluded; cantonese-overlap-ducked',limitation='Sounds overlapping original speech or not confidently classified remain excluded. Apple SoundAnalysis has no independent moaning/groaning class; breath/sigh evidence is not proof of a moan.')
     if not events:
+        write_json(report_path,report)
         emit('原聲表演','未找到可安全獨立補回嘅非語言片段；冇混回整條日語人聲。',.92)
         return voice
-    # Build a separate track with short fades at each boundary, at original times.
-    pieces=[]
-    for i,e in enumerate(events):
-        d=e['end']-e['start'];delay=round(e['start']*1000)
-        # FFmpeg duration options reject scientific notation (e.g. a floating
-        # point remainder of 9e-14 for an exactly 25 ms event).
-        pieces.append(f"[1:a]atrim=start={e['start']:.6f}:end={e['end']:.6f},asetpts=PTS-STARTPTS,volume={e.get('gain',1.0)},afade=t=in:d=0.015,afade=t=out:st={max(0,d-.025):.6f}:d=0.025,adelay={delay}:all=1[n{i}]")
-    labels=''.join(f'[n{i}]' for i in range(len(events)))
-    pieces.append(f'[0:a]{labels}amix=inputs={len(events)+1}:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1[out]')
-    output=job/'cantonese-performance.wav'
-    from audio_format import delivery_rate
-    run([cfg['ffmpeg'],'-v','error','-y','-i',voice,'-i',cfg['dialoguePath'],'-filter_complex',';'.join(pieces),'-map','[out]','-ar',str(delivery_rate(cfg)),'-ac','1','-c:a','pcm_s16le',output])
+    from performance_mix import mix
+    from export_retry import terminal
+    from track_control import UserSkipped
+    try:
+        output=mix(cfg,job,voice,events,run,emit)
+    except UserSkipped:
+        raise
+    except (RuntimeError, ValueError) as error:
+        if terminal(error):raise
+        report.update(restoreStatus='fallback',restoreError=str(error)[:1000],omittedEvents=events,events=[])
+        write_json(report_path,report)
+        emit('原聲表演待覆核','原聲表演未能混入；保留已完成配音並繼續匯出。',.92)
+        return voice
+    report['restoreStatus']='complete'
+    write_json(report_path,report)
     emit('原聲表演',f'已按原本時間補回 {len(events)} 段叫聲／笑聲／呼吸等非語言表演。',.92)
     return output
 

@@ -20,7 +20,7 @@ def dispatch(app,op,p):
     attempted=set(session.get('attempted',[]))
     # Consult current persisted order each time, including newly appended videos.
     for row in app.store.queue:
-        if row['id'] in attempted or row.get('status') not in (('waiting','paused','attention') if session.get('includeAttention') else ('waiting','paused')):continue
+        if row['id'] in attempted or row.get('stallRecovery') or row.get('status') not in (('waiting','paused','attention') if session.get('includeAttention') else ('waiting','paused')):continue
         session['attempted'].append(row['id']);write(path,session)
         try:
             if row.get('status')!='paused' and not row.get('output'):

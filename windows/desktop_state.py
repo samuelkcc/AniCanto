@@ -108,11 +108,19 @@ class Store:
         if self.queue and not any(r['id']==self.selected for r in self.queue):self.selected=self.queue[0]['id']
         self.save()
     def row(self,ident=None):return next((r for r in self.queue if r['id']==(ident or self.selected)),None)
+    def frozen_request(self,row):
+        request=Path(row.get('request') or '/nonexistent')
+        cfg=read(request,{})
+        if not isinstance(cfg,dict) or not cfg or cfg.get('video') not in (None,row['video']):
+            raise ValueError('The saved conversion request is unavailable. Existing work was retained.')
+        from primary_source import verify as verify_video
+        from subtitle_snapshot import verify as verify_subtitle
+        verify_video(cfg)
+        verify_subtitle(cfg)
+        return request,cfg
     def submit(self,row,force_new=False):
         if row.get('request') and row['status']=='paused' and not force_new:
-            request=Path(row['request'])
-            from subtitle_snapshot import verify
-            verify(read(request,{}));return request
+            return self.frozen_request(row)[0]
         settings=validated(self.settings_for(row))
         from primary_source import REVISION as source_revision, ALLOCATION_REVISION as allocation_revision
         settings['sourcePolicyRevision']=source_revision

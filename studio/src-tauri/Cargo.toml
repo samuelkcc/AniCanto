@@ -1,6 +1,6 @@
 [package]
 name = "anicanto-studio"
-version = "0.25.57"
+version = "0.25.58"
 edition = "2021"
 license = "MIT"
 publish = false

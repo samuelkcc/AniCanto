@@ -642,14 +642,16 @@ class Studio:
             row=self.row(p.get('id'))
             row.pop('queueNotice',None)
             restart=bool(p.get('freshVersion') and p.get('reanalyze'))
-            resuming=row.get('status')=='paused' and not restart
+            recovery=row.get('stallRecovery') or {}
+            resume_stall=row.get('status')=='attention' and recovery.get('reason')=='worker-silent'
+            resuming=(row.get('status')=='paused' or resume_stall) and not p.get('freshVersion')
             if row.get('status')=='running':raise ValueError('This video is already processing.')
             if not resuming and Path(row.get('output') or '/nonexistent').is_file() and not p.get('freshVersion'):
                 if any(issue.get('status')!='user-choice-saved' and issue.get('repairEligible') is not False for issue in job_snapshot(row).get('issues',[])):
                     return self.dispatch('retry-review',dict(id=row['id'],mode='pending'))
                 raise ValueError('This video already has an output. Choose Produce a new version to rerun the whole video.')
             from engine_availability import require
-            frozen=read(Path(row.get('request') or '/nonexistent'),{}) if resuming else {}
+            request,frozen=self.store.frozen_request(row) if resuming else (None,{})
             selected=frozen or self.store.settings_for(row)
             engines=selected.get('selectedEngines',[selected.get('ttsBackend')]) if frozen or self.store.mode=='expert' else [selected.get('ttsBackend')]
             for engine in engines:require(engine,self.root,self.platform)
@@ -672,9 +674,9 @@ class Studio:
                     raise ValueError('Confirm the subtitle language before conversion.')
                 subtitle_choice.apply_to_row(row,caption_choice)
             # Keep all frozen requests, including an older audiovisual choice.
-            request=self.store.submit(row,force_new=True) if restart else self.store.submit(row)
-            cfg=read(request,{})
             if not resuming:
+                request=self.store.submit(row,force_new=bool(p.get('freshVersion')))
+                cfg=read(request,{})
                 if source.get('language'):
                     from source_language import apply
                     apply(cfg,source['language']);cfg['sourceAudioStream']=source.get('stream')
@@ -700,7 +702,11 @@ class Studio:
                     from fast_mode import configure
                     configure(cfg)
                 write(request,cfg)
-            return self.task('batch',request,row)
+            spec=self.task('batch',request,row)
+            if recovery and not resuming:
+                row.pop('stallRecovery',None)
+                self.store.save()
+            return spec
         if op=='retry-review':
             row=self.row(p.get('id'))
             if any(r.get('status')=='running' for r in self.store.queue):raise ValueError('Pause processing before retrying review.')
@@ -756,7 +762,7 @@ class Studio:
             return {}
         if op=='finish':
             row=self.row(p['id']);preview=row.pop('previewAttempt',False)
-            if p.get('stalled'):
+            if p.get('stalled') and not preview and (row.get('attempt') or {}).get('action') in ('batch','start'):
                 # The native host ended a worker that stopped reporting. Saved
                 # work stays in the job folder; the queue may take one more attempt.
                 row['stallRecovery']=dict(reason='worker-silent',detectedBy='native-host',at=time.time())
@@ -769,6 +775,7 @@ class Studio:
                 row['diagnosticsWarning']=str(error)[:500]
             if preview:row['status']=row.pop('previousStatus','complete' if row.get('output') else 'attention')
             else:self.store.finish(row,p['code'],p.get('paused',False),finalize_diagnostics=False)
+            if not preview and row['status']=='complete':row.pop('stallRecovery',None)
             self.store.save()
             try:
                 from conversion_details import finish as conversion_finish

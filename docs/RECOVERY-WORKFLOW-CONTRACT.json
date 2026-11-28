@@ -9,11 +9,11 @@
   ],
   "status": "Public desktop rules. Private platform implementation logs and device validation are omitted.",
   "applicationUserGuide": {
-    "revision": "guide-mobile-onedrive-availability",
+    "revision": "guide-desktop-final-audio-450",
     "source": "docs/APPLICATION-USER-GUIDE.json",
-    "sha256": "f975bc4e7a3f626e42e653cefd1cbddee51b8e09591888ea24176bc452a1191f",
-    "controlGuideRevision": "workflow-controls-guide-103-desktop-media",
-    "controlGuideSHA256": "869fd74178c39fd084dd0c257a5895c53b49336ed35cc6304cf21f2e2fdcc90b"
+    "sha256": "67cc6810988f9e1bf40ad2dc97a7738208b9724eb386a4a649eb3285dcc32f8f",
+    "controlGuideRevision": "workflow-controls-guide-105-desktop-song-scan",
+    "controlGuideSHA256": "70e5b14510fa8e3db1827ea86e8ab86d450b0c0acce63cbaa5387803f0e7bc14"
   },
   "standardFirstAudible": {
     "revision": "standard-first-audible-196",

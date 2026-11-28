@@ -1,8 +1,8 @@
 [English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-## 0.25.57 Beta：長片人聲分離支援續做
+## 0.25.58 Beta：原聲混音同重試續做
 
-長片人聲分離中斷後可重用已核對嘅區段。分離失敗時會用原聲繼續轉換，並喺校對報告記低。
+原聲混音會顯示實際進度。如果附加混音失敗，AniCanto 會保留已完成嘅配音並繼續匯出。
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,21 +19,20 @@
 
 ## 下載
 
-**[Mac 0.25.57](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto-macOS-0.25.57.zip)** · **[Windows 0.25.57](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto.exe)**
+**[Mac 0.25.58](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto-macOS-0.25.58.zip)** · **[Windows 0.25.58](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto.exe)**
 
-[版本說明](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.57-beta) · [對應源碼](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.57-beta/AniCanto-0.25.57-source-materials-reviewed.tar.gz) · [源碼備份及重建說明](docs/BUILD-AND-RECOVERY.md)
+[版本說明](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.58-beta) · [對應源碼](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto-0.25.58-source-materials-reviewed.tar.gz) · [源碼備份及重建說明](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · 獨立流動分支版本**
 
 <a href="https://apps.apple.com/hk/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-zh-HK.svg" height="44" alt="在 App Store 下載"></a>
 
-## 近期更新 · 0.25.57／449
+## 近期更新 · 0.25.58／450
 
-- 保留已核對嘅人聲分離區段，中斷後可以接住做。
-- 原聲讀取唔完整或字幕時間重疊而無法可靠配音時，會喺受影響區段保留可用原聲，詳情見校對報告。
-- 可開啟「全片歌唱偵測」，保留確認為歌唱嘅原聲。功能預設關閉。
-- 英文介面嘅新工作預設用英文配音同字幕。廣東話翻譯加入簡短用字提示，無需額外呼叫模型。
+- 長片有大量原聲片段時，會用一條增益音軌混音。
+- 原聲混音失敗時會保留已完成嘅配音。校對報告會顯示未混入嘅片段。
+- 自動重試會沿用已儲存嘅轉換設定同錄音，並核對原片同字幕。
 
 ## 點解會有 AniCanto
 
