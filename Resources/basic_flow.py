@@ -16,10 +16,11 @@ def finish(cfg,job,cues,paths,run,emit):
  from pathlib import Path
  from track_control import UserSkipped
  import repair_permissions
+ from independent_voices import own_voice_first
  selected=list(paths);repair_permissions.capture(cfg,job,cues,selected)
  # One same-reference retry leaves room for one selected-engine generic fill.
  selected=repair_missing_only(dict(cfg,maximumMissingRepairAttempts=1,_generationGuardRoot=str(job)),job,cues,selected,run,emit)
- if any(not audio_present(p) for p in selected):
+ if (not own_voice_first(cfg) or repair_permissions.generic(cfg)) and any(not audio_present(p) for p in selected):
   from normal_voice_fallback import repair
   from natural_schedule import prepare
   local=dict(cfg,productionMode='normal',_mandatoryPresence=True,_objectiveFallbackOnly=True,_sourceVoiceRepairsExhausted=True)

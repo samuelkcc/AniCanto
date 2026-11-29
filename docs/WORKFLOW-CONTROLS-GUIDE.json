@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "workflow-controls-guide-105-desktop-song-scan",
+  "revision": "controls-own-voice-first",
   "contentKind": "product-help-copy",
   "authority": "docs/DESKTOP-IPAD-RECOVERY-WORKFLOW.md",
   "title": {
@@ -162,10 +162,10 @@
         "ja": "無音・欠落の確認は常に有効"
       },
       "body": {
-        "zh-HK": "缺少或無聲配音必須補配，即使所有額外 AI 選項關閉。有字幕時保留可用譯稿；人名或語意疑點列入校對，不直接刪除對白。中文來源在有限翻譯失敗後，可保留繁體原文供廣東話配音，並標示待校對。保留首條有聲錄音；缺少聲線參考時，可用所選引擎的通用聲線補配。新流程每段合共最多三次生成，不會因繼續工作重置。仍有缺漏時必須明確提示；聲音存在不代表內容、語言或口音已驗收。",
-        "zh-CN": "缺少或无声配音必须补配，即使所有额外 AI 选项关闭。有字幕时保留可用译稿；人名或语意疑点列入校对，不直接删除对白。中文来源在有限翻译失败后，可保留繁体原文供粤语配音，并标示待校对。保留首条有声录音；缺少声线参考时，可用所选引擎的通用声线补配。新流程每段合计最多三次生成，继续任务不会重置。仍有缺漏时必须明确提示；声音存在不代表内容、语言或口音已验收。",
-        "en": "Fill required missing or silent dubbing with extra AI controls off. Retain readable subtitle translations. Name or meaning concerns stay in the report, rather than removing dialogue. After bounded translation failure, Chinese primary wording can remain in Traditional Chinese for Cantonese TTS, with a review note. Keep the first audible recording. A missing clone reference can use a generic voice in the selected engine. New jobs share three generation calls per line, without reset on resume. Report any remaining target gap explicitly. Audio presence does not certify content, language, or accent.",
-        "ja": "追加 AI 設定がオフでも、必要な音声の欠落や無音は補完します。使用可能な字幕訳は保持し、人名や意味の疑問は確認レポートに記録します。翻訳回数を使い切った中国語原文は、確認注記付きで繁体字に変換し、広東語の音声生成に使用できます。最初の有声音声を保持し、声の参照が不足する場合は選択中のエンジンの汎用音声で補完します。新規処理は各行合計3回までで、再開しても回数は戻りません。未完成箇所は明示します。音声の存在は内容・言語・発音の合格を意味しません。"
+        "zh-HK": "缺少或無聲配音必須補配，即使所有額外 AI 選項關閉。有字幕時保留可用譯稿；人名或語意疑點列入校對，不直接刪除對白。中文來源在有限翻譯失敗後，可保留繁體原文供廣東話配音，並標示待校對。保留首條有聲錄音；新版桌面基本模式及行動版自動流程須選用通用後備，才會以通用聲線補配。否則保留原聲並記錄缺漏。新流程每段合共最多三次生成，不會因繼續工作重置。仍有缺漏時必須明確提示；聲音存在不代表內容、語言或口音已驗收。",
+        "zh-CN": "缺少或无声配音必须补配，即使所有额外 AI 选项关闭。有字幕时保留可用译稿；人名或语意疑点列入校对，不直接删除对白。中文来源在有限翻译失败后，可保留繁体原文供粤语配音，并标示待校对。保留首条有声录音；新版桌面基本模式及移动版自动流程须选用通用后备，才会用通用声线补配。否则保留原声并记录缺漏。新流程每段合计最多三次生成，继续任务不会重置。仍有缺漏时必须明确提示；声音存在不代表内容、语言或口音已验收。",
+        "en": "Fill required missing or silent dubbing with extra AI controls off. Retain readable subtitle translations. Name or meaning concerns stay in the report, rather than removing dialogue. After bounded translation failure, Chinese primary wording can remain in Traditional Chinese for Cantonese TTS, with a review note. Keep the first audible recording. In the new Basic desktop and automatic mobile workflow, generic fill requires an explicit generic choice. Otherwise keep the original speech and report the gap. New jobs share three generation calls per line, without reset on resume. Report any remaining target gap explicitly. Audio presence does not certify content, language, or accent.",
+        "ja": "追加 AI 設定がオフでも、必要な音声の欠落や無音は補完します。使用可能な字幕訳は保持し、人名や意味の疑問は確認レポートに記録します。翻訳回数を使い切った中国語原文は、確認注記付きで繁体字に変換し、広東語の音声生成に使用できます。最初の有音テイクを保持します。新規のデスクトップ基本モードとモバイル自動変換では、汎用音声を明示的に選んだ場合のみ汎用の補完を行います。他の場合は原音と不足箇所の記録を残します。新規処理は各行合計3回までで、再開しても回数は戻りません。未完成箇所は明示します。音声の存在は内容・言語・発音の合格を意味しません。"
       }
     },
     {
@@ -457,7 +457,10 @@
     },
     {
       "id": "subtitleAlignmentFallback",
-      "platforms": ["iOS", "iPadOS"],
+      "platforms": [
+        "iOS",
+        "iPadOS"
+      ],
       "title": {
         "en": "Subtitle alignment fallback",
         "zh-HK": "字幕對齊後備",
@@ -488,7 +491,12 @@
     },
     {
       "id": "openingSearchRange",
-      "platforms": ["macOS", "Windows", "iOS", "iPadOS"],
+      "platforms": [
+        "macOS",
+        "Windows",
+        "iOS",
+        "iPadOS"
+      ],
       "title": {
         "en": "OP / ED detection range",
         "zh-HK": "片頭／片尾偵測範圍",

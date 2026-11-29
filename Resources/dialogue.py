@@ -116,6 +116,7 @@ def build_cues(segments, spans, captions, duration, offset=0):
         if b-a > max(2.5,len(normalized(text))*.65): note.append('辨識文字同聲音長度唔相稱，可能係叫聲／笑聲；請核對。')
         start=max(0,a-.06);end=min(duration,b+.10)
         cues.append(dict(start=round(start,3),end=round(end,3),text=text,japanese=text,
+                         sourceVoiceStart=round(a,3),sourceVoiceEnd=round(b,3),
                          subtitleHint=' ／ '.join(hints[:3]),asrConfidence=round(score,3),
                          reviewNote=' '.join(note),timingSource='japanese-audio',cantonese='',
                          enabled=True,sourceReviewReasons=note.copy(),**(dict(preserveOriginalSpeech=True,originalSpeechReason='uncertain-source-clock',sourceClockUnconfirmed=True) if any(w.get('sourceClockUnconfirmed') for w in words) else {})))
@@ -126,6 +127,7 @@ def build_cues(segments, spans, captions, duration, offset=0):
         if merged and c['end']-c['start']<.55 and c['start']-merged[-1]['end']<=.12 and small and all(x in 'ぁぃぅぇぉっゃゅょァィゥェォッャュョ' for x in small):
             previous=merged[-1]
             previous['end']=c['end']
+            merge_voice_bounds(previous,c)
             previous['reviewNote']+=' 已將辨識器拆開嘅短尾音合返前句。'
         else: merged.append(c)
     cues=rescue_caption_speech(merged,captions,spans,duration)
@@ -138,6 +140,15 @@ def build_cues(segments, spans, captions, duration, offset=0):
         c['deliveryEnd']=round(min(duration,next_start,c['end']+.35),3)
         c['sourceStart']=c['start']+offset;c['sourceEnd']=c['end']+offset
     return [c for c in cues if c['end']>c['start']]
+
+
+def merge_voice_bounds(previous,current):
+    if (previous.get('sourceVoiceStart') is not None and current.get('sourceVoiceEnd') is not None
+        and not any(cue.get('sourceClockUnconfirmed') or cue.get('sourceClockFallback') for cue in (previous,current))):
+        previous['sourceVoiceEnd']=current['sourceVoiceEnd']
+    else:
+        previous.pop('sourceVoiceStart',None)
+        previous.pop('sourceVoiceEnd',None)
 
 
 def consolidate_fragments(cues):
@@ -158,6 +169,7 @@ def consolidate_fragments(cues):
             previous['japanese']+=' '+c['japanese'];previous['text']=previous['japanese']
             previous['japaneseAlt']=' '.join(x for x in (previous.get('japaneseAlt',''),c.get('japaneseAlt','')) if x)
             for key in ('end','speechEnd','deliveryEnd','sourceEnd'):previous[key]=c.get(key,c['end'])
+            merge_voice_bounds(previous,c)
             previous['reviewNote']='同一字幕對應嘅日語未完句，已合成完整語意再分析聲線及翻譯。'
         else:joined.append(c)
     return joined

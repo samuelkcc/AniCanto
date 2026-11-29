@@ -3,3 +3,4 @@ soundfile==0.13.1
 transformers==5.13.0
 accelerate==1.12.0
 librosa==0.11.0
+nagisa==0.3.2

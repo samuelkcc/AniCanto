@@ -13,7 +13,8 @@ REASON='confirmed-no-dialogue-caption'
 PAD=.25
 
 def enabled(cfg):
- return cfg.get('captionOnlyRevision') in (LEGACY_REVISION,REVISION) and cfg.get('skipNonDialogueCaptions') is True
+ from independent_voices import own_voice_first
+ return cfg.get('captionOnlyRevision') in (LEGACY_REVISION,REVISION) and (cfg.get('skipNonDialogueCaptions') is True or own_voice_first(cfg))
 
 def lexical(row):
  return any(c.isalnum() for c in str(row.get('text') or row.get('japanese') or ''))
@@ -68,7 +69,7 @@ def apply(cfg,job,cues,write):
     paired=None
     # A source VAD music false positive is not positive lexical evidence.
     # Only a new frozen policy can request the bounded paired check.
-    if cfg.get('captionOnlyRevision')==REVISION and evidence['complete'] and evidence['dualInput'] and reason in ('source-words-present','speech-activity-present','vocal-activity-not-excluded') and not lexical(c) and not any(lexical(r) and overlaps(r,float(c['start']),float(c['end'])) for r in evidence['segments']):
+    if cfg.get('skipNonDialogueCaptions') is True and cfg.get('captionOnlyRevision')==REVISION and evidence['complete'] and evidence['dualInput'] and reason in ('source-words-present','speech-activity-present','vocal-activity-not-excluded') and not lexical(c) and not any(lexical(r) and overlaps(r,float(c['start']),float(c['end'])) for r in evidence['segments']):
      from caption_quiet_proof import inspect,quiet
      if measure and measure.get('coveredSeconds',0)>=b-a-.001 and quiet(measure):
       paired=inspect(cfg,job,c,evidence,measure,write,budget)

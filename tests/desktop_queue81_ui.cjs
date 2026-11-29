@@ -75,6 +75,26 @@ const out=path.resolve('.build/desktop-queue81-qa');fs.mkdirSync(out,{recursive:
   return {page,count,finish,end};
  }
 
+ async function nativeQueueHandoff(){
+  const {page,count,finish,end}=await fixture({nativeOwned:true,rows:[['a','waiting'],['b','waiting'],['c','waiting']]});
+  await page.locator('[data-action=start]').first().click();
+  await count(1);
+  await finish();
+  await page.waitForFunction(()=>window.queueFixture.running?.rowID==='b');
+  const pause=page.locator('.transport-control [data-action=pause]').first();
+  await pause.click({timeout:8000});
+  await page.waitForFunction(()=>window.queueFixture.state.queue[1].status==='paused');
+  assert.equal(await page.evaluate(()=>window.queueFixture.pauses),1);
+  assert.equal(await page.evaluate(()=>window.queueFixture.state.queue[2].status),'waiting');
+  assert.equal(await page.evaluate(()=>window.queueFixture.state.ui.autoQueue),false);
+  await end('Native queue handoff shows Pause & save and stops the active conversion and remaining queue');
+ }
+
+ if(process.argv.includes('--native-handoff')){
+  try{await nativeQueueHandoff()}finally{await browser.close();}
+  return;
+ }
+
  {
   const {page,end}=await fixture({selectDelay:1200,rows:[['a','complete'],['b','waiting']]});
   await page.locator('.shelf-card[data-queue-id=b]').click();
@@ -109,6 +129,7 @@ const out=path.resolve('.build/desktop-queue81-qa');fs.mkdirSync(out,{recursive:
   await page.locator('[data-action=add]').first().click();await page.waitForFunction(()=>window.queueFixture.state.selected==='c');
   assert.deepEqual(await page.evaluate(()=>window.queueFixture.snapshotCalls),['c']);await end('Import selects the new video without reloading the completed project');
  }
+ await nativeQueueHandoff();
  for(const language of ['en','zh-HK','zh-CN','ja']){
   const {page,end}=await fixture({language,allowDrawers:true,rows:[['a','complete'],['b','waiting']]});
   await page.locator('[data-action=restart-video][data-value=a]').click();await page.waitForSelector('.restart-menu');

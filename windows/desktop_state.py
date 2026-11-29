@@ -141,7 +141,10 @@ class Store:
         settings['voiceReferencePaddingRevision']=__import__('independent_voices').PADDING_REVISION342
         settings['audioEdgeEnvelopeRevision']=__import__('pcm_mix').EDGE_REVISION
         settings['voiceReferenceIdentityRevision']=__import__('independent_voices').IDENTITY_REVISION379
-        settings['voiceReferenceWindowRevision']=__import__('independent_voices').WINDOW_REVISION
+        import independent_voices
+        settings['voiceReferenceWindowRevision']=(independent_voices.OWN_VOICE_REVISION if self.mode=='basic' else independent_voices.WINDOW_REVISION)
+        if self.mode == 'basic':
+            settings['sourceForcedAlignmentRevision']=__import__('source_forced_alignment').REVISION
         settings['draftOutputGuardRevision']=__import__('target_script_guard392').REVISION
         settings['targetDraftRevision']=__import__('target_draft').REVISION
         __import__('dialogue_policy441').configure(settings,basic=self.mode=='basic')

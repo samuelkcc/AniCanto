@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "guide-desktop-final-audio-450",
+  "revision": "guide-source-aligner-1",
   "authority": "docs/DESKTOP-IPAD-RECOVERY-WORKFLOW.md",
   "controlGuide": "docs/WORKFLOW-CONTROLS-GUIDE.json",
   "locales": [
@@ -405,7 +405,9 @@
               "ja": "英語の画面で吹き替え言語の設定が保存されていない場合、新規変換の既定値は英語です。明示的に選んだ設定と保存済みの変換の言語は保持します。"
             }
           ],
-          "controlRefs": ["fullFilmSinging"],
+          "controlRefs": [
+            "fullFilmSinging"
+          ],
           "steps": false
         },
         {
@@ -1786,10 +1788,10 @@
               "ja": "変換中に閉じる場合は「一時停止して保存」を押し、停止を確認してから終了します。再開時は原稿、録音、ソース方針、消費済み回数を保持します。動画を削除・再追加する必要はありません。"
             },
             {
-              "en": "During conversion, the video list keeps the active video selected. First choose Pause & save. Wait for saved pause completion before selecting another video. Automatic queue handoff can select the next active video. This does not alter saved conversion settings or spent attempts.",
-              "zh-HK": "轉換期間，影片清單保持選中正在處理的影片。請先按「暫停並儲存」，等待保存完成後才選擇其他影片。自動佇列可以切換至下一條正在處理的影片。這不會更改已保存的轉換設定或已花費次數。",
-              "zh-CN": "转换期间，视频列表保持选中正在处理的视频。请先按“暂停并保存”，等待保存完成后再选择其他视频。自动队列可以切换至下一条正在处理的视频。这不会更改已保存的转换设置或已花费次数。",
-              "ja": "変換中は処理中の動画を一覧で選択したままにします。先に「一時停止して保存」を選び、保存完了後に別の動画を選びます。自動キューは次の処理対象へ切り替えられます。保存済みの設定や使用済み試行数は変わりません。"
+              "en": "During conversion, the video list keeps the active video selected. Choose Pause & save and wait for the paused state before you select another video. On desktop, use the same button when the queue starts the next video. The remaining videos stay in the queue.",
+              "zh-HK": "轉換期間，影片清單會保持選取正在處理的影片。請按「暫停並儲存」，待狀態顯示已暫停再選擇其他影片。桌面版自動開始下一條影片時，可用同一按鈕暫停，其餘影片會留在佇列。",
+              "zh-CN": "转换期间，视频列表会保持选中正在处理的视频。请按“暂停并保存”，等待状态变为已暂停后再选择其他视频。桌面版自动开始下一个视频时，可用同一按钮暂停，其余视频会留在队列。",
+              "ja": "変換中は処理中の動画が選択されたままになります。別の動画を選ぶ前に「一時停止して保存」を押し、一時停止を確認してください。デスクトップでキューが次の動画を開始した後も、同じボタンで停止できます。残りの動画はキューに残ります。"
             }
           ],
           "controlRefs": [],
@@ -8339,6 +8341,18 @@
               "zh-HK": "每句對白使用本句的原聲參考。參考過短時補靜音，不借用其他角色的聲音。這會保留逐句語氣，但不代表已為全片建立固定角色聲線。通用後備使用不同參考，聲線可能有差異。生成參數不保證角色聲線一致。已保存工作保留凍結參考及已花費次數。",
               "zh-CN": "每句对白使用本句的原声参考。参考过短时补静音，不借用其他角色的声音。这会保留逐句语气，但不代表已为全片建立固定角色声线。通用后备使用不同参考，声线可能有差异。生成参数不保证角色声线一致。已保存任务保留冻结参考及已花费次数。",
               "ja": "各台詞には、その台詞自身の元音声を参照として使います。短い参照は無音で補い、別の人物の声を借りません。台詞ごとの表現は保ちますが、映画全体の話者の声を固定する仕組みではありません。汎用の代替音声は別の参照を使うため、声が変わる場合があります。生成パラメーターだけで話者の一貫性は保証できません。保存済み処理は参照と使用済み試行数を保持します。"
+            },
+            {
+              "en": "New Basic desktop jobs and new automatic iPhone and iPad jobs use the original speech times. Each speaker turn uses its own reference. The app can correct a small overlap between measured boundaries. Subtitle display times remain separate. The voice model sets the longest reference. Short recordings use silence padding. If no usable take remains, the app keeps the original speech, records the gap in the Review report, and continues export.",
+              "zh-HK": "新建的桌面基本模式工作及 iPhone、iPad 自動轉換，按原聲發聲時間取樣。每位角色的發言使用各自的原聲參考。程式可修正量度邊界輕微重疊的情況。字幕顯示時間獨立處理。參考長度上限視乎語音模型，短句則補上靜音。若沒有可用錄音，程式會保留原聲、在校對報告記錄缺漏，並繼續輸出。",
+              "zh-CN": "新建的桌面基本模式任务及 iPhone、iPad 自动转换，按原声发声时间取样。每位角色的发言使用各自的原声参考。应用可修正测量边界轻微重叠的情况。字幕显示时间独立处理。参考长度上限取决于语音模型，短句则补上静音。如果没有可用录音，应用会保留原声，在校对报告记录缺漏，并继续输出。",
+              "ja": "デスクトップ基本モードと iPhone・iPad の新規自動変換では、元の発話時刻で参照音声を切り出します。話者の発話ごとに別の参照を使い、時刻のわずかな重なりを補正できます。字幕の表示時刻は別に扱います。参照の上限は音声モデルによって異なり、短い発話には無音を追加します。使える録音がなければ、原音を保持し、校正レポートに記録して書き出しを続けます。"
+            },
+            {
+              "en": "Initial model setup includes Qwen3 ForcedAligner 4-bit. The standard flow can check a small number of uncertain Japanese references after it confirms the words and the speech. It extends the sample only when the clocks agree. Unusable results leave the existing reference in place.",
+              "zh-HK": "首次模型設定包括 Qwen3 ForcedAligner 4-bit。標準流程在確認日文對白及發聲後，可核對少量有疑問的取樣。時間互相吻合時，程式才延長取樣範圍。結果不可用時，沿用現有參考。",
+              "zh-CN": "首次模型设置包括 Qwen3 ForcedAligner 4-bit。标准流程在确认日语对白和发声后，可核对少量有疑问的采样。时间相符时，应用才会延长采样范围。结果不可用时，沿用现有参考。",
+              "ja": "初回のモデル設定には Qwen3 ForcedAligner 4-bit が含まれます。標準処理は日本語の台詞と発話を確認し、必要な少数の参照を照合します。時刻が一致する場合だけ範囲を延ばし、それ以外は既存の参照を使います。"
             }
           ],
           "controlRefs": [

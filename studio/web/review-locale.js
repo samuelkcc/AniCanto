@@ -1,5 +1,8 @@
 export const reviewLocale={
   "zh-HK": {
+    "The complete source speech could not be sampled.": "未能完整擷取本句原聲。",
+    "The source speech is longer than 10 seconds. No shortened reference was used.": "本句原聲超過十秒，未有使用截短的聲線參考。",
+    "The speech timing for this line is unconfirmed. No source-voice reference was created.": "未能確認此句的發聲時間，未有建立原聲聲線參考。",
     "Original sound mix needs review": "原聲混音需覆核",
     "The finished dub was kept. Some original sound effects could not be mixed in.": "已保留完成的配音。部分原聲音效未能混入。",
     "Original sound intervals omitted": "未混入的原聲片段",
@@ -50,6 +53,9 @@ export const reviewLocale={
     "Recording presence does not certify pronunciation. Delivery problems and optional listening notes are reported separately.": "有錄音唔代表讀音已驗證；目標配音未交付同可選試聽提示會分開顯示。"
   },
   "zh-CN": {
+    "The complete source speech could not be sampled.": "未能完整截取本句原声。",
+    "The source speech is longer than 10 seconds. No shortened reference was used.": "本句原声超过十秒，未使用截短的声线参考。",
+    "The speech timing for this line is unconfirmed. No source-voice reference was created.": "未能确认此句的发声时间，未建立原声声线参考。",
     "Original sound mix needs review": "原声混音需复核",
     "The finished dub was kept. Some original sound effects could not be mixed in.": "已保留完成的配音。部分原声音效未能混入。",
     "Original sound intervals omitted": "未混入的原声片段",
@@ -100,6 +106,9 @@ export const reviewLocale={
     "Recording presence does not certify pronunciation. Delivery problems and optional listening notes are reported separately.": "有录音不代表读音已验证；目标配音未交付与可选试听提示会分开显示。"
   },
   "ja": {
+    "The complete source speech could not be sampled.": "元の台詞全体を切り出せませんでした。",
+    "The source speech is longer than 10 seconds. No shortened reference was used.": "元の台詞が10秒を超えるため、短縮した参照音声は使用しませんでした。",
+    "The speech timing for this line is unconfirmed. No source-voice reference was created.": "この台詞の発話時刻を確認できなかったため、参照音声を作成できませんでした。",
     "Original sound mix needs review": "原音ミックスの確認が必要",
     "The finished dub was kept. Some original sound effects could not be mixed in.": "完成した吹き替えを保持しました。一部の原音効果をミックスできませんでした。",
     "Original sound intervals omitted": "ミックスできなかった原音区間",

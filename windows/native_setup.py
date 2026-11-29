@@ -75,10 +75,13 @@ def plan(engine='drama3',hardware=None,allow_cpu_drama=False,backend='auto',requ
  from drama_full_cuda import components,ready as cuda_ready,deployment_hardware
  h=deployment_hardware(root,h) if result.get('engine')=='drama3' and result.get('voiceBackend')=='cuda' else h
  classifier=next(r for r in rows if r['id']=='audio-classifier-native')
+ aligner=next(r for r in rows if r['id']=='qwen3-forced-aligner-4bit')
  def enrich(value):
   if not value.get('downloads'):return
   if not any(r['id']==classifier['id'] for r in value['downloads']):
    value['downloads'].append(dict(id=classifier['id'],title=classifier['title'],bytes=classifier['bytes'],installed=available(root,classifier),purposeKey='audio-classification'))
+  if not any(r['id']==aligner['id'] for r in value['downloads']):
+   value['downloads'].append(dict(id=aligner['id'],title=aligner['title'],bytes=aligner['bytes'],installed=available(root,aligner),purposeKey='source-alignment'))
   value['modelDownloadBytes']=sum(r.get('bytes',0) for r in value['downloads'] if not r.get('installed'))
   value['tools']=components(root,h) if value.get('engine')=='drama3' and value.get('voiceBackend')=='cuda' else []
   value['toolDownloadBytes']=sum(r['bytes'] for r in value['tools'] if not r['installed'])
@@ -142,7 +145,7 @@ def environment(name,backend=None,cuda_index=None):
   constraints=data_root()/f'{name}-torch-constraints.txt';constraints.write_text('torch=='+versions[0]+'\ntorchaudio=='+versions[1]+'\n')
  command=pip_command(python,data_root(),'install','--only-binary',':all:','--find-links',SHARED/'wheels','--find-links',HERE/'wheels')
  if backend:command+=['-c',constraints]
- if name in ('analysis','gpt'):command+=['--no-deps']
+ if name in ('analysis','asr','gpt'):command+=['--no-deps']
  command+=['-r',requirements]
  if absent:
   emit('Installing missing or incompatible '+name+' runtime components',setupStep='runtime',missingPackages=absent,backendChange=bool(backend_missing))

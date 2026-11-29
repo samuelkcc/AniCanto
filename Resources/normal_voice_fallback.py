@@ -19,6 +19,8 @@ def read(path,default):
 
 @bounded_repair('normal_voice_fallback.repair')
 def repair(cfg,job,cues,paths,placement,run,emit):
+    from independent_voices import own_voice_first
+    if own_voice_first(cfg) and not __import__('repair_permissions').generic(cfg):return paths
     if __import__('repair_permissions').enabled(cfg) and not __import__('repair_permissions').generic(cfg) and not cfg.get('_mandatoryPresence'):return paths
     if cfg.get('editorRender') or cfg.get('productionMode')!='normal' or not placement or not cfg.get('automaticVoiceFallback',True):return paths
     from dubbing import gsv_audio,profile_for,is_vocalization
@@ -38,6 +40,7 @@ def repair(cfg,job,cues,paths,placement,run,emit):
     records=[];profiles={};drafts=[]
     for i,(cue,path) in enumerate(zip(cues,paths)):
         index=cue.get('reviewIndex',i)+1
+        if own_voice_first(cfg) and audio_present(path):continue
         if cfg.get('_mandatoryPresence') and audio_present(path):continue
         if cfg.get('preferFirstAudibleTake',True) and audio_present(path) and index not in pending and placement[i].get('fit'):continue
         if cue.get('editorAudio') or cue.get('preserveOriginalSpeech') or not cue.get('enabled',True) or is_vocalization(cue) or not cue.get('cantonese','').strip():continue

@@ -3,6 +3,8 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,6 +16,7 @@ import soundfile as sf
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'windows'), str(ROOT / 'Resources')]
 import independent_voices as iv
+from dialogue import build_cues
 from desktop_state import Store, read
 
 
@@ -99,7 +102,8 @@ class OwnedReferenceWindow(unittest.TestCase):
                 row = store.queue[0]
                 path = store.submit(row)
                 current = read(path)
-                self.assertEqual(current['voiceReferenceWindowRevision'], iv.WINDOW_REVISION)
+                expected = iv.OWN_VOICE_REVISION if mode == 'basic' else iv.WINDOW_REVISION
+                self.assertEqual(current['voiceReferenceWindowRevision'], expected)
                 current.pop('voiceReferenceWindowRevision')
                 current.update(recoverySpentSeconds=49, testAttempts={'reference': 2})
                 path.write_text(json.dumps(current))
@@ -107,6 +111,130 @@ class OwnedReferenceWindow(unittest.TestCase):
                 row['status'] = 'paused'
                 self.assertEqual(store.submit(row), path)
                 self.assertEqual(path.read_bytes(), before)
+
+    def test_new_policy_resolves_small_join_and_keeps_engine_limit(self):
+        def turn(start, end, text):
+            return dict(start=start, end=end, sourceVoiceStart=start, sourceVoiceEnd=end,
+                        japanese=text, timingSource='japanese-audio')
+        first, second = turn(1, 2.005, '待って'), turn(1.995, 3, 'わかった')
+        cfg = dict(voiceReferenceWindowRevision=iv.OWN_VOICE_REVISION)
+        joins = iv.source_neighbors([first, second], resolve_join=True)
+        self.assertEqual(iv.reference_window(cfg, first, 20, joins[0]), (1, 2, True))
+        self.assertEqual(iv.reference_window(cfg, second, 20, joins[1]), (2, 3, True))
+        with self.assertRaisesRegex(ValueError, iv.MISSING_SPEECH_CLOCK):
+            iv.reference_window(cfg, first, 20, iv.source_neighbors([first, second])[0])
+        larger = turn(1.75, 3, 'わかった')
+        with self.assertRaisesRegex(ValueError, iv.MISSING_SPEECH_CLOCK):
+            iv.reference_window(cfg, first, 20, iv.source_neighbors([first, larger], True)[0])
+        long = turn(2, 12.8, '続きの台詞')
+        with self.assertRaisesRegex(ValueError, iv.LONG_SPEECH_REFERENCE):
+            iv.reference_window(cfg, long, 20)
+        engine = dict(cfg, ttsBackend='drama3', drama3Model='drama3-35b-4bit')
+        self.assertEqual(iv.reference_window(engine, long, 20), (2, 12.8, True))
+
+    def test_measured_policy_uses_words_and_rejects_caption_clock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root/'source.wav'
+            rate = 16000
+            audio = np.linspace(-.2,.2,rate*5,dtype='float32')
+            sf.write(source, audio, rate, subtype='FLOAT')
+            segments = [dict(words=[dict(start=.8,end=1.2,word='こんにちは。')]),
+                        dict(words=[dict(start=3.1,end=3.8,word='さようなら。')])]
+            cues = build_cues(segments, [], [], duration=5)
+            self.assertEqual(len(cues), 2)
+            cues.insert(1, dict(start=1.6,end=2.2,speechStart=1.6,speechEnd=2.2,
+                                sourceClockFallback='authored-subtitle-display',sourceClockUnconfirmed=True))
+            cfg = dict(audio=str(source), job=str(root), storage=str(root), cues=cues,
+                       productionMode='normal', voiceReferenceWindowRevision=iv.MEASURED_WINDOW_REVISION)
+            iv.prepare(cfg, Mock())
+            first, caption, last = read(root/'independent-voices.json')['profiles']
+            for profile,(start,end),cue in [(first,(.8,1.2),cues[0]),(last,(3.1,3.8),cues[2])]:
+                with self.subTest(cue=cue):
+                    receipt = read(Path(profile['reference']).with_name('source.json'))
+                    self.assertEqual(receipt['windowRevision'], iv.MEASURED_WINDOW_REVISION)
+                    self.assertAlmostEqual(receipt['range'][0],start)
+                    self.assertAlmostEqual(receipt['range'][1],end)
+                    pcm,_ = sf.read(profile['reference'], dtype='float32')
+                    start_sample,end_sample = round(start*rate),round(end*rate)
+                    np.testing.assert_allclose(pcm[:end_sample-start_sample],audio[start_sample:end_sample],atol=1/32768)
+                    self.assertTrue(np.all(pcm[end_sample-start_sample:]==0))
+                    self.assertEqual(iv.cue_wording(cue,profile,'ja',iv.MEASURED_WINDOW_REVISION),cue['japanese'])
+            self.assertEqual(caption['reference'],'')
+            self.assertEqual(caption['referenceIssue'],iv.MISSING_SPEECH_CLOCK)
+
+    def test_complete_source_bounds_survive_shorter_placement_and_protect_neighbors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rate = 16000
+            samples = np.zeros(12*rate, dtype='float32')
+            samples[rate:2*rate] = -.15
+            samples[2*rate:3*rate] = .31
+            samples[5*rate:6*rate] = .12
+            source = root/'source.wav'
+            sf.write(source, samples, rate, subtype='FLOAT')
+            segments = [dict(words=[dict(start=a,end=b,word='こんにちは。')]) for a,b in [(1,2),(2,3)]]
+            cues = build_cues(segments, [], [], duration=12)
+            self.assertAlmostEqual(cues[0]['end'], 1.94)
+            with self.assertRaisesRegex(ValueError, iv.MISSING_SPEECH_CLOCK):
+                iv.reference_window(dict(voiceReferenceWindowRevision=iv.COMPLETE_WINDOW_REVISION), cues[0], 12)
+            cues += [dict(start=5.15,end=5.85,sourceVoiceStart=5,sourceVoiceEnd=6,timingSource='japanese-audio'),
+                     dict(start=7,end=8,sourceVoiceStart=7,sourceVoiceEnd=8.1,timingSource='japanese-audio'),
+                     dict(start=8,end=9,sourceVoiceStart=8,sourceVoiceEnd=9,timingSource='japanese-audio'),
+                     dict(start=10,end=11,sourceVoiceStart=10,sourceVoiceEnd=11,timingSource='authored-display-clock-fallback')]
+            before = copy.deepcopy(cues)
+            cfg = dict(audio=str(source),job=str(root),storage=str(root),cues=cues,productionMode='fast',
+                       voiceReferenceWindowRevision=iv.SOURCE_WINDOW_REVISION)
+            iv.prepare(cfg, Mock())
+            profiles = read(root/'independent-voices.json')['profiles']
+            for profile,(start,end) in zip(profiles, [(1,2),(2,3),(5,6)]):
+                pcm,_ = sf.read(profile['reference'], dtype='float32')
+                np.testing.assert_allclose(pcm[:rate],samples[start*rate:end*rate],atol=1/32768)
+                self.assertTrue(np.all(pcm[rate:]==0))
+                self.assertEqual(profile['referenceRanges'], [[start,end]])
+            self.assertEqual([p['referenceIssue'] for p in profiles[3:]], [iv.MISSING_SPEECH_CLOCK]*3)
+            self.assertEqual(cues,before)
+
+    def test_complete_policy_retains_end_and_rejects_unusable_spans(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rate = 16000
+            audio = np.zeros(24*rate,dtype='float32')
+            audio[rate:11*rate] = .08
+            audio[10*rate:11*rate] = -.15
+            audio[11*rate:12*rate] = .30
+            audio[12*rate:12*rate+2560] = .12
+            source = root/'source.wav'
+            sf.write(source,audio,rate,subtype='FLOAT')
+            def cue(start,end,**extra):
+                return dict(start=start,end=end,sourceVoiceStart=start,sourceVoiceEnd=end,**extra)
+            cfg = dict(audio=str(source),job=str(root),storage=str(root),
+                       cues=[cue(1,11),cue(12,12.16),cue(1,11.001),cue(23,24.25),cue(13,14)],
+                       productionMode='normal',voiceReferenceWindowRevision=iv.COMPLETE_WINDOW_REVISION,
+                       voiceReferenceIdentityRevision=iv.IDENTITY_REVISION379)
+            iv.prepare(cfg,Mock())
+            long,short,*rejected = read(root/'independent-voices.json')['profiles']
+            long_ref,_ = sf.read(long['reference'],dtype='float32')
+            short_ref,_ = sf.read(short['reference'],dtype='float32')
+            np.testing.assert_allclose(long_ref,audio[rate:11*rate],atol=1/32768)
+            np.testing.assert_allclose(short_ref[:2560],audio[12*rate:12*rate+2560],atol=1/32768)
+            self.assertEqual(len(short_ref),round(3.1*rate))
+            self.assertTrue(np.all(short_ref[2560:]==0))
+            self.assertEqual([r['referenceIssue'] for r in rejected],
+                             [iv.LONG_SPEECH_REFERENCE,iv.INCOMPLETE_SPEECH_REFERENCE,iv.INCOMPLETE_SPEECH_REFERENCE])
+            self.assertTrue(all(not r['reference'] for r in rejected))
+            self.assertEqual(iv.reference_window(dict(cfg,voiceReferenceWindowRevision=iv.MEASURED_WINDOW_REVISION),cue(1,11),24),(1,9,True))
+            self.assertEqual(iv.cue_wording(dict(cue(1,11),primarySource={'text':'こんにちは。'}),long,'ja',iv.COMPLETE_WINDOW_REVISION),'')
+
+            ffmpeg = shutil.which('ffmpeg')
+            if ffmpeg:
+                import engine_reference
+                source_profile = dict(long,promptText='こんにちは。')
+                run = lambda cmd: subprocess.run(cmd,check=True,capture_output=True)
+                conditioned = engine_reference.prepare(dict(cfg,ffmpeg=ffmpeg,ttsBackend='drama3'),root,source_profile,run)
+                pcm,engine_rate = sf.read(conditioned['reference'],dtype='float32')
+                self.assertEqual(len(pcm),10*engine_rate)
+                self.assertLess(float(np.mean(pcm[-engine_rate//2:])),0)
 
     def test_child_request_and_cache_include_clock_confirmation(self):
         with tempfile.TemporaryDirectory() as tmp:

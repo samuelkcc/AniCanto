@@ -3,6 +3,12 @@ import {controlCopy} from './workflow-guide.js';
 import {languageTitle} from './model.js';
 import {esc,tc,scriptField} from './model.js';
 
+const referenceTimingMessage={
+ '未能確認本句原聲嘅發聲時間；未使用字幕時間作聲線參考。':'The speech timing for this line is unconfirmed. No source-voice reference was created.',
+ '本句原聲未能完整取樣，請在校對報告檢查。':'The complete source speech could not be sampled.',
+ '本句原聲超過十秒，未有使用截短的聲線參考。':'The source speech is longer than 10 seconds. No shortened reference was used.'
+};
+
 const kinds={'caption-gap-source-unconfirmed':'Source unconfirmed','subtitle-continuation':'Subtitle allocation review','generation-input':'Generation input error','source-clock-target-missing':'Target voice skipped for uncertain timing','subtitle-allocation-unconfirmed':'Subtitle alignment needs checking','source-primary-fallback':'Auxiliary source used','failed-voice-choice':'Saved voice fallback','source-clock-unconfirmed':'Source speech timing needs checking','first-audible-take-retained':'First audible take retained','name-term-mismatch':'Locked name or technique needs checking','name-language-unconfirmed':'Name pronunciation needs checking','timing-overrun':'Recording too long','missing-script':'Translation missing','missing-audio':'Voice missing','fast-generation-failed':'Voice generation failed','tts-generation':'Voice generation failed','reference':'Reference voice problem','reference-blocked':'Reference voice problem','normal-unresolved':'Language or completeness needs checking','targeted-language-or-integrity':'Language or completeness needs checking','verification-unresolved':'Language or completeness needs checking','automatic-recovery':'Automatic recovery','target-reference-recovery':'Target-language voice fallback','preview-original-fallback':'Original source voice used'};
 const methods={'trim-padding':'Remove silent edges','adapt-source':'Shorten while preserving meaning','retry-clauses':'Regenerate complete dialogue','condition-reference':'Condition the source reference','retain':'Keep the best available take','target-language-reference':'Try a target-language voice reference','initial-voice-attempt':'First generated recording','alternate-engine':'Try another installed voice model','retained-rejected-recording':'Retained rejected recording'};
 const outcomes={'adopted':'Adopted','adopted-after-interruption':'Recovered saved recording','selected-unverified':'Selected; verification pending','timing-not-fit':'Recording too long','not-verified':'Not verified','generation-failed':'Generation failed','meaning-not-verified':'Meaning not verified','reserved':'Queued','generating':'Generating','generated':'Awaiting verification','not-applicable':'Not applicable'};
@@ -116,6 +122,7 @@ function lineCard(snapshot,cue,index,language,engine,issue,options){
  const usedNote=usedPath&&items.some(x=>x.path===usedPath)?'':`<p class="review-used-note">${esc(t('Voice used in the current export'))} · ${esc(selectedLabel)}${usedListen}</p>`;
  return `<article class="card issue-card review-line" data-issue-id="${esc(identity)}" data-review-key="${esc(key(index,language,engine))}" aria-busy="${busy?'true':'false'}"><div class="issue-body"><div class="row wrap"><h4>${esc(t('Line'))} ${index} · ${esc(t(languageTitle(language)))}</h4><span class="pill">${esc(t(issue?.status==='repaired'?'Repaired':issue?kinds[issue.kind]||'Review note':'No reported issue'))}</span></div><small>${tc(sourceStart)}–${tc(sourceEnd)} · ${esc(engineName(engine))}</small>
  ${issue?.kind==='caption-gap-source-unconfirmed'?`<p>${esc(t(issue.message))}</p>`:''}
+ ${issue?.kind==='reference'&&referenceTimingMessage[issue.message]?`<p>${esc(t(referenceTimingMessage[issue.message]))}</p>`:''}
  ${wordsEditor({cue,segment,index,language,active:active||busy,t,attrs})}
  <section class="review-block"><h5>${esc(t('Video audio'))}</h5>${clip('original','Original mix')}</section>
  <section class="review-block"><h5>${esc(t('Separated video voice'))}</h5>${clip('separated','Separated voice')}</section>

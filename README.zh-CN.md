@@ -1,8 +1,8 @@
 [English](README.md) · [繁體中文](README.zh-HK.md) · **简体中文** · [日本語](README.ja.md)
 
-## 0.25.58 Beta：原声混音和重试恢复
+## 0.25.62 Beta：原声取样时间
 
-原声混音会显示实际进度。如果附加混音失败，AniCanto 会保留已完成的配音并继续导出。
+基本模式的新转换可使用 Qwen3 ForcedAligner 4-bit 核对时间存疑的日语原声取样。
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,20 +19,20 @@
 
 ## 下载
 
-**[Mac 0.25.58](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto-macOS-0.25.58.zip)** · **[Windows 0.25.58](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto.exe)**
+**[Mac 0.25.62](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto-macOS-0.25.62.zip)** · **[Windows 0.25.62](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto.exe)**
 
-[版本说明](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.58-beta) · [对应源码](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto-0.25.58-source-materials-reviewed.tar.gz) · [源码备份及重建说明](docs/BUILD-AND-RECOVERY.md)
+[版本说明](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.62-beta) · [对应源码](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto-0.25.62-source-materials-reviewed.tar.gz) · [源码备份及重建说明](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · 独立移动分支版本**
 
 <a href="https://apps.apple.com/cn/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-zh-Hans.svg" height="44" alt="在 App Store 下载"></a>
 
-## 近期更新 · 0.25.58／450
+## 近期更新 · 0.25.62／454
 
-- 长视频有大量原声片段时，使用一条增益音轨进行混音。
-- 原声混音失败时会保留已完成的配音。校对报告会显示未混入的片段。
-- 自动重试会沿用已保存的转换设置和录音，并验证原视频和字幕。
+- 首次模型设置包含 4-bit 对时模型。
+- 仅核对少量已独立确认有对白的日语片段。核对失败时沿用现有取样时间。
+- 本版也改善了原声混音、重试恢复和校对报告。
 
 ## 为什么会有 AniCanto
 

@@ -1,8 +1,8 @@
 [English](README.md) · [繁體中文](README.zh-HK.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-## 0.25.58 Beta：原音ミックスと再試行を改善
+## 0.25.62 Beta：原音参照のタイミング
 
-原音ミックスでは処理済みの音声の進捗を表示します。追加ミックスに失敗しても、完成した吹き替えで書き出しを続けます。
+基本モードの新規変換では、日本語の音声参照を Qwen3 ForcedAligner 4-bit で照合できます。
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,20 +19,20 @@
 
 ## ダウンロード
 
-**[Mac 0.25.58](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto-macOS-0.25.58.zip)** · **[Windows 0.25.58](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto.exe)**
+**[Mac 0.25.62](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto-macOS-0.25.62.zip)** · **[Windows 0.25.62](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto.exe)**
 
-[リリースノート](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.58-beta) · [対応ソース](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.58-beta/AniCanto-0.25.58-source-materials-reviewed.tar.gz) · [ソースの保管と再ビルド](docs/BUILD-AND-RECOVERY.md)
+[リリースノート](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.62-beta) · [対応ソース](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto-0.25.62-source-materials-reviewed.tar.gz) · [ソースの保管と再ビルド](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · 独立したモバイル版**
 
 <a href="https://apps.apple.com/jp/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-ja.svg" height="44" alt="App Storeからダウンロード"></a>
 
-## 最近の更新 · 0.25.58 / build 450
+## 最近の更新 · 0.25.62 / build 454
 
-- 原音区間の多い長尺動画を、1本のゲイントラックでミックスします。
-- 原音ミックスに失敗しても、完成した吹き替えを保持します。省略した区間は校正レポートで確認できます。
-- 自動再試行では元の動画と字幕を確認し、保存済みの変換設定と録音を再利用します。
+- 初回のモデル設定には 4-bit アライナーが含まれます。
+- 発話を別の方法で確認した少数の日本語の台詞を照合します。一致しない場合は既存の参照時刻を維持します。
+- 原音ミックス、再試行と校正レポートの改善も含まれます。
 
 ## AniCanto を作った理由
 

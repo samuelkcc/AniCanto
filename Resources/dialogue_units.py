@@ -4,6 +4,7 @@ Only literal duplicated prefixes or grammatical continuations of a shared captio
 are joined. Different/overlapping speakers and complete repeated lines remain.
 """
 import copy,re
+from dialogue import merge_voice_bounds
 from source_evidence import clean_text,caption_records
 
 def consolidate(cues,captions):
@@ -25,6 +26,7 @@ def consolidate(cues,captions):
                 previous['japanese']=c.get('japanese',c.get('text','')) if prefix else previous.get('japanese','')+' '+c.get('japanese','')
                 previous['text']=previous['japanese']
                 for key in ('end','speechEnd','deliveryEnd','sourceEnd'):previous[key]=c.get(key,c['end'])
+                merge_voice_bounds(previous,c)
                 previous['subtitleHint']=' ／ '.join(r['text'] for r in captions if r['start']<previous['end'] and r['end']>previous['start'])
                 previous['asrConfidence']=max(previous.get('asrConfidence',0),c.get('asrConfidence',0)) if prefix else min(previous.get('asrConfidence',1),c.get('asrConfidence',1))
                 previous['cantonese']='';previous.pop('captionAllocation',None)

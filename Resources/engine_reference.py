@@ -10,7 +10,9 @@ def prepare(cfg,job,profile,run):
     # Explicit per-engine references clear automatic candidates in profile_for.
     original=profile
     primary=Path(profile['reference'])
-    bound=__import__('independent_voices').content_bound(cfg)
+    coverage=profile.get('completeSpeechCoverage') if cfg.get('voiceStyleMode')!='natural' else None
+    from independent_voices import LONG_SPEECH_REFERENCE, content_bound, maximum_reference_seconds
+    bound=content_bound(cfg)
     if bound and profile.get('referenceSHA256') and hashlib.sha256(primary.read_bytes()).hexdigest()!=profile['referenceSHA256']:
         raise ValueError('Voice reference bytes changed. Recordings and progress are preserved.')
     try:source_quality=conditioned_quality(measure(*read(primary)),profile.get('referenceQuality'))
@@ -19,7 +21,8 @@ def prepare(cfg,job,profile,run):
         # conversion before conditioning, even when wave cannot inspect them.
         source_quality=dict(score=0,warnings=['source-measurement-unavailable'])
     choices=[]
-    for candidate in profile.get('referenceCandidates',[])[:2]:
+    candidates=[] if coverage else list(profile.get('referenceCandidates',[])[:2])
+    for candidate in candidates:
         if not candidate.get('promptText') or candidate.get('language','ja')!=profile.get('language','ja'):continue
         try:
             samples,rate=read(candidate['reference']);quality=conditioned_quality(measure(samples,rate),candidate.get('quality'))
@@ -34,6 +37,7 @@ def prepare(cfg,job,profile,run):
     from speech_level import REVISION as level_revision
     reference_rate=32000 if engine.startswith('gpt-sovits') else 44100 if engine=='drama3' else 24000
     identity=dict(engine=engine,sourceSHA=digest,prompt=profile['promptText'],language=profile.get('language','ja'),revision=6 if engine.startswith('gpt-sovits') else 5,levelRevision=level_revision)
+    if coverage:identity['completeSpeechCoverage']=coverage
     if engine.startswith('gpt-sovits') or engine=='drama3':identity['referenceSampleRate']=reference_rate
     if bound:identity['sourceIdentityRevision']=__import__('independent_voices').IDENTITY_REVISION379
     key=hashlib.sha256(json.dumps(identity,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:24]
@@ -44,7 +48,9 @@ def prepare(cfg,job,profile,run):
         run([cfg['ffmpeg'],'-v','error','-y','-i',source,'-ar',str(reference_rate),'-ac','1','-c:a','pcm_s16le',temporary])
         with wave.open(str(temporary)) as f:
             duration=f.getnframes()/f.getframerate()
-            if not 3<=duration<=10.1:raise ValueError('原聲參考需要 3–10 秒。')
+            maximum=maximum_reference_seconds(cfg) if coverage else 10.1
+            if not 3<=duration<=maximum+1/reference_rate:
+                raise ValueError(LONG_SPEECH_REFERENCE if duration>maximum and maximum<=10.1 else f'Original voice reference requires 3–{maximum:g} seconds.')
         from speech_level import prepare_file
         cleaned,cleanup=clean(temporary,folder,cfg['ffmpeg'],run)
         conditioned,quality=prepare_file(cleaned,folder/'levels',reference=True)
@@ -56,10 +62,16 @@ def prepare(cfg,job,profile,run):
         saved=json.loads(manifest.read_text())
         if saved.get('sourceSHA')!=digest or saved.get('conditionedSHA256')!=hashlib.sha256(target.read_bytes()).hexdigest():
             raise ValueError('Conditioned voice reference changed. Recordings and progress are preserved.')
+    if coverage:
+        from independent_voices import INCOMPLETE_SPEECH_REFERENCE
+        with wave.open(str(target)) as conditioned:
+            original_rate=coverage['sampleRate']
+            original_frames=coverage['speechFrames']+coverage['paddingFrames']
+            if abs(conditioned.getnframes()*original_rate-original_frames*conditioned.getframerate())>original_rate:
+                raise ValueError(INCOMPLETE_SPEECH_REFERENCE)
     result=dict(profile,reference=str(target),referenceProvenance=str(manifest))
     if bound:result['referenceSHA256']=hashlib.sha256(target.read_bytes()).hexdigest()
     alternates=[]
-    candidates=list(original.get('referenceCandidates',[])[:2])
     if str(source)!=original['reference']:candidates.insert(0,dict(reference=original['reference'],promptText=original['promptText'],language=original.get('language','ja'),quality=original.get('referenceQuality',{}),ranges=original.get('referenceRanges',[])))
     for candidate in candidates[:3]:
         if not candidate.get('promptText') or candidate.get('reference')==str(source):continue

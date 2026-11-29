@@ -54,13 +54,14 @@ def choose(cfg,job,cues,paths):
  from delivery_policy import confirmed_indices,rejected_audio
  from normal_mode import audio_present
  from worker import atomic_json
+ from independent_voices import own_voice_first
  job=Path(job);selected=list(paths);source=set();decisions=[]
  confirmed=confirmed_indices(cfg,job)
  modern=__import__('basic_flow').enabled(cfg)
  for i,(cue,path) in enumerate(zip(cues,paths)):
   if cue.get('editorAudio') or cue.get('preserveOriginalSpeech') or not cue.get('enabled',True) or not cue.get('cantonese','').strip():continue
   index=cue.get('reviewIndex',i)+1
-  if modern and audio_present(path):continue
+  if modern and audio_present(path) and (not own_voice_first(cfg) or index not in confirmed or not rejected_audio(cfg,job,index,path)):continue
   if (index not in confirmed or not rejected_audio(cfg,job,index,path)) and fits(cfg,job,cue,cues,path):continue
   choice=policy(cfg);take=first(cfg,job,cue) if choice=='first-take' else None
   if take and fits(cfg,job,cue,cues,take) and not rejected_audio(cfg,job,index,take):

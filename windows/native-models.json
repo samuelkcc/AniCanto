@@ -474,5 +474,56 @@
     "retiredReason": "Cantonese quality did not meet the application default; retained only to identify and remove existing downloads.",
     "licenseReviewRequired": false,
     "licenseEvidence": "licenses/model-evidence.json"
+  },
+  {
+    "id": "qwen3-forced-aligner-4bit",
+    "category": "alignment",
+    "engine": "forced-aligner",
+    "title": "Qwen3 ForcedAligner 4-bit",
+    "repo": "mlx-community/Qwen3-ForcedAligner-0.6B-4bit",
+    "revision": "2f652af86ae0c73fe189b9429225c908ce4bf020",
+    "precision": "4bit",
+    "parameterB": 0.6,
+    "estimatedMemoryGB": 2.5,
+    "files": [
+      {
+        "path": "chat_template.jinja",
+        "size": 551,
+        "sha": "59b5ae119bda7c00089bba5f49af775791ea67c7aeb7d2b828cddda9463121bf",
+        "url": "https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B-hf/resolve/c07281df297b9905d24a508279258cccf987a064/chat_template.jinja"
+      },
+      {
+        "path": "config.json",
+        "size": 248029,
+        "sha": "82ac390b36a8f80c5a0c4e202367debd149e5d8c30abe4cf5eed439101b1c5ce",
+        "url": "https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B-hf/resolve/c07281df297b9905d24a508279258cccf987a064/config.json"
+      },
+      {
+        "path": "processor_config.json",
+        "size": 487,
+        "sha": "bc0b230081b44e629dd5b9045b78495615c1831b4b9f4cffe97bd37e82a6156a",
+        "url": "https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B-hf/resolve/c07281df297b9905d24a508279258cccf987a064/processor_config.json"
+      },
+      {
+        "path": "tokenizer.json",
+        "size": 11429842,
+        "sha": "cadfb9cbd9ff8f4e309075ec6a71b063295ff796afb4b5dbc0fd2873fbb301f2",
+        "url": "https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B-hf/resolve/c07281df297b9905d24a508279258cccf987a064/tokenizer.json"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "size": 998,
+        "sha": "945e980986de2ca7768f3326bfdbb4fbea3406f972b8ae0be233089f2b253c11",
+        "url": "https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B-hf/resolve/c07281df297b9905d24a508279258cccf987a064/tokenizer_config.json"
+      },
+      {
+        "path": "model.safetensors",
+        "size": 971305827,
+        "sha": "630bcfbaccf2635940bbe94ad5475fd60ee4f47259b62d36deff806d60bcf24c",
+        "url": "https://huggingface.co/mlx-community/Qwen3-ForcedAligner-0.6B-4bit/resolve/2f652af86ae0c73fe189b9429225c908ce4bf020/model.safetensors"
+      }
+    ],
+    "bytes": 982985734,
+    "nativeFormat": "mlx-affine-packed-torch"
   }
 ]

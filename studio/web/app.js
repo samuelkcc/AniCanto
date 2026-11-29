@@ -347,7 +347,7 @@ function olderVoiceModels(){
  return `<section class="card model-group"><h3>${esc(t('Voice generation'))} · ${esc(t('Additional downloaded version'))}</h3>${older.map(r=>`<div class="model-item"><div class="model-item-name"><strong>${esc(r.title)}</strong><small>${esc(t(r.installed?'Downloaded':'Partially downloaded'))} · ${bytes(r.savedBytes||0)}</small><small>${esc(t(r.removeReason==='pending-job'?'Used by a pending job':r.selected?'Currently selected':'Additional downloaded version'))}</small></div><div class="row wrap">${button('remove-model','Remove','trash','',`data-value="${esc(r.id)}" ${active||r.canRemove===false?'disabled':''} title="${esc(t(r.removeReason==='selected-model'?'Select another model before removing this version.':r.removeReason==='pending-job'?'A waiting or paused job still uses this model.':'Remove this downloaded version'))}"`)}</div></div>`).join('')}</section>`;
 }
 function purpose(key=''){if(/classif|audioset/.test(key))return t('Audio classification');if(/reference/.test(key))return t('Reference transcription');if(/asr|whisper|speech/.test(key))return t('Speech recognition');if(/text|qwen|translat/.test(key))return t('Text translation');if(/visual|role/.test(key))return t('Role analysis');if(/separat/.test(key))return t('Background separation');if(/runtime|worker|native-/.test(key))return t('Runtime');return t('Voice generation')}
-function updateSetup(){const panel=$('#setup-content');if(panel){const signature=String(!!active?.setup);if(panel.dataset.installing!==signature||!active?.setup){const open=new Set($$('details[open]',panel).map(x=>x.id));panel.innerHTML=packagePanel();panel.dataset.installing=signature;for(const id of open)if(id&&$('#'+id))$('#'+id).open=true;}}paintInstallation();for(const el of $$('.transport-control')){const html=transportControl();if(el.outerHTML!==html)el.outerHTML=html;}}
+function updateSetup(){const panel=$('#setup-content');if(panel){const signature=String(!!active?.setup);if(panel.dataset.installing!==signature||!active?.setup){const open=new Set($$('details[open]',panel).map(x=>x.id));panel.innerHTML=packagePanel();panel.dataset.installing=signature;for(const id of open)if(id&&$('#'+id))$('#'+id).open=true;}}paintInstallation();refreshTransport();}
 let packageCleaning=false,packageOperation=null;
 let cacheReview=null,cacheCleaning=false,cacheSession=0;
 function updateCacheSelection(){
@@ -387,6 +387,12 @@ function transportControl(){
  const label=startLabel();
  const control=sourcePreparation?button('cancel-source-preparation',preparationCopy(state.language).cancel,'close',''):!active&&(planChecking||!plan&&!planError)?button('checking-plan','Checking local models…','refresh','','disabled'):!active&&planError?button('retry-plan','Retry setup check','refresh','',`title="${esc(t('Unable to check local models'))}"`):active?button('pause','Pause & save','pause','',starting||finishingRun?'disabled':''):!conversionModelsReady()?button('setup',setupActionLabel(plan,state.language),'download','primary',initializing||starting||finishingRun||!plan?.canDeployModels||!termsReady()?'disabled':''):button('start',label,label==='Done'?'check':'play','primary',!row()||starting||finishingRun||retryReviewStarting||label==='Done'?'disabled':'');
  return `<div class="transport-control">${control}</div>`;
+}
+function refreshTransport(){
+ const template=document.createElement('template');
+ template.innerHTML=transportControl();
+ const control=template.content.firstElementChild;
+ for(const el of $$('.transport-control'))if(!el.isEqualNode(control))el.replaceWith(control.cloneNode(true));
 }
 function appbar(){const expert=state.mode==='expert';return `<header class="appbar"><div class="workspace-mode-tabs segmented" role="group" aria-label="${esc(t('Workspace mode'))}">${[['basic','Basic mode'],['expert','Expert mode']].map(([mode,label])=>`<button data-action="mode" data-value="${mode}" class="${state.mode===mode?'active':''}" aria-pressed="${state.mode===mode}">${esc(t(label))}</button>`).join('')}</div>${brand()}<div class="header-actions">
  ${expert?`<div class="group">${ib('undo','Undo','undo',undoStack.length?'':'disabled')}${ib('redo','Redo','redo',redoStack.length?'':'disabled')}</div><div class="group">${ib('toggle-nav','Show navigation','nav')}${ib('toggle-browser','Show video list','browser')}${ib('toggle-inspector','Show inspector','inspector')}${ib('page','Preferences','settings','data-value="preferences"')}</div>`:`<div class="group">${ib('toggle-browser','Show video list','browser')}${ib('toggle-inspector','Show inspector','inspector')}${ib('page','Preferences','settings','data-value="preferences"')}</div>`}
@@ -1380,7 +1386,11 @@ async function recoverCompletion(status){
 }
 async function poll(){if(packageCleaning)return;if(sourcePreparation){updateProgress();return;}if(pollBusy||initializing||addingVideos||selectionPending)return;pollBusy=true;try{
  const status=await invoke('studio_status');runtimeReady=status.runtimeReady;
- if(status.running&&!finishedRunIDs.has(status.running.id))active={...active,...status.running};
+ if(status.running&&!finishedRunIDs.has(status.running.id)){
+  const previousID=active?.id;
+  active={...active,...status.running};
+  if(active.id!==previousID)refreshTransport();
+ }
  await recoverCompletion(status);
  if(runtimeReady&&screen==='studio'&&row()){await refreshState();await refreshSnapshot();if(page==='terminal'){await refreshLogs()}}
  updateProgress();paintInstallation();

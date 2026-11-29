@@ -64,6 +64,30 @@ class Rules(unittest.TestCase):
    root=Path(d);bad=wav(root/'silent.wav',silence=True);good=wav(root/'fixed.wav');cs=[cue()]
    with patch.object(dubbing,'gsv_audio',return_value=[good]) as gen:
     result,_=basic_flow.finish(cfg(),root,cs,[bad],Mock(),Mock());self.assertEqual(result,[good]);self.assertEqual(gen.call_count,1)
+ def test_own_voice_missing_uses_original_unless_generic_is_explicit(self):
+  import dubbing,independent_voices,natural_schedule,normal_voice_fallback
+  for policy in ('first-take','generic'):
+   with self.subTest(policy=policy), tempfile.TemporaryDirectory() as d:
+    root=Path(d);missing=root/'missing.wav';cs=[cue()]
+    c=cfg(voiceReferenceWindowRevision=independent_voices.OWN_VOICE_REVISION,failedVoicePolicy=policy,storage=str(root))
+    with patch.object(dubbing,'gsv_audio',return_value=[missing]) as own, \
+         patch.object(natural_schedule,'prepare',return_value=[]), \
+         patch.object(normal_voice_fallback,'repair',return_value=[missing]) as bank:
+     result,_=basic_flow.finish(c,root,cs,[missing],Mock(),Mock())
+     self.assertEqual(own.call_count,1)
+     self.assertEqual(bank.call_count,int(policy=='generic'))
+     self.assertEqual(repair_permissions.choose(c,root,cs,result),([missing],{0}))
+
+ def test_own_voice_preserves_unconfirmed_audio_and_excludes_confirmed_bad_audio(self):
+  import independent_voices
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);take=wav(root/'take.wav');cs=[cue()]
+   c=cfg(voiceReferenceWindowRevision=independent_voices.OWN_VOICE_REVISION,aiAutoFix=True)
+   digest=hashlib.sha256(take.read_bytes()).hexdigest()
+   for heard, fallback in (('',set()),('请出手',{0})):
+    (root/'normal-checks.json').write_text(json.dumps(dict(unresolved=[1],repairs=[
+      dict(index=1,audioSHA256=digest,check=dict(languageFailure='zh',heard=heard))])))
+    self.assertEqual(repair_permissions.choose(c,root,cs,[take]),([take],fallback))
  def test_real_mix_preserves_overlapping_takes_and_last_tail(self):
   import subprocess,dubbing
   with tempfile.TemporaryDirectory() as d:

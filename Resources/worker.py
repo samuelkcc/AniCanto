@@ -1505,7 +1505,7 @@ def main():
         import project_edit
         project_edit.render(sys.modules[__name__], cfg)
     elif args.action == 'download-acceleration':
-        if cfg.get('modelID')!='whisper-large-v3-mlx':raise ValueError('Unknown accelerated model.')
+        if cfg.get('modelID') not in ('whisper-large-v3-mlx','qwen3-forced-aligner-4bit'):raise ValueError('Unknown accelerated model.')
         from model_catalog import install
         install(cfg['storage'],cfg['modelID'])
     elif args.action == 'download-speech':

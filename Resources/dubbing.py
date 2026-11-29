@@ -67,7 +67,7 @@ def advance_separation_watchdog(event, completed, last, emit):
  count=event['separationWindowsCompleted'];total=event.get('separationWindowsTotal')
  if type(count) is int and type(total) is int and completed[0]<count<=total:
   completed[0]=count;last[0]=time.monotonic()
-  emit('分離',f'人聲分離進度：{count/total:.0%}',componentProgress=count/total,
+  emit('分離',f'人聲分離進度：{count/total:.0%}',componentProgress=dict(label='人聲分離',fraction=count/total),
        workID='voice-separation',workCompleted=count,workTotal=total)
  return True
 
@@ -253,12 +253,16 @@ def profile_for(cue,cfg):
  if not profile: raise ValueError('請為每句配音選擇角色，並設定角色參考聲音。')
  key=cfg.get('ttsBackend','gpt-sovits')+':'+cfg.get('targetLanguage','yue')
  own=(profile.get('engineReferences') or {}).get(key,{})
- if own.get('enabled'):profile=dict(profile,reference=own.get('reference',''),promptText=own.get('promptText',''),language=own.get('language') or cfg.get('targetLanguage','yue'),mixedReference=False,shortReference=False,referenceRanges=[],referenceCandidates=[],referenceQuality={},referenceSHA256=own.get('referenceSHA256'))
+ if own.get('enabled'):
+  profile=dict(profile,reference=own.get('reference',''),promptText=own.get('promptText',''),language=own.get('language') or cfg.get('targetLanguage','yue'),mixedReference=False,shortReference=False,referenceRanges=[],referenceCandidates=[],referenceQuality={},referenceSHA256=own.get('referenceSHA256'))
+  profile.pop('completeSpeechCoverage',None)
  if cfg.get('voiceStyleMode')=='natural':
   if own.get('enabled') and profile.get('language')!=cfg.get('targetLanguage','yue'):
    raise ValueError('自然配音嘅獨立參考必須同目標語言一致。')
   from natural_voices import resolve
   profile=resolve(profile,cfg)
+ if not profile.get('reference') and profile.get('referenceIssue'):
+  raise ValueError(profile['referenceIssue'])
  if not Path(profile.get('reference','')).is_file() or not profile.get('promptText','').strip(): raise ValueError(f'{profile["name"]} 未有參考聲音或參考原文。')
  return profile
 
