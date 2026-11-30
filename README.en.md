@@ -1,8 +1,8 @@
 **English** · [繁體中文](README.zh-HK.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-## 0.25.62 Beta — source voice timing
+## 0.25.63 Beta — source voice reference
 
-New Basic conversions can check uncertain Japanese voice references with Qwen3 ForcedAligner 4-bit.
+Basic conversions can reuse an intact segment from the initial speech recognition when the usual subtitle timing gives no voice reference.
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,20 +19,18 @@ Turn Japanese anime dialogue into **Hong Kong Cantonese, Mandarin or English dub
 
 ## Download
 
-**[Mac 0.25.62](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto-macOS-0.25.62.zip)** · **[Windows 0.25.62](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto.exe)**
+**[Mac 0.25.63](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.63-beta/AniCanto-macOS-0.25.63.zip)** · **[Windows 0.25.63](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.63-beta/AniCanto.exe)**
 
-[Release notes](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.62-beta) · [Source materials](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto-0.25.62-source-materials-reviewed.tar.gz) · [Source backup and rebuild guide](docs/BUILD-AND-RECOVERY.md)
+[Release notes](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.63-beta) · [Source materials](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.63-beta/AniCanto-0.25.63-source-materials-reviewed.tar.gz) · [Source backup and rebuild guide](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · Separate mobile edition**
 
 <a href="https://apps.apple.com/us/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-en.svg" height="44" alt="Download on the App Store"></a>
 
-## Recent update · 0.25.62 / build 454
+## Recent update · 0.25.63 / build 455
 
-- Initial model setup includes the 4-bit aligner.
-- The aligner checks a small number of independently confirmed Japanese turns. AniCanto keeps the existing reference timing if the check fails.
-- This update includes improved audio mixing, retry recovery, and review reporting.
+- Initial setup uses the existing speech recognizer without the optional alignment model.
 
 ## Why AniCanto exists
 

@@ -16,11 +16,35 @@ import soundfile as sf
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'windows'), str(ROOT / 'Resources')]
 import independent_voices as iv
-from dialogue import build_cues
+from dialogue import build_cues, recover_caption_references
 from desktop_state import Store, read
 
 
 class OwnedReferenceWindow(unittest.TestCase):
+    def test_rescues_owned_segment_without_moving_delivery_or_using_a_neighbour(self):
+        cfg = dict(duration=15, voiceReferenceWindowRevision=iv.OWN_VOICE_REVISION)
+        subtitles = [dict(start=2.3, end=4.5, text='你睇清楚。')]
+        spoken = dict(start=2.1, end=4.3, text='よく見てくれ。', words=[])
+        spans = [dict(start=2.5, end=4.2)]
+        for segments, captions, settings, accepted in (
+            ([spoken], subtitles, cfg, True),
+            ([spoken, dict(start=4.3, end=4.8, text='いいよ。', words=[])], subtitles, cfg, False),
+            ([dict(spoken, sourceClockUnconfirmed=True)], subtitles, cfg, False),
+            ([dict(spoken, text='はははははは')], subtitles, cfg, False),
+            ([spoken], [dict(subtitles[0], text='♪ 你睇清楚。')], cfg, False),
+            ([spoken], subtitles, dict(cfg, opRanges=[dict(start=0, end=2.2, kind='OP')]), False),
+        ):
+            with self.subTest(segments=segments, captions=captions, settings=settings):
+                cues = build_cues(segments, spans, captions, cfg['duration'])
+                before = copy.deepcopy(cues)
+                recover_caption_references(cues, captions, segments, settings)
+                if accepted:
+                    self.assertEqual(iv.reference_window(cfg, cues[0], cfg['duration']), (2.1, 4.3, True))
+                    for field in ('start', 'end', 'speechStart', 'speechEnd', 'deliveryEnd', 'subtitleHint'):
+                        self.assertEqual(cues[0][field], before[0][field])
+                else:
+                    self.assertEqual(cues, before)
+
     def test_confirmed_clock_keeps_context_inside_cue(self):
         cfg = dict(voiceReferenceWindowRevision=iv.WINDOW_REVISION)
         for cue, expected in [

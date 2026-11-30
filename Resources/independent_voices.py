@@ -19,8 +19,9 @@ WINDOW_REVISION='confirmed-owned-reference-window-1'
 MEASURED_WINDOW_REVISION='measured-own-source-utterance-2'
 COMPLETE_WINDOW_REVISION='complete-own-source-utterance-3'
 SOURCE_WINDOW_REVISION='complete-own-source-utterance-4'
-OWN_VOICE_REVISION='complete-own-source-utterance-5'
-SOURCE_WINDOW_REVISIONS=(SOURCE_WINDOW_REVISION,OWN_VOICE_REVISION)
+LEGACY_OWN_VOICE_REVISION='complete-own-source-utterance-5'
+OWN_VOICE_REVISION='complete-own-source-utterance-6'
+SOURCE_WINDOW_REVISIONS=(SOURCE_WINDOW_REVISION,LEGACY_OWN_VOICE_REVISION,OWN_VOICE_REVISION)
 COMPLETE_REVISIONS=(COMPLETE_WINDOW_REVISION,*SOURCE_WINDOW_REVISIONS)
 MEASURED_REVISIONS=(MEASURED_WINDOW_REVISION,*COMPLETE_REVISIONS)
 MAXIMUM_REFERENCE_SECONDS=10
@@ -32,7 +33,7 @@ LONG_SPEECH_REFERENCE='本句原聲超過十秒，未有使用截短的聲線參
 
 def owned_window(cfg):return cfg.get('voiceReferenceWindowRevision') in (WINDOW_REVISION,*MEASURED_REVISIONS)
 
-def own_voice_first(cfg):return cfg.get('voiceReferenceWindowRevision')==OWN_VOICE_REVISION
+def own_voice_first(cfg):return cfg.get('voiceReferenceWindowRevision') in (LEGACY_OWN_VOICE_REVISION,OWN_VOICE_REVISION)
 
 def maximum_reference_seconds(cfg):
     if own_voice_first(cfg) and cfg.get('ttsBackend')=='drama3' and cfg.get('drama3Model')=='drama3-35b-4bit':
@@ -237,7 +238,6 @@ def assign(cfg,job,cues,emit):
     from speakers import transcribe_profiles
     from model_catalog import folder,choice,selected
     root=Path(cfg['storage']);job=Path(job);source=Path(cfg['dialoguePath'])
-    __import__('source_forced_alignment').refine(cfg,job,cues,source,emit)
     analysis=job/'japanese-analysis.json'
     text_hash=hashlib.sha256(analysis.read_bytes()).hexdigest() if analysis.exists() else ''
     identity=[policy_revision(cfg),cfg.get('productionMode','standard'),str(source),source.stat().st_size,source.stat().st_mtime_ns,cfg.get('referenceSpeechModel'),text_hash,[(c['start'],c['end'],c.get('speechStart'),c.get('speechEnd'),c.get('enabled',True),bool(c.get('captionOnly'))) for c in cues]]

@@ -1,8 +1,8 @@
 [English](README.md) · [繁體中文](README.zh-HK.md) · **简体中文** · [日本語](README.ja.md)
 
-## 0.25.62 Beta：原声取样时间
+## 0.25.63 Beta：复用原声取样
 
-基本模式的新转换可使用 Qwen3 ForcedAligner 4-bit 核对时间存疑的日语原声取样。
+基本模式无法为某句字幕建立声音参考时，可复用首次语音识别所得的同一句原声。
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,20 +19,18 @@
 
 ## 下载
 
-**[Mac 0.25.62](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto-macOS-0.25.62.zip)** · **[Windows 0.25.62](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto.exe)**
+**[Mac 0.25.63](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.63-beta/AniCanto-macOS-0.25.63.zip)** · **[Windows 0.25.63](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.63-beta/AniCanto.exe)**
 
-[版本说明](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.62-beta) · [对应源码](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.62-beta/AniCanto-0.25.62-source-materials-reviewed.tar.gz) · [源码备份及重建说明](docs/BUILD-AND-RECOVERY.md)
+[版本说明](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.63-beta) · [对应源码](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.63-beta/AniCanto-0.25.63-source-materials-reviewed.tar.gz) · [源码备份及重建说明](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · 独立移动分支版本**
 
 <a href="https://apps.apple.com/cn/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-zh-Hans.svg" height="44" alt="在 App Store 下载"></a>
 
-## 近期更新 · 0.25.62／454
+## 近期更新 · 0.25.63 / build 455
 
-- 首次模型设置包含 4-bit 对时模型。
-- 仅核对少量已独立确认有对白的日语片段。核对失败时沿用现有取样时间。
-- 本版也改善了原声混音、重试恢复和校对报告。
+- 初始设置沿用现有语音识别，无需下载额外的对时模型。
 
 ## 为什么会有 AniCanto
 

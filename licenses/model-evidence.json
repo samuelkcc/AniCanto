@@ -1550,32 +1550,6 @@
       "retired": false,
       "status": "declared-permissive; original Whisper MIT attribution retained",
       "effectiveLicense": "Apache-2.0"
-    },
-    {
-      "repo": "mlx-community/Qwen3-ForcedAligner-0.6B-4bit",
-      "revision": "2f652af86ae0c73fe189b9429225c908ce4bf020",
-      "effectiveLicense": "Apache-2.0",
-      "status": "documented",
-      "documents": [
-        {
-          "path": "licenses/models/mlx-community--Qwen3-ForcedAligner-0.6B-4bit--2f652af86ae0/README.md",
-          "sha256": "abe78d7953e6c01a32581f5ded0c5fc32a97c8f24a246e4d29950348eb534c3b",
-          "url": "https://huggingface.co/mlx-community/Qwen3-ForcedAligner-0.6B-4bit/resolve/2f652af86ae0c73fe189b9429225c908ce4bf020/README.md"
-        }
-      ]
-    },
-    {
-      "repo": "Qwen/Qwen3-ForcedAligner-0.6B-hf",
-      "revision": "c07281df297b9905d24a508279258cccf987a064",
-      "effectiveLicense": "Apache-2.0",
-      "status": "documented",
-      "documents": [
-        {
-          "path": "licenses/models/Qwen--Qwen3-ForcedAligner-0.6B-hf--c07281df297b/README.md",
-          "sha256": "30de8315ece609b239c719539336b99188a2a92aef89a1fdcd60b11e40abd063",
-          "url": "https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B-hf/resolve/c07281df297b9905d24a508279258cccf987a064/README.md"
-        }
-      ]
     }
   ]
 }

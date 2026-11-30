@@ -67,24 +67,9 @@ extension Engine {
             roles["speechAccelerator"]=id;value["roles"]=roles;value["downloads"]=downloads
             value["modelDownloadBytes"]=downloads.filter {$0["installed"] as? Bool != true}.reduce(Int64(0)) {$0+(($1["bytes"] as? NSNumber)?.int64Value ?? 0)}
         }
-        func addAlignment(_ value: inout [String:Any]) {
-            guard var roles=value["roles"] as? [String:String], !roles.isEmpty,
-                  let model=(models as? [[String:Any]])?.first(where:{$0["id"] as? String=="qwen3-forced-aligner-4bit"}) else { return }
-            var downloads=value["downloads"] as? [[String:Any]] ?? []
-            var row=model
-            let id="qwen3-forced-aligner-4bit"
-            row["installed"]=installed.contains(id)
-            row["purposeKey"]="source-alignment"
-            downloads.append(row)
-            roles["sourceAligner"]=id
-            value["roles"]=roles
-            value["downloads"]=downloads
-            value["modelDownloadBytes"]=downloads.filter {$0["installed"] as? Bool != true}.reduce(Int64(0)) {$0+(($1["bytes"] as? NSNumber)?.int64Value ?? 0)}
-        }
         addSpeechAcceleration(&plan)
-        addAlignment(&plan)
         if var presets=plan["qualityPresets"] as? [[String:Any]] {
-            for i in presets.indices {if var child=presets[i]["plan"] as? [String:Any] {addSpeechAcceleration(&child);addAlignment(&child);presets[i]["plan"]=child}}
+            for i in presets.indices {if var child=presets[i]["plan"] as? [String:Any] {addSpeechAcceleration(&child);presets[i]["plan"]=child}}
             plan["qualityPresets"]=presets
         }
         #endif

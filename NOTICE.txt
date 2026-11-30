@@ -12,9 +12,6 @@ Third-party GPL code and covered combined works do not become MIT through this
 notice; their applicable source and distribution obligations remain in force.
 
 MODELS AND RECORDINGS
-Qwen3 ForcedAligner 0.6B and the MLX community 4-bit conversion use Apache
-License 2.0. The model catalogue records both the 4-bit checkpoint and the
-Windows processor files. The Japanese tokenizer uses the nagisa MIT licence.
 Built with Fish Audio.
 Optional Drama 3 model weights use Fish Audio Community License v1.0. Their
 licence, NOTICE, attribution, voice-use, commercial and hosted-service conditions

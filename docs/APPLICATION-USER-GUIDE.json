@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "guide-source-aligner-1",
+  "revision": "guide-reused-source-reference-1",
   "authority": "docs/DESKTOP-IPAD-RECOVERY-WORKFLOW.md",
   "controlGuide": "docs/WORKFLOW-CONTROLS-GUIDE.json",
   "locales": [
@@ -5686,6 +5686,12 @@
               "ja": "「ファイルを追加」から Google Drive を開きます。Google のファイル選択画面が AniCanto の上に表示されます。動画と同名の SRT、ASS、VTT 字幕を一緒に選びます。選択を確定して「ダウンロードして読み込む」をタップします。マイドライブをスクロールできない場合は、ファイル名を検索するか、最近使ったファイルを開きます。"
             },
             {
+              "en": "A Google Drive download continues while the Add files panel is closed or the in-app screen saver is active. Tap Plus again to return to the same transfer. If it completed while the panel was closed, reopen the panel to start import. Tap Cancel in the transfer to stop it.",
+              "zh-HK": "關閉「加入檔案」面板或啟用 App 內的螢幕保護程式時，Google Drive 會繼續下載。再按「＋」即可返回同一批下載。如果下載已在面板關閉時完成，重新開啟面板即可開始匯入。如要停止下載，請在下載畫面按「取消」。",
+              "zh-CN": "关闭“添加文件”面板或启用应用内屏幕保护程序时，Google Drive 会继续下载。再次点击“＋”即可返回同一批下载。如果下载已在面板关闭时完成，重新打开面板即可开始导入。若要停止下载，请在下载界面点击“取消”。",
+              "ja": "「ファイルを追加」パネルを閉じても、アプリ内のスクリーンセーバーが作動しても、Google Drive のダウンロードは続きます。「＋」をもう一度タップすると同じ進捗画面に戻ります。パネルを閉じている間に完了した場合は、パネルを開くと読み込みが始まります。停止するには進捗画面の「キャンセル」をタップします。"
+            },
+            {
               "en": "In the player, select a video and its matching SRT, ASS or VTT in Google Picker. Tap Play to use the subtitles, or download the video and subtitles to the playlist. Open the subtitle menu to change the track.",
               "zh-HK": "在播放器用 Google 選檔畫面一併選取影片及同名嘅 SRT、ASS 或 VTT。播放時會使用字幕，下載到播放清單亦會保存已配對嘅字幕。可在字幕選單更換字幕。",
               "zh-CN": "在播放器用 Google 选档界面同时选择视频及同名的 SRT、ASS 或 VTT。播放时会使用字幕，下载到播放列表也会保存已配对的字幕。可在字幕菜单切换字幕。",
@@ -8349,15 +8355,38 @@
               "ja": "デスクトップ基本モードと iPhone・iPad の新規自動変換では、元の発話時刻で参照音声を切り出します。話者の発話ごとに別の参照を使い、時刻のわずかな重なりを補正できます。字幕の表示時刻は別に扱います。参照の上限は音声モデルによって異なり、短い発話には無音を追加します。使える録音がなければ、原音を保持し、校正レポートに記録して書き出しを続けます。"
             },
             {
-              "en": "Initial model setup includes Qwen3 ForcedAligner 4-bit. The standard flow can check a small number of uncertain Japanese references after it confirms the words and the speech. It extends the sample only when the clocks agree. Unusable results leave the existing reference in place.",
-              "zh-HK": "首次模型設定包括 Qwen3 ForcedAligner 4-bit。標準流程在確認日文對白及發聲後，可核對少量有疑問的取樣。時間互相吻合時，程式才延長取樣範圍。結果不可用時，沿用現有參考。",
-              "zh-CN": "首次模型设置包括 Qwen3 ForcedAligner 4-bit。标准流程在确认日语对白和发声后，可核对少量有疑问的采样。时间相符时，应用才会延长采样范围。结果不可用时，沿用现有参考。",
-              "ja": "初回のモデル設定には Qwen3 ForcedAligner 4-bit が含まれます。標準処理は日本語の台詞と発話を確認し、必要な少数の参照を照合します。時刻が一致する場合だけ範囲を延ばし、それ以外は既存の参照を使います。"
+              "en": "If the usual speech timing gives no voice reference for a subtitle, the app can reuse an intact segment from its initial audio recognition. The reference must belong to that line. Translation text, subtitle times and the dubbing schedule stay separate.",
+              "zh-HK": "若原有的發聲時間未能為某句字幕建立聲線參考，程式可重用首次語音辨識所得的一段完整發言。參考須屬於同一句對白。翻譯內容、字幕時間和配音位置獨立處理。",
+              "zh-CN": "如果原有的发声时间未能为某句字幕建立声音参考，应用可复用首次语音识别的一段完整发言。参考必须属于同一句对白。翻译内容、字幕时间和配音位置独立处理。",
+              "ja": "通常の発話時刻で字幕の参照音声を作れない場合は、初回の音声認識で得た一つの発話区間を再利用できます。その台詞に属する区間だけを使います。翻訳文、字幕の表示時刻、吹き替えの配置時刻は別に扱います。"
             }
           ],
           "controlRefs": [
             "failedVoiceFallback"
           ],
+          "steps": false
+        },
+        {
+          "id": "mobile-retired-alignment-storage",
+          "platforms": [
+            "ipad",
+            "iphone"
+          ],
+          "title": {
+            "en": "Clear retired model files",
+            "zh-HK": "清理已停用模型",
+            "zh-CN": "清理已停用模型",
+            "ja": "廃止したモデルを削除"
+          },
+          "body": [
+            {
+              "en": "In Model Centre, use Clear retired alignment model if its files still occupy space. Confirm to remove only those downloaded files.",
+              "ja": "モデルセンターに「廃止したアライナーモデルを削除」が表示される場合は、ダウンロード済みの旧モデルだけを削除できます。",
+              "zh-HK": "如果舊模型仍佔用空間，可在模型中心按「清理已停用的對時模型」，確認後只會刪除該模型下載檔案。",
+              "zh-CN": "如果旧模型仍占用空间，可在模型中心点击“清理已停用的对时模型”，确认后仅删除该模型的下载文件。"
+            }
+          ],
+          "controlRefs": [],
           "steps": false
         }
       ]

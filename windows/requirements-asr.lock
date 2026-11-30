@@ -165,4 +165,3 @@ urllib3==2.8.0
 
 # The following packages were excluded from the output:
 # torch
-nagisa==0.3.2

@@ -98,29 +98,5 @@
       "url": "https://raw.githubusercontent.com/deepcs233/jieba_fast/f9a33a47aa7ea1f8a4722eda9799cb04c1f7af94/LICENSE",
       "sha256": "18ba0984839f85853b29fadaf992f7dba8fd0ca0fbeae34de2b8735222dc7a37"
     }
-  },
-  {
-    "name": "nagisa",
-    "version": "0.3.2",
-    "license": "MIT",
-    "wheel": "nagisa-0.3.2-cp311-cp311-macosx_11_0_arm64.whl",
-    "wheelSHA256": "4c92d452eeae38e3a27f28f37fcaa5e536792e3f33e2e620993903ffdc90958d",
-    "sourceURL": "https://files.pythonhosted.org/packages/cb/eb/850f265204199ffd03200ea71efaf92be531fb373a74c360f9e90222af1d/nagisa-0.3.2-cp311-cp311-macosx_11_0_arm64.whl",
-    "notices": [
-      "licenses/python-wheels/nagisa-0.3.2/LICENSE"
-    ],
-    "bundled": false
-  },
-  {
-    "name": "nagisa",
-    "version": "0.3.2",
-    "license": "MIT",
-    "wheel": "nagisa-0.3.2-cp312-cp312-win_amd64.whl",
-    "wheelSHA256": "69e903c3f465e5356a94d17ef8732196a259964b950e4b07b2e5f1b48e275247",
-    "sourceURL": "https://files.pythonhosted.org/packages/12/e9/e111d108172a3e3f32bbc4761b965ed3369b81201b302c56c2cda85b9bb4/nagisa-0.3.2-cp312-cp312-win_amd64.whl",
-    "notices": [
-      "licenses/python-wheels/nagisa-0.3.2/LICENSE"
-    ],
-    "bundled": false
   }
 ]

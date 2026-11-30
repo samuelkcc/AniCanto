@@ -319,6 +319,10 @@ def analyze(cfg,job,captions,run,emit):
             saved['noDialogueEvidence']=dict(complete=True,dualInput=abs(len(voice_audio)-len(audio))<=800,sourceSHA256=hashlib.sha256(path.read_bytes()).hexdigest(),stemSHA256=hashlib.sha256(Path(cfg['dialoguePath']).read_bytes()).hexdigest(),startOffset=cfg.get('startOffset',0))
         atomic_json(cache,saved)
     cues=build_cues(saved['segments'],saved['spans'],captions,cfg['duration'],cfg.get('startOffset',0))
+    from independent_voices import OWN_VOICE_REVISION
+    from source_workflow import subtitle_content_only
+    if cfg.get('voiceReferenceWindowRevision') == OWN_VOICE_REVISION and subtitle_content_only(cfg):
+        recover_caption_references(cues, captions, saved['segments'], cfg)
     if one_pass(cfg) and not saved.get('unknownPCM'):
         cues=__import__('caption_gap445').corroborate(model,audio,cfg,job,cues,captions,variant,atomic_json,emit)
     del model
@@ -362,3 +366,54 @@ def rescue_caption_speech(cues,captions,spans,duration):
         if not .18<=end-start<=12:continue
         result.append(dict(start=round(start,3),end=round(end,3),text='',japanese='',cantonese='',subtitleHint=text,asrConfidence=0,enabled=True,captionSpeechRescue=True,timingSource='speech-activity-with-caption',speechRegions=[dict(start=x,end=y) for x,y in activity],reviewNote='字幕有對白而日語辨識漏句；以原聲活動時段及本身中文字幕補稿，保留覆核線索。'))
     return sorted(result,key=lambda c:c['start'])
+
+
+def recover_caption_references(cues, captions, segments, cfg):
+    """Attach measured audio to an otherwise untimed authored-caption cue."""
+    from caption_gap445 import lexical, nonverbal
+    from independent_voices import confirmed_source_range, maximum_reference_seconds
+    from opening import local_ranges
+
+    pending = [cue for cue in cues if cue.get('captionSpeechRescue')]
+    if not pending:
+        return
+    timed = [row for row in segments if math.isfinite(row['start']) and math.isfinite(row['end'])
+             and 0 <= row['start'] < row['end'] <= cfg['duration']]
+    protected = local_ranges(cfg)
+    neighbors = [confirmed_source_range(cue) or (cue['start'], cue['end']) for cue in cues]
+    for cue in pending:
+        matching = [caption for caption in captions if caption.get('text') == cue.get('subtitleHint')
+                    and min(cue['end'], caption['end']) > max(cue['start'], caption['start'])]
+        if len(matching) != 1:
+            continue
+        caption = matching[0]
+        a, b = caption['start'], caption['end']
+        hits = [row for row in timed if min(b, row['end']) - max(a, row['start']) > .001]
+        if len(hits) != 1:
+            continue
+        speech = hits[0]
+        start, end = speech['start'], speech['end']
+        words = lexical(speech['text'])
+        if (speech.get('sourceClockUnconfirmed') or speech.get('sourceClockRecoveryIncomplete')
+                or nonverbal(speech['text']) or len(words) < 2
+                or (cfg.get('sourceLanguage', 'ja') == 'ja' and not re.search(r'[\u3040-\u30ff\u3400-\u9fff]', words))
+                or re.fullmatch(r'[ぁあぃいぅうぇえぉおっくはふへほーん]+', words)
+                or re.fullmatch(r'(.{1,4})\1{3,}', words)
+                or any(mark in caption['text'] for mark in ('♪', '♫'))
+                or not .12 <= end - start <= maximum_reference_seconds(cfg)
+                or start < a - .7 or end > b + .7
+                or min(b, end) - max(a, start) < .6 * max(b - a, end - start)
+                or min(cue['end'], end) <= max(cue['start'], start)):
+            continue
+        if (any(other is not cue and min(end, right) - max(start, left) > .001
+                for other, (left, right) in zip(cues, neighbors))
+                or any(other is not caption and min(end, other['end']) - max(start, other['start']) > .001
+                       for other in captions)
+                or any(row is not speech and min(end, row['end']) - max(start, row['start']) > .001
+                       for row in timed)
+                or any(min(end, row['end']) - max(start, row['start']) > .001 for row in protected)):
+            continue
+        cue.update(sourceVoiceStart=start, sourceVoiceEnd=end, timingSource='japanese-audio',
+                   japanese=speech['text'].strip(), text=speech['text'].strip(),
+                   originalReferenceEvidence='initial-audio-segment')
+        cue['reviewNote'] = 'The voice reference reuses one owned segment from the initial recognition. Subtitle and delivery times remain separate.'

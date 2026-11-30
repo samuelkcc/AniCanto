@@ -36,4 +36,3 @@ transformers==5.18.0
 typer==0.27.2
 typing-extensions==4.16.0
 zstandard==0.25.0
-nagisa==0.3.2
