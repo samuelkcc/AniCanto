@@ -51,6 +51,8 @@ ACTIVITY_SOURCE_FILES=set(ACTIVITY_IMAGES)|{'studio/web/assets/assistant-activit
 def selected(relative):
     p=Path(relative)
     if any(re.sub(r'[^a-z0-9]', '', part.casefold()) == 'appstoreredeemcode' for part in p.parts):return False
+    if p.as_posix() == 'scripts/run_qa.py' or p.parts[:3] == ('tests', 'fixtures', 'qa'):return False
+    if p.parts[:1]==('tests',) and p.name.startswith('website_'):return False
     # Keep private native implementation tests and build tools outside desktop exports.
     if p.parts[:1]==('tests',) and (p.name.startswith('test_mobile_') or p.name in {'test_caption_layers340.py','test_text_runtime_boundary345.py','test_demo_payload_retention.py'}):return False
     if p.parts[:1]==('scripts',) and (p.name.startswith('build_mobile_') or 'website' in p.stem
@@ -142,6 +144,8 @@ The internal shared authority remains the source. This public projection does no
                 status='Public desktop rules. Private platform implementation logs and device validation are omitted.')
             guide=document['applicationUserGuide']
             projected['applicationUserGuide']={key:guide[key] for key in ('revision','source','sha256','controlGuideRevision','controlGuideSHA256')}
+            if 'desktopMixOnset456' in document:
+                projected['desktopMixOnset456']={k:v for k,v in document['desktopMixOnset456'].items() if k!='mobileCounterpart'}
             first=document['standardFirstAudible']
             projected['standardFirstAudible']={key:first[key] for key in ('revision','rule','defaultOverlap','timing','strictDuration','aiAsrReview','unknownEvidence','selection','preservation','optionalTimingException')}
             if 'desktopOrderedReview20261102' in document:

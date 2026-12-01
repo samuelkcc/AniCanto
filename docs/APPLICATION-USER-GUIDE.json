@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "guide-reused-source-reference-1",
+  "revision": "guide-desktop-files-456",
   "authority": "docs/DESKTOP-IPAD-RECOVERY-WORKFLOW.md",
   "controlGuide": "docs/WORKFLOW-CONTROLS-GUIDE.json",
   "locales": [
@@ -1053,6 +1053,12 @@
               "zh-HK": "基本及專家模式使用「聲音與語言」、「字幕與來源」、「片頭與片尾」及「進階設定」。展開群組即可調整選單及開關。各群組預設收起，顯示目前選擇；按一下即可展開調整。完整功能定義統一載於使用指南；設定畫面只顯示標籤、目前值及套用範圍。簡短標籤不會更改已保存值或預設。",
               "zh-CN": "基本及专家模式使用声音与语言、字幕与来源、片头与片尾和高级设置。展开分组即可调整菜单及开关。各组默认收起并显示当前选择，点击即可展开调整。完整功能定义统一见使用指南，设置仅显示标签、当前值及应用范围。简短标签不会改变已保存值或默认设置。",
               "ja": "基本と専門は音声と言語、字幕と入力、オープニングとエンディング、詳細設定に分かれます。グループを開いてメニューとスイッチを操作します。各グループは閉じた状態で現在の選択を表示し、押すと編集できます。完全な機能説明は利用ガイドにまとめ、設定画面はラベル・値・適用範囲だけを表示します。短いラベルでも保存値と初期値は変わりません。"
+            },
+            {
+              "en": "Choose an installed voice in Voice & language. Use Model centre to install another voice.",
+              "zh-HK": "喺「聲音與語言」揀已安裝嘅配音模型。要下載其他模型，請去模型中心。",
+              "zh-CN": "在「声音与语言」选择已安装的配音模型。要下载其他模型，请打开模型中心。",
+              "ja": "音声と言語でインストール済みの音声を選びます。別の音声はモデルセンターで追加します。"
             }
           ],
           "controlRefs": [
@@ -1354,10 +1360,16 @@
           },
           "body": [
             {
-              "en": "For the selected movie, open Subtitle sources to choose an embedded track or import SRT, ASS, SSA or VTT. Verify the episode, language and timing. A player subtitle choice controls what you see; it does not by itself change the frozen translation source of a running job.",
-              "zh-HK": "先選中影片，再開「字幕來源」選擇內置軌，或匯入 SRT、ASS、SSA、VTT。核對集數、語言同時間。播放器的字幕選擇只控制顯示，不會單靠此操作改寫正在轉換工作的翻譯來源。",
-              "zh-CN": "先选中视频，再开“字幕来源”选择内置轨，或导入 SRT、ASS、SSA、VTT。核对集数、语言和时间。播放器的字幕选择仅控制显示，不会单靠这个操作改写正在转换任务的翻译来源。",
-              "ja": "動画を選び、字幕ソースから内蔵トラックかSRT・ASS・SSA・VTTを読み込みます。話数、言語、時刻を確認してください。プレーヤーの字幕選択は表示用で、進行中の処理に保存された翻訳ソースは変更しません。"
+              "en": "Click + or drop your files. Select videos and their SRT, ASS, SSA or VTT files together. Film.mkv matches Film.srt. The app also recognises Film.tc.srt and Film.sc.srt. A name that matches several selected videos needs a separate selection.",
+              "zh-HK": "撳「＋」或者拖入檔案。影片可以同 SRT、ASS、SSA、VTT 一齊揀。Film.mkv 會配對 Film.srt，亦認得 Film.tc.srt 同 Film.sc.srt。如果同一批有幾條同名影片，請分開揀。",
+              "zh-CN": "点击「＋」或拖入文件。视频可以和 SRT、ASS、SSA、VTT 一起选。Film.mkv 会匹配 Film.srt，也支持 Film.tc.srt 和 Film.sc.srt。如果同批有多个同名视频，请分开选择。",
+              "ja": "「＋」を押すかファイルをドロップします。動画と SRT、ASS、SSA、VTT をまとめて選びます。Film.mkv には Film.srt、Film.tc.srt、Film.sc.srt が対応します。同名の動画が複数ある場合は個別に選択してください。"
+            },
+            {
+              "en": "In Production settings, open Subtitles & source to choose a linked file or an embedded track. To attach a subtitle with a different name, select its video, then use + to add that subtitle alone. A running or paused conversion keeps its subtitle source.",
+              "zh-HK": "喺「製作設定」打開「字幕與來源」，揀已配對字幕或者內置字幕軌。字幕檔名唔同而且冇同名影片時，先揀目標影片，再撳「＋」單獨加入字幕。轉換中或暫停嘅工作會保留原有字幕來源。",
+              "zh-CN": "在「制作设置」中打开「字幕与来源」，选择已关联的字幕或内置轨道。如果没有同名视频，请先选中目标视频，再用「＋」单独添加字幕。运行中或暂停的任务保留原字幕来源。",
+              "ja": "制作設定の字幕とソースから関連付けた字幕または内蔵トラックを選べます。同名の動画がない字幕は、対象の動画を選んでから「＋」で字幕だけを追加します。実行中または一時停止中の字幕ソースは保持されます。"
             }
           ],
           "controlRefs": [],
@@ -4998,6 +5010,30 @@
               "zh-CN": "Whisper 语音识别支持日语、英语及其他受支持语言，并非仅限日语。Whisper 先把原声识别为文字和时间；所选文字模型或内置翻译再处理翻译。各语言的识别质量可能不同。",
               "en": "Whisper speech recognition supports Japanese, English and other supported languages. It produces source text and times. The selected text model or system translation then translates that text. Recognition quality can differ by language.",
               "ja": "Whisper 音声認識は日本語、英語などの対応言語を扱います。原音からテキストと時刻を取得し、その後、選択したテキストモデルまたはシステム翻訳が翻訳します。認識品質は言語により異なります。"
+            }
+          ],
+          "controlRefs": [
+            "downloadedPresetModels"
+          ],
+          "steps": false
+        },
+        {
+          "id": "ipad-optional-voxcpm2",
+          "platforms": [
+            "ipad"
+          ],
+          "title": {
+            "en": "VoxCPM2 on supported iPads",
+            "zh-HK": "在支援的 iPad 上使用 VoxCPM2",
+            "zh-CN": "在受支持的 iPad 上使用 VoxCPM2",
+            "ja": "対応する iPad で VoxCPM2 を使う"
+          },
+          "body": [
+            {
+              "en": "In Model centre, download and verify VoxCPM2 on a supported iPad. Select VoxCPM2 under Voice model for new Cantonese video jobs. CosyVoice 3 is the initial default.",
+              "zh-HK": "在支援的 iPad 上，從模型中心下載並驗證 VoxCPM2，再到「配音模型」選用於新的廣東話影片工作。CosyVoice 3 是初始預設。",
+              "zh-CN": "在受支持的 iPad 上，从模型中心下载并验证 VoxCPM2，再到“配音模型”选用于新的粤语视频任务。CosyVoice 3 是初始默认选项。",
+              "ja": "対応する iPad のモデルセンターで VoxCPM2 をダウンロードし、検証します。「音声モデル」で選択すると、新規の広東語動画ジョブで使用します。初期設定は CosyVoice 3 です。"
             }
           ],
           "controlRefs": [

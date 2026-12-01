@@ -395,6 +395,15 @@ def synthesize(cfg,job,cues,run,emit,generated_paths=None):
             if Path(path).name.startswith('skipped-'):raise ValueError('配音未生成')
             raw=run([cfg['ffmpeg'],'-v','error','-i',path,'-ar',str(sr),'-ac','1','-f','s16le','pipe:1'])
             if not raw:raise ValueError('配音檔案無法解碼')
+            if (cfg.get('mixOnsetRevision') == __import__('speech_duration').MIX_REVISION
+                    and not cfg.get('editorRender') and not cue.get('editorAudio') and not cue.get('preserveOriginalSpeech')
+                    and not dubbing.is_vocalization(cue)):
+                source = __import__('independent_voices').confirmed_source_range(cue)
+                if source:
+                    onset, trim = __import__('speech_duration').confirmed_lead(raw, sr)
+                    if onset is not None:
+                        row.update(sourceSpeechStart=source[0], takeOnsetSeconds=onset/sr, trimmedLeadSeconds=trim/sr)
+                        raw = raw[trim*2:]
             row['seconds']=len(raw)/2/sr
             offset=round(anchor*sr);available_frames=math.floor(safe_deadline*sr+1e-6)-offset;available=available_frames/sr
             if __import__('basic_flow').enabled(cfg) and not cue.get('preserveOriginalSpeech'):
@@ -427,6 +436,8 @@ def synthesize(cfg,job,cues,run,emit,generated_paths=None):
                 raw,row['speechLevel']=condition_pcm(raw,sr)
             samples=array.array('h');samples.frombytes(raw)
             if __import__('basic_flow').enabled(cfg) and offset+len(samples)>len(timeline):timeline.extend(array.array('i',[0])*(offset+len(samples)-len(timeline)))
+            if 'takeOnsetSeconds' in row and natural:
+                row['placedTakeOnset'] = offset/sr + row['takeOnsetSeconds'] - row['trimmedLeadSeconds']
             add(timeline,samples,offset)
             take=directory/f'{row["index"]}.wav'
             with wave.open(str(take),'wb') as f:

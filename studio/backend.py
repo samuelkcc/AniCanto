@@ -171,6 +171,66 @@ class Studio:
         roles={'text','visual','asr','speech','referenceSpeech','voice'}|engines
         return {v for k,v in selections.items() if k in roles and isinstance(v,str)}
 
+    @staticmethod
+    def clear_subtitle_decisions(row):
+        for key in ('subtitleSelection', 'automaticSubtitleSelection', 'sourcePreflight', 'subtitleAlignment'):
+            row.pop(key, None)
+
+    def import_files(self, paths, selected_id):
+        import unicodedata
+        def stem(path):
+            return unicodedata.normalize('NFC', Path(path).stem).casefold()
+
+        if not isinstance(paths, list) or not paths or not all(isinstance(p, str) and p for p in paths):
+            raise ValueError('Choose one or more files.')
+        files = list(dict.fromkeys(Path(path).expanduser().resolve() for path in paths))
+        videos = [f for f in files if f.suffix.lower() in VIDEO_TYPES]
+        self.store.add([str(f) for f in videos if f.is_file()])
+        selected_videos = {str(f) for f in videos}
+        batch = [r for r in self.store.queue if r['video'] in selected_videos and Path(r['video']).is_file()]
+        requested = {stem(f) for f in videos}
+        issues = []
+        linked = []
+        for f in files:
+            ext = f.suffix.lower()
+            if not f.is_file() or ext not in VIDEO_TYPES | SUBTITLE_TYPES:
+                issues.append([f.name, 'Unsupported or missing file'])
+                continue
+            if ext in VIDEO_TYPES:
+                continue
+            names = [stem(f)]
+            if names[0].endswith(('.tc', '.sc')):
+                names.append(names[0][:-3])
+            pool = batch if requested.intersection(names) else self.store.queue
+            matches = []
+            for name in names:
+                matches = [r for r in pool if stem(r['video']) == name]
+                if matches:
+                    break
+            if not matches and not videos and len(files) == 1 and selected_id:
+                matches = [r for r in self.store.queue if r['id'] == selected_id]
+            if len(matches) != 1:
+                issues.append([f.name, 'Multiple matching videos' if matches else 'No matching video'])
+                continue
+            row = matches[0]
+            if row.get('status') in ('running', 'paused'):
+                issues.append([f.name, 'Subtitle source is locked'])
+                continue
+            if not f.stat().st_size:
+                issues.append([f.name, 'The subtitle file is empty.'])
+                continue
+            tracks = row.setdefault('externalSubtitleFiles', [])
+            for path in (row.get('externalSubtitle'), str(f)):
+                if path and path not in tracks:
+                    tracks.append(path)
+            if row['id'] not in linked:
+                if row.get('externalSubtitle') != str(f) or row.get('conversionSubtitleChoice') != 'external':
+                    self.clear_subtitle_decisions(row)
+                row.update(externalSubtitle=str(f), conversionSubtitleChoice='external')
+                linked.append(row['id'])
+        self.store.save()
+        return dict(self.state(), importResult=dict(issues=issues, linked=linked))
+
     def model_inventory(self):
         from model_maintenance import catalog_paths
         models,folder=catalog_paths(self.platform)
@@ -449,6 +509,8 @@ class Studio:
                 if explicit_language:self.store.ui['explicitDubbingLanguage']=True
             if isinstance(p.get('ui'),dict):self.store.ui.update(p['ui'])
             self.store.save();return self.state()
+        if op=='add-files':
+            return self.import_files(p.get('paths'), p.get('selected'))
         if op=='add':
             paths=p.get('paths',[])
             if not isinstance(paths,list) or not paths:raise ValueError('Choose one or more videos.')
@@ -467,6 +529,8 @@ class Studio:
                 from playback_subtitles import read as subtitle_tracks
                 available=subtitle_tracks(self.root,row,self.tools(),'list')['tracks']
                 if not any(t['id']==choice and t['supported'] for t in available):raise ValueError('This subtitle track is unavailable or uses image subtitles unsupported by this player.')
+            if row.get('conversionSubtitleChoice') != choice:
+                self.clear_subtitle_decisions(row)
             row['conversionSubtitleChoice']=choice;self.store.save();return self.state()
         if op=='set-external-subtitle':
             row=self.row(p.get('id'))
@@ -479,9 +543,13 @@ class Studio:
                 if subtitle.suffix.lower() not in SUBTITLE_TYPES or not subtitle.is_file():
                     raise ValueError('Choose an existing SRT, ASS, SSA or VTT subtitle file.')
                 if not subtitle.stat().st_size:raise ValueError('The subtitle file is empty.')
+                if row.get('externalSubtitle') != str(subtitle):
+                    self.clear_subtitle_decisions(row)
                 row['externalSubtitle']=str(subtitle);row['conversionSubtitleChoice']='external'
             else:
-                row.pop('externalSubtitle',None)
+                self.clear_subtitle_decisions(row)
+                removed=row.pop('externalSubtitle',None)
+                row['externalSubtitleFiles']=[p for p in row.get('externalSubtitleFiles',[]) if p!=removed]
                 if row.get('conversionSubtitleChoice')=='external':row['conversionSubtitleChoice']='auto'
             self.store.save();return self.state()
         if op=='select':

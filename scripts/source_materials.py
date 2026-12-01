@@ -103,10 +103,14 @@ def assemble(source,output,mac_source_app=None):
             with path.open('rb') as f:archive.addfile(info,f)
         import io
         data=(json.dumps(coverage,indent=2)+'\n').encode();info=tarfile.TarInfo('SOURCE-MATERIALS.json');info.size=len(data);info.mode=0o644;archive.addfile(info,io.BytesIO(data))
-    with tarfile.open(output) as archive:
-        for record in records:
-            stream=archive.extractfile(record['path'])
-            if hashlib.file_digest(stream,'sha256').hexdigest()!=record['sha256']:raise ValueError('Source archive readback mismatch')
+    expected={record['path']:record['sha256'] for record in records}
+    expected['SOURCE-MATERIALS.json']=hashlib.sha256(data).hexdigest()
+    with tarfile.open(output, mode='r|gz') as archive:
+        for member in archive:
+            digest=expected.pop(member.name, None)
+            if not member.isfile() or not digest or hashlib.file_digest(archive.extractfile(member),'sha256').hexdigest()!=digest:
+                raise ValueError('Source archive readback mismatch: '+member.name)
+    if expected:raise ValueError('Source archive is incomplete')
     return dict(file=output.relative_to(ROOT).as_posix(),sha256=hashlib.sha256(output.read_bytes()).hexdigest(),verifiedFiles=len(records),completeCorrespondingSource=True,legalApproval=False,published=False)
 
 if __name__=='__main__':

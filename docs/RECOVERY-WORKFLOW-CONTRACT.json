@@ -9,11 +9,18 @@
   ],
   "status": "Public desktop rules. Private platform implementation logs and device validation are omitted.",
   "applicationUserGuide": {
-    "revision": "guide-desktop-final-audio-450",
+    "revision": "guide-desktop-files-456",
     "source": "docs/APPLICATION-USER-GUIDE.json",
-    "sha256": "67cc6810988f9e1bf40ad2dc97a7738208b9724eb386a4a649eb3285dcc32f8f",
-    "controlGuideRevision": "workflow-controls-guide-105-desktop-song-scan",
-    "controlGuideSHA256": "70e5b14510fa8e3db1827ea86e8ab86d450b0c0acce63cbaa5387803f0e7bc14"
+    "sha256": "c27b54acbe49ccbd7570f720505c50fa7ee22cf60eeb4aadf3b33ef75e4003af",
+    "controlGuideRevision": "controls-own-voice-first",
+    "controlGuideSHA256": "578e08b67dd09860a41f8263aa7750e97d7d5ea8831e4aadf2be3f38535cfba1"
+  },
+  "desktopMixOnset456": {
+    "revision": "confirmed-take-onset-1",
+    "scope": "New automatic desktop mixes with a confirmed source speech range.",
+    "marginSeconds": 0.02,
+    "minimumQuietLeadSeconds": 0.12,
+    "additionalModelCalls": 0
   },
   "standardFirstAudible": {
     "revision": "standard-first-audible-196",

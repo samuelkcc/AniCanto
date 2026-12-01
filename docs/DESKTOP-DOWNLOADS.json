@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "samuelkcc/AniCanto",
   "mac": {
-    "version": "0.25.63",
-    "asset": "AniCanto-macOS-0.25.63.zip"
+    "version": "0.25.64",
+    "asset": "AniCanto-macOS-0.25.64.zip"
   },
   "windows": {
-    "version": "0.25.63",
+    "version": "0.25.64",
     "asset": "AniCanto.exe"
   },
-  "sourceAsset": "AniCanto-0.25.63-source-materials-reviewed.tar.gz"
+  "sourceAsset": "AniCanto-0.25.64-source-materials-reviewed.tar.gz"
 }

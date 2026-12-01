@@ -18,6 +18,18 @@ def finish(cfg,job,cues,paths,run,emit):
  import repair_permissions
  from independent_voices import own_voice_first
  selected=list(paths);repair_permissions.capture(cfg,job,cues,selected)
+ if (cfg.get('mixOnsetRevision') == __import__('speech_duration').MIX_REVISION
+     and repair_permissions.policy(cfg) == 'first-take'):
+  from independent_voices import confirmed_source_range
+  from delivery_policy import rejected_audio
+  from dubbing import is_vocalization
+  for i,(cue,path) in enumerate(zip(cues,selected)):
+   if (not cue.get('enabled',True) or cue.get('editorAudio') or cue.get('preserveOriginalSpeech')
+       or is_vocalization(cue) or not confirmed_source_range(cue) or audio_present(path)):
+    continue
+   take=repair_permissions.first(cfg,job,cue)
+   if take and not rejected_audio(cfg,job,cue.get('reviewIndex',i)+1,take):
+    selected[i]=take
  # One same-reference retry leaves room for one selected-engine generic fill.
  selected=repair_missing_only(dict(cfg,maximumMissingRepairAttempts=1,_generationGuardRoot=str(job)),job,cues,selected,run,emit)
  if (not own_voice_first(cfg) or repair_permissions.generic(cfg)) and any(not audio_present(p) for p in selected):

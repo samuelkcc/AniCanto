@@ -1,8 +1,8 @@
 [English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-## 0.25.63 Beta：重用原聲取樣
+## 0.25.64 Beta — 一齊加入影片同字幕
 
-基本模式無法為某句字幕建立聲線參考時，可重用首次語音辨識所得嘅同一句原聲。
+撳「＋」一次過揀影片同埋同名字幕。
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,18 +19,18 @@
 
 ## 下載
 
-**[Mac 0.25.63](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.63-beta/AniCanto-macOS-0.25.63.zip)** · **[Windows 0.25.63](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.63-beta/AniCanto.exe)**
+**[Mac 0.25.64](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.64-beta/AniCanto-macOS-0.25.64.zip)** · **[Windows 0.25.64](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.64-beta/AniCanto.exe)**
 
-[版本說明](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.63-beta) · [對應源碼](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.63-beta/AniCanto-0.25.63-source-materials-reviewed.tar.gz) · [源碼備份及重建說明](docs/BUILD-AND-RECOVERY.md)
+[版本說明](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.64-beta) · [對應源碼](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.64-beta/AniCanto-0.25.64-source-materials-reviewed.tar.gz) · [源碼備份及重建說明](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · 獨立流動分支版本**
 
 <a href="https://apps.apple.com/hk/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-zh-HK.svg" height="44" alt="在 App Store 下載"></a>
 
-## 近期更新 · 0.25.63 / build 455
+## 近期更新 · 0.25.64 / build 456
 
-- 首次設定沿用現有語音辨識，毋須下載額外對時模型。
+- 製作設定列出已安裝嘅配音模型，新轉換會核對已確認對白嘅起音。
 
 ## 點解會有 AniCanto
 

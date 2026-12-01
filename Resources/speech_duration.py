@@ -71,3 +71,21 @@ def prepare(cfg,job,cues,paths):
   if target!=Path(path) and not any(r.get('input')==str(path) and r.get('output')==str(target) for r in rows):rows.append(dict(index=cue.get('reviewIndex',i)+1,input=str(path),output=str(target),fileSeconds=seconds(path,cfg,None),measuredSeconds=seconds(target,cfg,None),method='exact-digital-silence-edges',preservedPaddingSeconds=.08,internalPausesRetained=True))
  atomic_json(Path(job)/'speech-duration-measure.json',dict(revision=REVISION,limitSpeechDuration=strict(cfg),allowDialogueOverlap=overlap(cfg),qualityCertified=False,rows=rows))
  return selected
+
+MIX_REVISION = 'confirmed-take-onset-1'
+
+def confirmed_lead(raw, rate):
+    """Return the onset and trim in frames for a decoded mono PCM16 take."""
+    samples = memoryview(raw).cast('h')
+    onset = next((i for i, sample in enumerate(samples) if abs(sample) >= 9), None)
+    if onset is None:
+        return None, 0
+    window = round(rate * .03)
+    if onset < round(rate * .12) or onset + window > len(samples):
+        return onset, 0
+    if max(map(abs, samples[onset:onset + window])) < 394:
+        return onset, 0
+    trim = max(0, onset - round(rate * .02))
+    if len(samples) - trim < round(rate * .25):
+        return onset, 0
+    return onset, trim

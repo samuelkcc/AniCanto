@@ -10,8 +10,9 @@ def healthy(path):
     try:
         with wave.open(str(path)) as f:
             if f.getsampwidth()!=2 or not f.getnframes():return False
-            data=array.array('h',f.readframes(f.getnframes()))
-            return bool(data) and max(abs(x) for x in data)>32
+            data=f.readframes(f.getnframes())
+            if len(data)!=f.getnframes()*f.getnchannels()*2:return False
+            return any(abs(sample)>32 for sample in memoryview(data).cast('h'))
     except (OSError,wave.Error,EOFError):return False
 
 def background_gain(cfg,pcm,sr,overlays,start,end):

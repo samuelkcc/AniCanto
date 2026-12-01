@@ -129,6 +129,7 @@ class Store:
         settings['exportPackageRevision']=__import__('export_packages').REVISION
         settings['workModeRevision']=__import__('work_modes').REVISION
         settings['speechDurationRevision']=__import__('speech_duration').REVISION
+        settings['mixOnsetRevision']=__import__('speech_duration').MIX_REVISION
         settings['repairPermissionsRevision']=__import__('repair_permissions').REVISION
         settings['basicFlowRevision']=__import__('basic_flow').REVISION
         settings['ownTurnGateRevision']=__import__('own_turn').REVISION
@@ -183,7 +184,7 @@ class Store:
         elif choice=='audio-only':settings.update(translationSource='audio-only',subtitleSource='none',subtitle=None,ocr=False,batchAutoSubtitles=False)
         elif choice=='ocr':settings.update(translationSource='audio-and-ocr',subtitleSource='burned',subtitle=None,ocr=True,batchAutoSubtitles=False)
         ocr_only=settings.get('sourceWorkflow')=='speech-ocr'
-        if row.get('externalSubtitle') and choice!='audio-only' and not ocr_only:
+        if row.get('externalSubtitle') and choice in ('auto','external') and not ocr_only:
             subtitle=Path(row['externalSubtitle'])
             if not subtitle.is_file():raise ValueError('The imported subtitle file is missing. Choose it again before converting.')
             settings.update(translationSource=COMBINED,subtitleSource='external',subtitle=str(subtitle),

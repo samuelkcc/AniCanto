@@ -91,6 +91,11 @@ def preflight(video, tools, settings, row, selected=None, selected_language=None
     elif explicit.startswith('embedded:'):
         picked=next((x for x in options if x['key']==explicit),None)
         if picked is None:raise ValueError('The selected subtitle track is missing.')
+    if picked is None and explicit=='external':
+        external_options=[x for x in options if x.get('path')==row.get('externalSubtitle')]
+        if external_options:
+            preferred='en' if target=='en' else 'zh'
+            picked=next((x for x in external_options if x['language']==preferred),external_options[0])
     if automatic and not confirmed:
         # Metadata leads. Read unknown text tracks only when the preferred language
         # is still missing. Stop after three samples to bound queue preparation.
