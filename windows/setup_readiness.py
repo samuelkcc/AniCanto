@@ -25,5 +25,5 @@ def status(plan,record,invalidated=False,cuda_ready=True):
  elif not same_selection(plan,record):reasons.append('selection-changed')
  elif plan.get('engine')=='drama3' and record.get('voiceBackend')!=plan.get('voiceBackend'):reasons.append('backend-changed')
  if invalidated:reasons.append('setup-invalidated')
- if plan.get('tools') and not cuda_ready:reasons.append('cuda-verification-required')
+ if not cuda_ready:reasons.append('cuda-verification-required')
  return dict(ready=not reasons,reasons=reasons,filesPresent=not any(x in reasons for x in ('missing-models','missing-tools')))

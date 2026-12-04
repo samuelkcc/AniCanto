@@ -1,5 +1,5 @@
 """One-click native Windows deployment, pinned models, isolated tools and reuse."""
-import argparse,hashlib,json,os,shutil,subprocess,sys,time,zipfile
+import argparse,hashlib,json,os,shutil,subprocess,sys,tempfile,time,zipfile
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 SHARED=HERE/'shared' if (HERE/'shared').is_dir() else HERE.parent/'Resources'
@@ -75,12 +75,17 @@ def plan(engine='drama3',hardware=None,allow_cpu_drama=False,backend='auto',requ
  from drama_full_cuda import components,ready as cuda_ready,deployment_hardware
  h=deployment_hardware(root,h) if result.get('engine')=='drama3' and result.get('voiceBackend')=='cuda' else h
  classifier=next(r for r in rows if r['id']=='audio-classifier-native')
+ ollama=json.loads((HERE/'native-tools.json').read_text())['ollama']
+ try:ollama_receipt=json.loads((root/'tools/ollama/verified.json').read_text())
+ except (OSError,ValueError):ollama_receipt={}
+ ollama_installed=ollama_receipt.get('sha256')==ollama['sha256'] and any((root/'tools/ollama').rglob('ollama.exe'))
  def enrich(value):
   if not value.get('downloads'):return
   if not any(r['id']==classifier['id'] for r in value['downloads']):
    value['downloads'].append(dict(id=classifier['id'],title=classifier['title'],bytes=classifier['bytes'],installed=available(root,classifier),purposeKey='audio-classification'))
   value['modelDownloadBytes']=sum(r.get('bytes',0) for r in value['downloads'] if not r.get('installed'))
   value['tools']=components(root,h) if value.get('engine')=='drama3' and value.get('voiceBackend')=='cuda' else []
+  value['tools'].append(dict(id='ollama',title='Ollama '+ollama['version'],kind='tool',bytes=ollama['size'],installed=ollama_installed,required=True))
   value['toolDownloadBytes']=sum(r['bytes'] for r in value['tools'] if not r['installed'])
   value['totalDownloadBytes']=value['modelDownloadBytes']+value['toolDownloadBytes']
   value['memoryPools']=pools(value)
@@ -94,7 +99,9 @@ def plan(engine='drama3',hardware=None,allow_cpu_drama=False,backend='auto',requ
  except (OSError,ValueError):ready={}
  from setup_readiness import keep_verified_visual,status
  keep_verified_visual(result,ready)
- readiness=status(result,ready,(root/'setup-invalidated.json').exists(),not result.get('tools') or cuda_ready(root,require_speech=True))
+ needs_drama_cuda=any(item['id']!='ollama' for item in result.get('tools',[]))
+ readiness=status(result,ready,(root/'setup-invalidated.json').exists(),
+                  not needs_drama_cuda or cuda_ready(root,require_speech=True))
  result['setupReady']=readiness['ready'];result['setupStatus']=readiness
  try:
   verified=json.loads((root/'drama3-windows-ready.json').read_text())
@@ -188,10 +195,32 @@ def tool(name):
   if receipt.get('sha256')==row['sha256'] and (intact if row.get('requiredFiles') else bool(list(target.rglob(name+'.exe')))):return target
  archive=root/'downloads'/(name+'-'+row['sha256'][:12]+'.zip')
  emit('Download / verify '+name,downloadBytes=row['size']);download(row['url'],archive,row['sha256'],row['size'])
+ if name=='ollama':
+  target.parent.mkdir(parents=True,exist_ok=True)
+  with tempfile.TemporaryDirectory(dir=target.parent,prefix='.ollama-setup-') as staging:
+   staged=Path(staging)/'new'
+   extract_zip(archive,staged)
+   if len(list(staged.rglob('ollama.exe')))!=1:raise ValueError('Tool archive is incomplete: ollama')
+   (staged/'verified.json').write_text(json.dumps(row))
+   previous=Path(staging)/'previous'
+   if target.exists():target.rename(previous)
+   try:staged.rename(target)
+   except OSError:
+    if previous.exists():previous.rename(target)
+    raise
+  return target
  extract_zip(archive,target,row.get('extractSuffix'),row.get('extractRuntime',False))
  if row.get('requiredFiles') and not all((target/n).is_file() for n in row['requiredFiles']):raise ValueError('Tool archive is incomplete: '+name)
  receipt=dict(row,files={p.relative_to(target).as_posix():dict(bytes=p.stat().st_size,sha256=sha256(p)) for p in target.rglob('*') if p.is_file() and p.suffix in ('.dll','.exe')})
  marker.write_text(json.dumps(receipt));return target
+
+def pin_ollama_manifest(root,row):
+ digest=row['manifestSHA256']
+ manifest=next(f for f in row['files'] if f.get('content') and f['sha']==digest)
+ original=folder(root,row)/manifest['path']
+ tag=original.name+'-canto-'+digest[:12]
+ shutil.copy2(original,original.with_name(tag))
+ return row['id'].split(':',1)[0]+':'+tag
 
 def install_model(row):
  if row.get('retired'):raise ValueError('This model is retired and cannot be downloaded.')
@@ -310,9 +339,6 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
  h=deployment.get('hardware',h)
  if deployment['blockers']:raise ValueError('; '.join(deployment['blockers']))
  emit('Deployment plan',deployment=deployment)
- ffdir=tool('ffmpeg');tool('ollama')
- ffmpeg=next(ffdir.rglob('ffmpeg.exe'));ffprobe=next(ffdir.rglob('ffprobe.exe'))
- os.environ['PATH']=str(ffmpeg.parent)+os.pathsep+os.environ.get('PATH','')
  all_rows={r['id']:r for r in catalog()}
  required=[all_rows[r['id']] for r in deployment['downloads']]
  # Audio classification is independent of transcription and always included.
@@ -320,6 +346,9 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
  if classifier not in required:required.append(classifier)
  space=sum(r['bytes'] for r in required if not complete(root,r))
  if shutil.disk_usage(root).free<space+int(deployment.get('toolDownloadBytes',0))*3+8_000_000_000:raise ValueError('Not enough disk space for models plus runtime workspace (8 GB reserve).')
+ ffdir=tool('ffmpeg');tool('ollama')
+ ffmpeg=next(ffdir.rglob('ffmpeg.exe'));ffprobe=next(ffdir.rglob('ffprobe.exe'))
+ os.environ['PATH']=str(ffmpeg.parent)+os.pathsep+os.environ.get('PATH','')
  for index,row in enumerate(required):
   emit('Model '+str(index+1)+' / '+str(len(required))+' · '+row['title'],setupStep='models',modelProgress=dict(index=index+1,total=len(required),title=row['title']))
   install_model(row)
@@ -327,9 +356,7 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
  selected=deployment['roles'];selected['asr']='asr-native-1.7b'
  selected[deployment['engine']]=selected['voice']
  text_row=all_rows[selected['text']]
- text_alias=selected['text']+'-canto-'+text_row['manifestSHA256'][:12]
- original=root/'models/ollama/manifests/registry.ollama.ai/library/qwen3.5'/selected['text'].split(':',1)[1]
- shutil.copy2(original,original.with_name(text_alias.split(':',1)[1]))
+ text_alias=pin_ollama_manifest(root,text_row)
  (root/'model-selections.json').write_text(json.dumps(selected))
  emit('Loading and verifying installed models. First load can take longer.',setupStep='verify')
  call([analysis,HERE/'setup_checks.py','analysis',root])
@@ -371,7 +398,7 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
    drama_backend='cpu';deployment['voiceMemory']=dict(deployment.get('voiceMemory') or {},backend='cpu',gpuGB=0,cpuExpertLayers=0,contextLength=4096)
   (root/'drama3-windows-ready.json').write_text(json.dumps(dict(backend=voice_backend,modelLoadPassed=True,nativeFormat='gguf',variant=selected['voice'],memory=deployment.get('voiceMemory'),cudaFailure=fallback_reason)))
  from native_service import service,request as model_request
- with service(root):
+ with service(root,minimum_version=text_row.get('minimumRuntimeVersion')):
   test=model_request(11445,'/api/generate',dict(model=text_alias,prompt='Reply with OK.',stream=False,think=False,keep_alive=0,options=dict(num_predict=8)),1200)
   if not test.get('response','').strip():raise ValueError('Native text model did not return a test response.')
  # Probe the exact speech adapter used by production, not just its imports.

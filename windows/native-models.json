@@ -424,6 +424,63 @@
     "licenseEvidence": "licenses/model-evidence.json"
   },
   {
+    "id": "qwen4:35b-a3b-q4_K_M",
+    "category": "text",
+    "engine": "ollama",
+    "title": "Qwen4 35B A3B · Q4_K_M",
+    "repo": "registry.ollama.ai/library/qwen4",
+    "revision": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+    "manifestSHA256": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+    "minimumRuntimeVersion": "0.40.21",
+    "legacy": "models/ollama",
+    "bytes": 36981026341,
+    "estimatedMemoryGB": 40,
+    "parameterB": 35,
+    "precision": "GGUF",
+    "nativeFormat": "ollama-gguf",
+    "files": [
+      {
+        "path": "blobs/sha256-8115ca07fd44ac710963c7365d61228472817ef81fc0676258218c05ec44eab3",
+        "size": 179,
+        "sha": "8115ca07fd44ac710963c7365d61228472817ef81fc0676258218c05ec44eab3",
+        "url": "https://registry.ollama.ai/v2/library/qwen4/blobs/sha256:8115ca07fd44ac710963c7365d61228472817ef81fc0676258218c05ec44eab3"
+      },
+      {
+        "path": "blobs/sha256-fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e",
+        "size": 902822112,
+        "sha": "fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e",
+        "url": "https://registry.ollama.ai/v2/library/qwen4/blobs/sha256:fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e"
+      },
+      {
+        "path": "blobs/sha256-daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5",
+        "size": 36078191648,
+        "sha": "daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5",
+        "url": "https://registry.ollama.ai/v2/library/qwen4/blobs/sha256:daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5"
+      },
+      {
+        "path": "blobs/sha256-a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998",
+        "size": 11311,
+        "sha": "a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998",
+        "url": "https://registry.ollama.ai/v2/library/qwen4/blobs/sha256:a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998"
+      },
+      {
+        "path": "blobs/sha256-906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334",
+        "size": 114,
+        "sha": "906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334",
+        "url": "https://registry.ollama.ai/v2/library/qwen4/blobs/sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334"
+      },
+      {
+        "path": "manifests/registry.ollama.ai/library/qwen4/35b-a3b-q4_K_M",
+        "size": 977,
+        "sha": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+        "content": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.docker.distribution.manifest.v2+json\",\"config\":{\"mediaType\":\"application/vnd.docker.container.image.v1+json\",\"digest\":\"sha256:8115ca07fd44ac710963c7365d61228472817ef81fc0676258218c05ec44eab3\",\"size\":179},\"layers\":[{\"mediaType\":\"application/vnd.ollama.image.projector\",\"digest\":\"sha256:fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e\",\"size\":902822112,\"from\":\"mmproj-qwen4-35b-a3b-bf16.gguf\"},{\"mediaType\":\"application/vnd.ollama.image.model\",\"digest\":\"sha256:daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5\",\"size\":36078191648,\"from\":\"qwen4-35b-a3b-q4_K_M.gguf\"},{\"mediaType\":\"application/vnd.ollama.image.license\",\"digest\":\"sha256:a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998\",\"size\":11311},{\"mediaType\":\"application/vnd.ollama.image.params\",\"digest\":\"sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334\",\"size\":114}],\"runner\":\"llamacpp\",\"format\":\"gguf\"}"
+      }
+    ],
+    "license": "Apache-2.0",
+    "licenseReviewRequired": false,
+    "licenseEvidence": "licenses/model-evidence.json"
+  },
+  {
     "id": "drama3-small-iq3",
     "title": "Drama3-small · IQ3 · CUDA / CPU",
     "category": "voice",

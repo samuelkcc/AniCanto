@@ -1,5 +1,5 @@
 """Private, worker-owned Ollama; models are released before speech inference."""
-import contextlib,json,os,subprocess,time,urllib.request
+import contextlib,json,os,re,subprocess,time,urllib.request
 from pathlib import Path
 
 def request(port,route,body=None,timeout=10):
@@ -11,8 +11,18 @@ def unload(cfg):
   try:request(int(cfg.get('port',11445)),'/api/generate',dict(model=model,keep_alive=0),30)
   except (OSError,ValueError):pass
 
+def version_tuple(version):
+ match=re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)(?:\+[^ ]+)?',str(version))
+ return tuple(map(int,match.groups())) if match else ()
+
+def minimum_for_models(*models):
+ rows=json.loads(Path(__file__).with_name('native-models.json').read_text(encoding='utf-8'))
+ versions=[row['minimumRuntimeVersion'] for row in rows if row.get('minimumRuntimeVersion')
+           and any(str(model).split('-canto-',1)[0]==row['id'] for model in models)]
+ return max(versions,key=version_tuple,default=None)
+
 @contextlib.contextmanager
-def service(root,port=11445):
+def service(root,port=11445,minimum_version=None):
  root=Path(root);binary=next((root/'tools/ollama').rglob('ollama.exe'),None)
  if binary is None:raise ValueError('Complete native Ollama setup first.')
  # A dedicated loopback port never reconfigures or kills the user's Ollama app.
@@ -27,8 +37,12 @@ def service(root,port=11445):
   try:
    for _ in range(120):
     if process.poll() is not None:raise RuntimeError('Private model service exited; see native-ollama.log')
-    try:request(port,'/api/version');break
+    try:version=request(port,'/api/version').get('version')
     except OSError:time.sleep(.25)
+    else:
+     if minimum_version and version_tuple(version)<version_tuple(minimum_version):
+      raise ValueError(f'Update Ollama in Windows Setup. This model requires Ollama {minimum_version} or later.')
+     break
    else:raise RuntimeError('Private model service did not become ready.')
    yield
   finally:

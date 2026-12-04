@@ -280,7 +280,7 @@ impl Host {
             let category=m["category"].as_str().unwrap_or("");
             let id=m["id"].as_str().unwrap_or("");
             let text_supported=category!="text" || {
-                #[cfg(windows)] { ["qwen3.5:9b","qwen3.5:35b"].contains(&id) }
+                #[cfg(windows)] { ["qwen3.5:9b","qwen4:35b-a3b-q4_K_M"].contains(&id) }
                 #[cfg(not(windows))] { ["mlx:qwen3.5-9b:4bit","mlx:qwen3.5-35b-a3b:4bit"].contains(&id) }
             };
             let platform_supported={
@@ -346,6 +346,9 @@ impl Host {
             let major=if modern {"13"}else{"12"};
             let decorate=|value:&mut Value| {
                 let mut components=Vec::new();
+                let ollama=&tools["ollama"];
+                let ollama_receipt=load(self.root.join("tools/ollama/verified.json")).unwrap_or(json!({}));
+                components.push(json!({"id":"ollama","title":format!("Ollama {}",ollama["version"].as_str().unwrap_or("")),"kind":"tool","bytes":ollama["size"],"installed":ollama_receipt["sha256"]==ollama["sha256"],"required":true}));
                 if value["engine"]=="drama3" && value["voiceBackend"]=="cuda" {
                     for stem in ["drama-full-cuda","drama-full-cudart"] {
                         let key=format!("{stem}{major}");let tool=&tools[&key];

@@ -267,7 +267,10 @@ function dramaBackendControl(proposal=plan,scope='setup'){
 }
 function cudaDownloadSummary(proposal){
  if(!proposal?.tools?.length)return '';
- return `<section class="cuda-download-summary"><strong>${esc(t('Required download'))}: ${bytes(proposal.totalDownloadBytes)}</strong><div>${esc(t('Model files'))}<span>${bytes(proposal.modelDownloadBytes)}</span></div><div>${esc(t('NVIDIA CUDA program & libraries'))}<span>${bytes(proposal.toolDownloadBytes)}</span></div><small>${esc(t('Verified local files are reused. CUDA does not download a second copy of the Q2 model.'))}</small></section>`;
+ const ollama=proposal.tools.find(tool=>tool.id==='ollama');
+ const cuda=proposal.tools.filter(tool=>tool.id!=='ollama');
+ const cudaBytes=cuda.reduce((total,tool)=>total+(tool.installed?0:tool.bytes),0);
+ return `<section class="cuda-download-summary"><strong>${esc(t('Required download'))}: ${bytes(proposal.totalDownloadBytes)}</strong><div>${esc(t('Model files'))}<span>${bytes(proposal.modelDownloadBytes)}</span></div>${ollama?`<div>${esc(ollama.title)}<span>${bytes(ollama.installed?0:ollama.bytes)}</span></div>`:''}${cuda.length?`<div>${esc(t('NVIDIA CUDA program & libraries'))}<span>${bytes(cudaBytes)}</span></div><small>${esc(t('Verified local files are reused. CUDA does not download a second copy of the Q2 model.'))}</small>`:''}</section>`;
 }
 function windowsSetupSummary(){
  if(!plan)return '';
@@ -900,8 +903,9 @@ function modelMemorySummary(proposal,selection,categories){
  const selected=categories.map(([role,,category])=>{const id=selection.models[role]||proposal.roles?.[role];const model=modelChoices.find(m=>m.id===id&&m.category===category)||(proposal.downloads||[]).find(m=>m.id===id);return model?{...model,category}:null}).filter(Boolean);
  const cpuVoice=proposal.voiceBackend==='cpu'&&(!selection.models.voice||proposal.roles?.voice===selection.models.voice);
  const fullDrama=selected.some(m=>m.id==='drama3-native-q2'),split=fullDrama?(proposal.voiceMemory||{}):{};
- const systemPeak=Math.max(0,...selected.filter(m=>!dedicated||m.category==='voice'&&(cpuVoice||m.id==='drama3-native-q2')).map(m=>Number(m.id==='drama3-native-q2'?(split.systemGB||m.estimatedMemoryGB):m.estimatedMemoryGB)||0));
- const gpuPeak=dedicated?Math.max(0,...selected.filter(m=>!(m.category==='voice'&&cpuVoice)).map(m=>Number(m.id==='drama3-native-q2'?split.gpuGB:m.estimatedMemoryGB)||0)):0;
+ const systemOnly=m=>m.engine==='ollama'||m.category==='voice'&&cpuVoice;
+ const systemPeak=Math.max(0,...selected.filter(m=>!dedicated||systemOnly(m)||m.id==='drama3-native-q2').map(m=>Number(m.id==='drama3-native-q2'?(split.systemGB||m.estimatedMemoryGB):m.estimatedMemoryGB)||0));
+ const gpuPeak=dedicated?Math.max(0,...selected.filter(m=>!systemOnly(m)).map(m=>Number(m.id==='drama3-native-q2'?split.gpuGB:m.estimatedMemoryGB)||0)):0;
  const advised=ram>0&&systemPeak<=systemBudget&&(!dedicated||vram>0&&gpuPeak<=gpuBudget);
  const fit=advised||ram>0&&systemPeak<=ram&&(!dedicated||vram>0&&gpuPeak<=vram);
  const meter=(label,peak,capacity,budget)=>`<div class="model-memory-pool"><strong>${esc(t(label))}: ${peak.toFixed(1)} / ${capacity?capacity.toFixed(1):'—'} GB</strong><div class="download-fill" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${capacity?Math.min(100,Math.round(100*peak/capacity)):0}" aria-label="${esc(t(label))}"><i style="width:${capacity?Math.min(100,100*peak/capacity):0}%"></i></div><small>${esc(t('Available model budget'))}: ${budget.toFixed(1)} GB</small></div>`;

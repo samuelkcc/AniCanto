@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "guide-desktop-files-456",
+  "revision": "guide-windows-qwen4-ollama",
   "authority": "docs/DESKTOP-IPAD-RECOVERY-WORKFLOW.md",
   "controlGuide": "docs/WORKFLOW-CONTROLS-GUIDE.json",
   "locales": [
@@ -739,6 +739,12 @@
             "ja": "Windows：モデル取得と起動確認"
           },
           "body": [
+            {
+              "en": "To use Qwen4 35B A3B, select it for text translation in Setup. Setup downloads Ollama 0.40.21 when necessary and checks that it can load the model. Saved conversions keep the model recorded in their settings.",
+              "zh-HK": "要用 Qwen4 35B A3B，請喺設定揀做文字翻譯模型。設定會按需要下載 Ollama 0.40.21，並檢查模型能否載入。已儲存嘅轉換會沿用其設定所記錄嘅模型。",
+              "zh-CN": "如需使用 Qwen4 35B A3B，请在设置中选择它作为文本翻译模型。设置会在需要时下载 Ollama 0.40.21，并检查模型能否加载。已保存的转换会继续使用其设置中记录的模型。",
+              "ja": "Qwen4 35B A3B を使うには、セットアップでテキスト翻訳モデルに選びます。必要に応じて Ollama 0.40.21 を取得し、モデルを読み込めることを確認します。保存済みの変換は、設定に記録されたモデルを使い続けます。"
+            },
             {
               "en": "Downloaded files and completed setup are different states. If all files are present but model or speech checks are incomplete, choose Finish setup verification. Verified downloads are reused. A completed installation keeps its verified CPU or CUDA path; a new hardware recommendation does not silently replace it. To change the path, select it in setup and complete verification.",
               "zh-HK": "檔案下載完成同啟動驗證完成係兩回事。檔案齊全但模型或語音檢查未完成時，按「完成啟動驗證」；已驗證下載會重用。安裝完成後沿用已驗證嘅 CPU 或 CUDA 路徑，唔會因新硬件建議自動轉換。要改路徑，請喺部署設定揀選並完成驗證。",

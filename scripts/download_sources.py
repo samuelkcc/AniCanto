@@ -60,7 +60,7 @@ def inventory(root=ROOT):
         if row['engine']=='qwen-tts' or '/Qwen3-TTS-' in row['repo'] or row['origin']=='Resources/qwen-voice-model.json':continue
         if row['category']=='text' or row['engine'] in ('mlx-text','ollama'):
             import re
-            if not re.search(r'qwen3[.]5-(?:9b|35b)(?:-|:|$)',row['id'],re.I) and not re.search(r'qwen3[.]5:(?:9b|35b)$',row['id'],re.I):continue
+            if row['id']!='qwen4:35b-a3b-q4_K_M' and not re.search(r'qwen3[.]5-(?:9b|35b)(?:-|:|$)|qwen3[.]5:(?:9b|35b)$',row['id'],re.I):continue
         key=(row['repo'],row['revision'],tuple((f['path'],f['sha256'],f['url'],f['kind']) for f in row['files']))
         if key in merged:
             merged[key]['origins'].append(row['origin']);merged[key]['ids'].append(row['id']);continue
