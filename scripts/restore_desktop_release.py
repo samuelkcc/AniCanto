@@ -19,12 +19,8 @@ import tarfile
 import urllib.request
 import zipfile
 
-TAG = 'v0.25.54-beta'
-ASSETS = {
-    'AniCanto-macOS-0.25.54.zip': '8486f8111667e5cd6ab843c370c2c561605a1cd9fcd12da7576237bb7347c0f4',
-    'AniCanto.exe': '49d26c619c163f9a2a98d071e86df32a5c5eb3d123c827e1d8a57ef42fa2a79d',
-    'AniCanto-0.25.54-source-materials-reviewed.tar.gz': 'bb808cba5a5db8ffd6c99d5c87ff7c23913137b960b60e04d65c4b7cede83160',
-}
+TAG = 'v0.25.64-beta'
+ASSETS = {'AniCanto-0.25.64-source-materials-reviewed.tar.gz': '0b12de7a9ae1e0c2086c19da5e03a0cfa058340b026d3e556a68fdd8a1106035', 'AniCanto-macOS-0.25.64.zip': 'd13de9249d80769b958a61d2ad761265d601fec88afaaa45f6870121ae333b20', 'AniCanto.exe': 'b0ebeee7a765f7c2f1f0e68070219002d0e61f8f2616a8f6c3c4a11c9906e70b'}
 
 
 def digest(path):
@@ -76,7 +72,7 @@ def pe_payload(path):
     if archive.testzip() is not None:
         raise ValueError('Windows payload CRC check failed.')
     version = json.loads(archive.read('VERSION.json'))
-    if version['version'] != '0.25.54' or str(version['build']) != '446':
+    if version['version'] != '0.25.64' or str(version['build']) != '456':
         raise ValueError('Wrong Windows payload version.')
     return archive
 
@@ -102,18 +98,35 @@ def vendor_crates(materials, destination):
 
 
 def adapt_notice_cache(app):
-    """Apply the checked Cargo-home correction to the older published recipe."""
-    path=app/'scripts/package_shared_studio.py';before=path.read_text()
-    old_import='import hashlib,json,plistlib,shutil,subprocess,sys'
-    old_line="            archive=next((Path.home()/'.cargo/registry/cache').glob('*/'+package['name']+'-'+package['version']+'.crate'))"
-    new_line="            cargo_home=Path(os.environ.get('CARGO_HOME',str(Path.home()/'.cargo')))\n            archive=next((cargo_home/'registry/cache').glob('*/'+package['name']+'-'+package['version']+'.crate'))"
-    if before.count(old_import)!=1 or before.count(old_line)!=1:
-        raise ValueError('The published notice recipe changed. Review the recovery adapter.')
-    saved=app/'.recovery/originals/scripts/package_shared_studio.py';saved.parent.mkdir(parents=True)
-    shutil.copy2(path,saved)
-    path.write_text(before.replace(old_import,'import hashlib,json,os,plistlib,shutil,subprocess,sys').replace(old_line,new_line))
-    return dict(path='scripts/package_shared_studio.py',originalSHA256=digest(saved),adaptedSHA256=digest(path),
-                reason='Use the isolated Cargo home for required notice archives.')
+    path = app/'scripts/package_shared_studio.py'
+    text = path.read_text()
+    if "os.environ.get('CARGO_HOME'" not in text:
+        raise ValueError('The exact release notice recipe does not use CARGO_HOME.')
+    return {'path': str(path.relative_to(app)), 'sourceChanged': False,
+            'reason': 'The 456 source already supports the isolated Cargo home.'}
+
+
+def restore_windows_release_inputs(app, payload):
+    """Restore the wheel and notice files omitted from the source attachment."""
+    notices = Path('licenses/ffmpeg/dependency-notices')
+    original_manifests = sorted((payload/'shared'/notices).glob('*/Cargo.toml.orig'))
+    inputs = [(source, app/source.relative_to(payload/'shared')) for source in original_manifests]
+    inputs.extend([
+        (payload/'shared/VLC-COPYING.txt', app/'Resources/VLC-COPYING.txt'),
+        (payload/'wheels/wget-3.2-py3-none-any.whl', app/'windows/wheels/wget-3.2-py3-none-any.whl'),
+    ])
+    restored = {}
+    for source, target in inputs:
+        if not source.is_file():
+            raise ValueError(f'Missing file in the verified Windows package: {source}')
+        expected = digest(source)
+        if target.exists() and digest(target) != expected:
+            raise ValueError(f'The Windows input differs from the verified package: {target}')
+        if not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+            restored[target.relative_to(app).as_posix()] = expected
+    return restored
 
 
 def prepare(destination, assets, download=False):
@@ -132,20 +145,25 @@ def prepare(destination, assets, download=False):
             raise ValueError('Missing or changed public release asset: '+name)
     destination.mkdir(parents=True)
     materials = destination/'materials';materials.mkdir()
-    with tarfile.open(assets/'AniCanto-0.25.54-source-materials-reviewed.tar.gz') as archive:
+    with tarfile.open(assets/'AniCanto-0.25.64-source-materials-reviewed.tar.gz') as archive:
         archive.extractall(materials, filter='data')
     manifest = json.loads((materials/'SOURCE-MATERIALS.json').read_text())
     source_count = verify_rows(materials, manifest['files'])
     app = materials/'AniCanto'
     app_count = verify_rows(app, json.loads((app/'SOURCE-MANIFEST.json').read_text())['files'])
     dist = app/'dist';dist.mkdir()
-    with zipfile.ZipFile(assets/'AniCanto-macOS-0.25.54.zip') as archive:
+    with zipfile.ZipFile(assets/'AniCanto-macOS-0.25.64.zip') as archive:
         safe_zip(archive, dist)
     base = dist/'AniCanto.app/Contents/Resources'
     shutil.copy2(base/'bin/drama3-small-server', app/'Resources/drama3-small-server')
     # The old source allowlist omitted this required build asset. Its checked
     # release copy permits recovery without the original development computer.
-    shutil.copy2(base/'app-icon-art-framed.png', app/'Resources/app-icon-art-framed.png')
+    framed = app/'Resources/app-icon-art-framed.png'
+    recovered_assets = {}
+    if not framed.exists():
+        shutil.copy2(base/'app-icon-art-framed.png', framed)
+        recovered_assets['Resources/app-icon-art-framed.png'] = digest(framed)
+
     shutil.copytree(base/'wheels', app/'Resources/wheels', dirs_exist_ok=True)
     with pe_payload(assets/'AniCanto.exe') as archive:
         payload = destination/'windows-payload';payload.mkdir()
@@ -157,18 +175,24 @@ def prepare(destination, assets, download=False):
     crates, cargo_home = vendor_crates(materials, destination)
     adapter=adapt_notice_cache(app)
     receipt = dict(languageStandard='English; ASD-STE100 style', task='Prepare desktop recovery from public release assets.',
-                   sourceCommit='2bec8592ea83a6e26e63dee9aad9581bd479bd71', version='0.25.54', build=446,
+                   sourceCommit='cc7eabb7a6830846fb81bf8b710821d6e93aa53c', version='0.25.64', build=456,
                    sourceMaterialsVerified=source_count, applicationFilesVerified=app_count,
                    vendoredCrates=crates, assetHashes=ASSETS, sourceRoot=str(app), cargoHome=str(cargo_home),
                    buildRecipeAdapters=[adapter],
                    thirdPartyBinaryToolsFromMatchingRelease=True, ownerDataRead=False,
-                   restoredMissingSourceAssets={'Resources/app-icon-art-framed.png': digest(app/'Resources/app-icon-art-framed.png')},
+                   restoredMissingSourceAssets=recovered_assets,
                    fullThirdPartyToolRecompile=False, buildPassed=False)
     (destination/'receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
     return app, cargo_home, receipt
 
 
-def build(destination, app, cargo_home, receipt):
+def build(destination, app, cargo_home, receipt, windows_sdk=None):
+    if windows_sdk and windows_sdk.is_dir():
+        cache = app/'.build/windows/xwin-cache'
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        if not cache.exists():
+            subprocess.run(['cp', '-cPR', str(windows_sdk.resolve()), str(cache)], check=True)
+        receipt['localWindowsSDKUsed'] = True
     env=dict(os.environ,CARGO_HOME=str(cargo_home),CARGO_BUILD_JOBS='2',XWIN_VERSION='17',XWIN_SDK_VERSION='10.0.22621')
     logs=destination/'logs';logs.mkdir(exist_ok=True)
     steps=[('native',['scripts/stage_release.py']),
@@ -177,13 +201,22 @@ def build(destination, app, cargo_home, receipt):
            ('package-mac',['scripts/package_shared_studio.py']),
            ('package-windows',['scripts/build_portable_windows.py'])]
     for name,args in steps:
+        if name == 'package-windows':
+            payload = destination/'windows-payload'
+            receipt['restoredWindowsReleaseInputs'] = restore_windows_release_inputs(app, payload)
         with (logs/(name+'.log')).open('w') as stream:
             subprocess.run(['python3',*args],cwd=app,env=env,stdout=stream,stderr=subprocess.STDOUT,check=True)
     for name,script,overrides in [
-        ('verify-mac','tests/verify_mac_desktop.py',dict(CANTOSYNC_VERIFY_APP=str(app/'.build/shared-release/0.25.54/AniCanto.app'))),
+        ('verify-mac','tests/verify_mac_desktop.py',dict(CANTOSYNC_VERIFY_APP=str(app/'.build/shared-release/0.25.64/AniCanto.app'))),
         ('verify-windows','tests/verify_windows_portable.py',dict(CANTOSYNC_VERIFY_EXE=str(app/'dist/AniCanto.exe')))]:
         with (logs/(name+'.log')).open('w') as stream:
             subprocess.run(['python3',script],cwd=app,env=dict(env,**overrides),stdout=stream,stderr=subprocess.STDOUT,check=True)
+    with pe_payload(app/'dist/AniCanto.exe') as rebuilt:
+        expected = {p.relative_to(payload).as_posix() for p in payload.rglob('*') if p.is_file()}
+        missing = expected - set(rebuilt.namelist())
+        if missing:
+            raise ValueError(f'The rebuilt Windows package is missing published files: {sorted(missing)}')
+        receipt['windowsPublishedFilesCovered'] = len(expected)
     receipt.update(buildPassed=True,macProductVerifierPassed=True,windowsProductVerifierPassed=True,
                    ownerInstallationChanged=False,windowsHardwareExecuted=False)
     (destination/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
@@ -194,11 +227,15 @@ def main():
     parser.add_argument('--destination', required=True, type=Path)
     parser.add_argument('--assets', required=True, type=Path)
     parser.add_argument('--download', action='store_true')
+    parser.add_argument('--windows-sdk', type=Path, help='Use the retained Windows SDK and CRT cache')
     parser.add_argument('--build', action='store_true', help='build and verify both desktop packages inside the new directory')
     args = parser.parse_args()
+    if args.windows_sdk and not args.windows_sdk.is_dir():
+        parser.error('The specified Windows SDK and CRT cache does not exist.')
     app, cargo_home, receipt = prepare(args.destination.resolve(), args.assets.resolve(), args.download)
     if args.build:
-        build(args.destination.resolve(),app,cargo_home,receipt)
+        windows_sdk = args.windows_sdk or args.assets/'Windows-SDK-and-CRT'
+        build(args.destination.resolve(), app, cargo_home, receipt, windows_sdk)
     print(json.dumps(receipt, indent=2))
     print('Prepared source: '+str(app))
     print('Use CARGO_HOME='+str(cargo_home)+' for the isolated builds.')

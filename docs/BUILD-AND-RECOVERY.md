@@ -1,60 +1,45 @@
 # Restore and rebuild the desktop application
-> Language standard: English, ASD-STE100 style. See docs/DOCUMENTATION-STANDARD.md.
+> Language standard: English, ASD-STE100 style.
 
-## Keep the source and matching release assets
+The current recovery baseline is AniCanto 0.25.64 build 456 for Mac and Windows.
+Use the three attachments from the [v0.25.64-beta release](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.64-beta).
+The source-materials attachment includes native tools and dependency sources that are separate from the GitHub source ZIP.
 
-The public desktop repository contains Mac and Windows application source only.
-Private iPhone and iPad implementation belongs in the separate private mobile repository.
-Keep the matching source-materials attachment. GitHub automatic source ZIP files do not include every third-party source attachment.
-The 0.25.54 release keeps its original `v0.25.54-beta` tag. It is now the latest formal release.
+## Rebuild on an Apple Silicon Mac
 
-## Recovery command
+Install Python 3.12 or newer, compatible Xcode tools, Rust, and cargo-xwin.
+The verified environment uses Xcode 27.2, Python 3.14.7, Rust 1.97.0, and cargo-xwin 0.23.0.
+Install the Rust Windows MSVC target with `rustup target add x86_64-pc-windows-msvc`.
+The tool uses cargo-xwin to obtain Microsoft Windows SDK 10.0.22621 and the CRT when the local SDK cache is absent.
 
-Install Python 3.12 or newer, compatible Xcode tools, Rust and cargo-xwin on an Apple Silicon Mac.
-The tested environment uses Xcode 27.2, Python 3.14.7, Rust 1.97.0 and cargo-xwin 0.23.0.
-Install the Rust Windows MSVC target. The recovery build selects Microsoft SDK 10.0.22621.
-
-Clone the current public desktop repository. From that checkout, run:
+From this repository, run:
 
 ```sh
-python3 scripts/restore_desktop_release.py --destination ../desktop-recovery --assets ../release-downloads --download --build
+python3 -B scripts/restore_desktop_release.py \
+  --destination ../anicanto-456-rebuild \
+  --assets ../anicanto-456-assets \
+  --download --build
 ```
 
-Use a new destination. The tool does not replace an installed App or read personal projects.
-The tool downloads the exact Mac ZIP, Windows EXE and source attachment for 0.25.54.
-It checks their pinned SHA-256 values, 4,700 source-material files and 3,422 application-source files.
-It restores unchanged native tools and the framed icon from the matching public binary package.
-It creates an isolated Cargo home and vendors 479 locked crates from the source attachment.
-The older notice recipe needs a checked adapter to read that Cargo home. The original recipe remains available beside its hash.
-The build prepares both hosts, packages both platforms and runs both product verifiers.
-The output receipt and logs remain inside the recovery directory.
+Use a new destination directory. If the three attachments are already in the asset directory, you can omit `--download`. The SHA-256 checks apply in both cases.
+To use a retained cargo-xwin cache, pass `--windows-sdk /absolute/path/to/cache` or put it at `Windows-SDK-and-CRT` in the asset directory.
 
-## Verification limits
+## Outputs and checks
 
-On 2026-11-18, the separate preparation and build commands pass in an isolated directory.
-Both Mac and Windows product verifiers pass. The new combined `--build` entry point has not been rerun as one command.
-The rebuilt Mac App passes signature and native-contract checks. Windows hardware execution and GPU inference remain untested.
-This is an application-source rebuild with checked released third-party binary tools.
-It is not a complete compiler, operating-system SDK or third-party-tool rebuild from source.
-It does not certify a bit-identical output or future upstream availability.
-Xcode, Microsoft SDK access, platform accounts and compatible development tools remain external prerequisites.
+Inside the rebuild directory:
 
-## Source and asset coverage
+| Output | Path |
+| --- | --- |
+| Mac application | `materials/AniCanto/.build/shared-release/0.25.64/AniCanto.app` |
+| Windows x64 application | `materials/AniCanto/dist/AniCanto.exe` |
+| Rebuild results and logs | `receipt.json` and `logs/` |
 
-The source attachment includes application code, active interface artwork, synthetic voice references, notices, patches and locked dependencies.
-The older source allowlist omitted `Resources/app-icon-art-framed.png`.
-The restore tool recovers that asset from the checked Mac release. New source exports include it directly.
-The ZIP extractor omits AppleDouble metadata so those files cannot break bundle signing.
-Required source-delivery and relink materials remain separate from disposable compiler output.
+The tool checks the three published attachment digests, 4,719 source-material files, and 3,441 application-source files.
+It restores the locked Rust dependencies in an isolated Cargo home.
+It uses the checked release packages for unchanged native tools and the Windows wheel and notices.
+It builds the Mac and Windows hosts, packages both products, and runs both package verifiers.
+It checks that all published Windows payload paths are present.
 
-## Personal recovery
-
-User films, saved projects, generated recordings, model libraries, account credentials and signing keys are outside this code backup.
-Back up personal data separately with the App closed.
-Optional models use pinned download definitions. Do not publish personal media or signing material with application source.
-
-## Local retention
-
-From 2026-11-18, keep only the latest generated desktop version and latest generated mobile version.
-Keep all required source, assets, records and matching-source materials.
-Run the reviewed retention tool before removal. Never treat source workspaces as ordinary compiler caches.
+The checks cover application compilation and package structure. They do not test playback or conversion on Windows hardware.
+The rebuild uses checked native tools and system SDKs. It does not recompile all third-party tools or reproduce the exact bytes of the distributed binaries.
+User projects, downloaded models, and account or signing material have separate backups.
