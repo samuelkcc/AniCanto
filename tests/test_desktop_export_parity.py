@@ -81,6 +81,24 @@ class DesktopExportTests(unittest.TestCase):
         self.assertEqual([s['disposition']['default'] for s in audio],[1,0,0])
         self.assertEqual(len(self.probe(self.base)['streams']),2)
 
+    def test_embed_overlapping_and_duplicate_caption_starts(self):
+        self.build_video(self.base)
+        source = self.root / 'original.srt'
+        text = ('1\n00:00:00,500 --> 00:00:02,500\n甲\n第一行\n\n'
+                '2\n00:00:01,500 --> 00:00:02,000\n乙\n\n'
+                '3\n00:00:01,500 --> 00:00:03,000\n丙\n')
+        source.write_text(text, encoding='utf-8')
+        track = dict(path=source, mode='original', sourceLanguage='zho')
+        result, meta, _, embedded, warnings = export_packages.package(
+            self.cfg, self.run_cli, Mock(), self.base, self.candidate, 4, [], [track], self.probe(self.base))
+        self.assertEqual(warnings, [])
+        self.assertEqual(embedded, [track])
+        self.assertEqual(meta['streams'][-1]['codec_name'], 'mov_text')
+        actual = self.run_cli(['ffmpeg', '-v', 'error', '-i', result, '-map', '0:s:0', '-f', 'srt', '-']).decode()
+        self.assertIn('00:00:01,500 --> 00:00:02,000\n甲\n第一行\n乙\n丙', actual)
+        self.assertIn('00:00:02,500 --> 00:00:03,000\n丙', actual)
+        self.assertEqual(source.read_text(encoding='utf-8'), text)
+
     def test_required_track_and_user_cancel_cannot_report_success(self):
         self.build_video(self.base)
         self.build_video(self.source)

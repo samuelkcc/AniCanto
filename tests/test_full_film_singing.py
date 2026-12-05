@@ -81,6 +81,31 @@ class FullFilmSingingTests(unittest.TestCase):
 
 
 class DesktopSourceContinuationTests(unittest.TestCase):
+    def test_pcm_seek_guard_and_short_tail_keep_verified_audio(self):
+        import numpy as np
+        from unittest.mock import patch
+        from source_pcm_windows import checked
+
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);source=root/'source.wav';source.write_bytes(b'source')
+            cfg=dict(video=str(source),duration=10/16000,sourceAudioStream=2,ffmpeg='ffmpeg')
+            clips=iter(([1,2,3,4,5,6],[7,8,9,10]))
+            durations=[]
+            def run(argv):
+                durations.append(float(argv[argv.index('-t')+1]))
+                return np.asarray(next(clips),dtype='<f4').tobytes()
+
+            with patch('source_pcm_windows.WINDOW',5),patch('source_pcm_windows.TOLERANCE',2),patch('source_pcm_windows.TAIL_TOLERANCE',2):
+                audio,verified,unknown=checked(cfg,root,b'',run)
+                cached=checked(cfg,root,b'',run)
+
+            self.assertEqual(durations,[7/16000,5/16000])
+            self.assertEqual(verified,[dict(start=0,end=9/16000)])
+            self.assertEqual(unknown,[dict(start=9/16000,end=10/16000)])
+            np.testing.assert_array_equal(audio,[1,2,3,4,5,7,8,9,10,0])
+            np.testing.assert_array_equal(cached[0],audio)
+            self.assertEqual(cached[1:],(verified,unknown))
+
     def test_incomplete_pcm_keeps_the_full_unknown_interval_and_reuses_other_windows(self):
         import numpy as np
         from unittest.mock import patch

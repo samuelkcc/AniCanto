@@ -65,8 +65,8 @@ class FastModeTests(unittest.TestCase):
     def test_normal_missing_script_is_rescued_before_tts_and_final_movie_is_complete(self):
         self.check_one_pass_mux('normal',missing_script=True)
 
-    def test_exhausted_normal_repair_exports_final_with_original_audio_and_review_warning(self):
-        self.check_one_pass_mux('normal',preview=True)
+    def test_exhausted_normal_repair_keeps_source_without_exporting_a_dub(self):
+        self.check_one_pass_mux('normal',no_dub=True)
 
     def test_normal_mix_keeps_complete_take_with_small_timing_overlap(self):
         from contextlib import ExitStack
@@ -134,7 +134,7 @@ class FastModeTests(unittest.TestCase):
     def test_unavailable_separation_delivers_dubbing_and_reports_source_mix(self):
         self.check_one_pass_mux('fast',verified_packages=True,separation_failed=True)
 
-    def check_one_pass_mux(self, mode,missing_script=False,preview=False,mandarin=False,verified_packages=False,separation_failed=False):
+    def check_one_pass_mux(self, mode,missing_script=False,no_dub=False,mandarin=False,verified_packages=False,separation_failed=False):
         from contextlib import ExitStack
         with tempfile.TemporaryDirectory() as folder,ExitStack() as stack:
             job=Path(folder);video=job/'source.mp4'
@@ -146,7 +146,7 @@ class FastModeTests(unittest.TestCase):
                 from export_packages import REVISION
                 cfg['exportPackageRevision']=REVISION
             if mandarin:cfg.update(dubLanguages=['yue','zh','en'],subtitleModes=['yue','zh','english'])
-            if preview:cfg.update(speechRatePolicy='natural',automaticRecovery=False)
+            if no_dub:cfg.update(speechRatePolicy='natural',automaticRecovery=False)
             (job/'export').mkdir();(job/'storage').mkdir()
             cues=[dict(start=0,end=.7,speechStart=.1,speechEnd=.7,text='行こう',japanese='行こう',cantonese='出發啦。',english='Let us go.',enabled=True),dict(start=.8,end=1.5,text='はい',japanese='はい',cantonese='好呀。',english='Yes.',enabled=True),dict(start=1.6,end=2.6,text='待って',japanese='待って',cantonese='等陣。',english='Wait.',enabled=True)]
             if mandarin:
@@ -179,6 +179,16 @@ class FastModeTests(unittest.TestCase):
             emit=stack.enter_context(patch.object(worker,'emit'))
             for name in ['asr_verify.recheck','script_preflight.repair','script_gap_recovery.recover','caption_span_recovery.recover','caption_timing_alignment.audit','dub_languages.english_script','mixed_speech_check.inspect_tracks','mixed_speech_check.recover_background','audio_fallback.repair','ai_result_repair.run','quality.check_voice','quality.inspect_rendered_voice','delivery.synthesize']:
                 stack.enter_context(patch(name,side_effect=AssertionError('Fast called '+name)))
+            if no_dub:
+                with self.assertRaisesRegex(ValueError,'未有可用配音，未匯出成品'):
+                    worker.render_review(dict(review=str(job/'review.json')))
+                audit=json.loads((job/'dialogue-delivery-audit.json').read_text())
+                self.assertTrue(audit['tracks'])
+                self.assertTrue(all(t['required'] > 0 and t['available'] == 0 for t in audit['tracks']))
+                self.assertEqual(list((job/'export').iterdir()),[])
+                self.assertNotEqual(json.loads((job/'review.json').read_text())['status'],'complete')
+                self.assertFalse(any(call.args[0]=='完成' and call.kwargs.get('output') for call in emit.call_args_list))
+                return
             worker.render_review(dict(review=str(job/'review.json')))
             report=json.loads((job/'report.json').read_text())
             if verified_packages:
@@ -189,7 +199,7 @@ class FastModeTests(unittest.TestCase):
                 from review_notices import project
                 self.assertFalse(report['backgroundSeparated'])
                 self.assertEqual([item['code'] for item in project(job)],['source-separation-fallback'])
-            self.assertEqual(report['qualityStatus'],'needs-review' if preview else 'targeted-checks-only' if mode=='normal' else 'not-checked-fast-mode')
+            self.assertEqual(report['qualityStatus'],'targeted-checks-only' if mode=='normal' else 'not-checked-fast-mode')
             self.assertEqual(json.loads((job/'review.json').read_text())['status'],'complete')
             result=json.loads(worker.run([PROBE,'-v','error','-show_streams','-of','json',output]))
             self.assertEqual(len([s for s in result['streams'] if s['codec_type']=='audio']),4 if mandarin else 3)
@@ -201,7 +211,6 @@ class FastModeTests(unittest.TestCase):
                 self.assertIn('出发吧。',(Path(z['report']).parent/'cantonese.srt').read_text())
             for track in report['tracks']:
                 rows=json.loads((Path(track['report']).parent/'timing.json').read_text())
-                if preview:continue
                 self.assertEqual(rows[1]['skipped'],mode=='fast')
                 for row,cue in zip(rows,original):
                     self.assertLessEqual(row['renderedEnd'],cue.get('speechEnd',cue['end']))
@@ -211,16 +220,7 @@ class FastModeTests(unittest.TestCase):
                 self.assertIn('好呀。',(Path(report['tracks'][0]['report']).parent/'cantonese.srt').read_text())
                 self.assertEqual(len(report['normalScriptRescue']['recovered']),1)
                 self.assertEqual(report['dialogueDelivery']['status'],'audio-present')
-            if preview:
-                self.assertTrue(str(output).endswith('-AniCanto.mp4'));self.assertEqual(report['deliveryKind'],'complete')
-                self.assertTrue(report['incompleteDelivery']['missingDialogue']>0)
-                self.assertTrue(report['qualityDefects'])
-                audio_streams=[s for s in result['streams'] if s['codec_type']=='audio']
-                # Every mocked take is longer than the available source slot;
-                # original audio remains the default rather than a silent dub.
-                self.assertEqual(audio_streams[0]['disposition']['default'],0)
-                self.assertEqual(audio_streams[-1]['disposition']['default'],1)
-            else:self.assertIn(fast_mode.warning(cfg),(job/'result-summary.txt').read_text())
+            self.assertIn(fast_mode.warning(cfg),(job/'result-summary.txt').read_text())
             self.assertTrue(any(args[0][0]=='完成' and args[1].get('partial') is False for args in emit.call_args_list))
 
     def test_structural_errors_still_fail(self):

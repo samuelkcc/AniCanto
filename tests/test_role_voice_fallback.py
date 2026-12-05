@@ -51,7 +51,7 @@ class RoleVoiceFallbackTests(unittest.TestCase):
     with patch.object(ai,'retake',side_effect=self.donor if recovered else ValueError('後備生成失敗')):
      if recovered:multitrack.render(w,dict(review=str(review)))
      else:
-      with self.assertRaisesRegex(ValueError,'未交付不完整成品'):multitrack.render(w,dict(review=str(review)))
+      with self.assertRaisesRegex(ValueError,'未有可用配音，未匯出成品'):multitrack.render(w,dict(review=str(review)))
     w.ollama_chat.assert_not_called()
     if recovered:
      report=json.loads((root/'report.json').read_text())

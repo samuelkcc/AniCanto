@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -27,8 +28,42 @@ class DesktopContinuation(unittest.TestCase):
         def failed_decode(*args, **kwargs):
             self.calls += 1
             raise RuntimeError('Injected bounded recognition failure')
-        return clock.repair(SimpleNamespace(transcribe=failed_decode), [], [self.row],
+        return clock.repair(SimpleNamespace(transcribe=failed_decode), range(330 * 16000), [self.row],
                             self.cfg, self.job, lambda *args: None)
+
+    def test_short_unknown_interval_does_not_disable_other_windows(self):
+        row = dict(self.row, end=16, words=[dict(start=0, end=16, word='bad clock')])
+        samples = range(17 * 16000)
+        unknown = [dict(start=15, end=16)]
+        received = []
+        model = SimpleNamespace(transcribe=lambda audio, **kwargs: (received.append(audio) or [], None))
+        result = clock.repair(model, samples, [row], dict(self.cfg, duration=17), self.job,
+                              lambda *args: None, unknown)
+        self.assertEqual(received, [samples[:round(8.35 * 16000)]])
+        self.assertTrue(all(r['sourceClockUnconfirmed'] for r in result))
+
+    def test_authored_gap_requires_owned_audio_and_keeps_spent_attempt(self):
+        with wave.open(str(self.job/'japanese-original.wav'), 'wb') as audio:
+            audio.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+            audio.writeframes(b'\xaa\x00' * 16000 * 10)
+        captions = [dict(start=2, end=4, text='下次再見'), dict(start=6, end=8, text='快跟我走')]
+        spans = [dict(start=2, end=3.9), dict(start=6.1, end=7.5)]
+        unknown = [dict(start=7, end=7.1)]
+        word = SimpleNamespace(start=.6, end=1.8, word='また会いましょう', probability=.98)
+        def decode(*args, **kwargs):
+            self.calls += 1
+            return [SimpleNamespace(words=[word])], None
+        model = SimpleNamespace(transcribe=decode)
+        cfg = dict(self.cfg, duration=10)
+        def recover():
+            return clock.recover_caption_windows(model, range(10*16000), [], captions, spans, cfg,
+                                                 self.job, lambda *args: None, unknown)
+        rows = recover()
+        self.assertEqual(len(rows), 1)
+        self.assertAlmostEqual(rows[0]['start'], 2.25)
+        self.assertAlmostEqual(rows[0]['end'], 3.45)
+        self.assertEqual(recover(), rows)
+        self.assertEqual(self.calls, 1)
 
     def test_unknown_windows_continue_and_keep_original_cues(self):
         rows = self.run_recovery()

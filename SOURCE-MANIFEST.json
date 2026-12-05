@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "scope": "Local source candidate with checksum-approved original synthetic references; no executable/model/private recording publication",
-  "published": false,
+  "scope": "Desktop source with approved synthetic references. No binaries, model weights or private recordings.",
+  "published": true,
   "legalApproval": false,
   "files": [
     {
@@ -586,8 +586,8 @@
     },
     {
       "path": "Resources/caption_tracks.py",
-      "sha256": "b3a2c70e94fdef36e3b7365605ef632e66cd3d12a0278b120d75cbaec1594ea4",
-      "bytes": 2967
+      "sha256": "3932e84a90020df337254c0ffe1d39b78b0ef2f5eb17a90718eecc60e83b5e3b",
+      "bytes": 4506
     },
     {
       "path": "Resources/character_observations.py",
@@ -656,8 +656,8 @@
     },
     {
       "path": "Resources/delivery_policy.py",
-      "sha256": "1eefd0a635d475db05e86a74331061802a155da88c9bee3294b2e568ffa77308",
-      "bytes": 7619
+      "sha256": "1d00d0d714ddadee32f0ed07876a4967da2a3cfe4cf7486ac0efcfe4da6e5ec7",
+      "bytes": 7396
     },
     {
       "path": "Resources/demo-alternate.srt",
@@ -681,13 +681,13 @@
     },
     {
       "path": "Resources/dialogue.py",
-      "sha256": "718413d7539c53eeb98ba7a1b44f52e06f0c2d95c601e584a938ebbcb6ab2721",
-      "bytes": 27796
+      "sha256": "bedf8219129213d5305425d8dce7241c3dadeaad3b9d643b7ca8956ccc444045",
+      "bytes": 28496
     },
     {
       "path": "Resources/dialogue_delivery.py",
-      "sha256": "b3ed6ecce19b9fba9398b1f10c41d2cf0b47869dbaf053912976e2eb5338716e",
-      "bytes": 9025
+      "sha256": "27e33a6acdd71e98cba4fb824cf755e1696620308d3b9ba8102597a5d4a0629f",
+      "bytes": 9120
     },
     {
       "path": "Resources/dialogue_policy441.py",
@@ -781,8 +781,8 @@
     },
     {
       "path": "Resources/export_packages.py",
-      "sha256": "7fb9e651d27ba4a2dd0806838a979efd59b973dc72feef4ae7727017f101f00a",
-      "bytes": 6328
+      "sha256": "f436fcd12feec6b3cb6e4efa228655b1d9230cac3a35cd34631294abb0c9e883",
+      "bytes": 6461
     },
     {
       "path": "Resources/export_picture.py",
@@ -1021,8 +1021,8 @@
     },
     {
       "path": "Resources/multitrack.py",
-      "sha256": "69b845cf0360d367a22e65e76b9454d5f639e5555c675b5cc7ab590e42b2d2dd",
-      "bytes": 54124
+      "sha256": "ad294dbbc9ffb5caf0bc929487b20d1b336163e4e80475714f0c3dc228c0f84a",
+      "bytes": 53257
     },
     {
       "path": "Resources/name_evidence.py",
@@ -1171,8 +1171,8 @@
     },
     {
       "path": "Resources/output_delivery.py",
-      "sha256": "82463dce279f0a85ae50669be16dad365ecd52989776342e6622377dbab8bd08",
-      "bytes": 2863
+      "sha256": "eedbdeb16f495bcc9bb584bb588f3b9a4ee65b27c2e0d61f5786d5b6b61a0df3",
+      "bytes": 4203
     },
     {
       "path": "Resources/output_language.py",
@@ -1591,8 +1591,8 @@
     },
     {
       "path": "Resources/source_clock_recovery.py",
-      "sha256": "90a59c8e45438603cbe287ab9d56a54415b726056236af3809a38c3d0a93b003",
-      "bytes": 5274
+      "sha256": "1b18ad92918895a957b422b8c9fdfa09e468cf083ea1959f3315e8b098ce0fac",
+      "bytes": 8486
     },
     {
       "path": "Resources/source_counting.py",
@@ -1626,8 +1626,8 @@
     },
     {
       "path": "Resources/source_pcm_windows.py",
-      "sha256": "8f2fdc7e573d8cf2df7ea9d683cd3c3f65b5f6dad29f89a87ca1aee310890567",
-      "bytes": 3290
+      "sha256": "eeb72adb99588810984189d4ec2647a075919c5fd01181a519a7ef044be5996f",
+      "bytes": 4184
     },
     {
       "path": "Resources/source_performance.py",
@@ -2901,13 +2901,13 @@
     },
     {
       "path": "Resources/worker.py",
-      "sha256": "c58a917108506c089c90efc53d68e6357905c73076bcf5366bbac13e5f17cac6",
-      "bytes": 113436
+      "sha256": "63d7ba54c926385779b480e9e10a2c9f5cffad84982cdadb45fbdab7a8d4b7b6",
+      "bytes": 113713
     },
     {
       "path": "Resources/workflow-localization.json",
-      "sha256": "c75dba601b32434d209100b2be615188feea23493860ed0cdd9d0fdff20e1525",
-      "bytes": 25846
+      "sha256": "5889b572aa4978d229ab4fa3d9fc82b65b90e552d5d52a2e46fe01ec8a08180a",
+      "bytes": 26345
     },
     {
       "path": "Resources/workflow_localization.py",
@@ -3446,7 +3446,7 @@
     },
     {
       "path": "VERSION.json",
-      "sha256": "eda2dca70f68c863108dc16e2cb65a86b83942773629f9e9cf372eb73993e440",
+      "sha256": "ca6545b93b43e724e74ac5c6e5bf181f4789bf87966e8fc14d7d913a582ae4bc",
       "bytes": 66
     },
     {
@@ -3491,13 +3491,13 @@
     },
     {
       "path": "docs/APPLICATION-USER-GUIDE.json",
-      "sha256": "c27b54acbe49ccbd7570f720505c50fa7ee22cf60eeb4aadf3b33ef75e4003af",
-      "bytes": 851753
+      "sha256": "5441bc8447a043d8b3ab91a2634c40981b2ec3438f026ffc8a47901053236dc7",
+      "bytes": 854612
     },
     {
       "path": "docs/BUILD-AND-RECOVERY.md",
-      "sha256": "d1e64d6f2c30859c3071613a1f43039338337f32ee0f96511cb0b46a230a2755",
-      "bytes": 3744
+      "sha256": "29b029fdf551d0c8770ce59f7960cafe23f095b31e574be21753cc8ba71f2613",
+      "bytes": 2440
     },
     {
       "path": "docs/BUILD-STORAGE-POLICY.md",
@@ -3541,8 +3541,8 @@
     },
     {
       "path": "docs/DESKTOP-IPAD-RECOVERY-WORKFLOW.md",
-      "sha256": "037a4d6afb90c1d36595ea6136b548b36258cb7cea48b506e7ccecd5af7bd0a6",
-      "bytes": 4041
+      "sha256": "a090234a80bdc456525dbfc398aa05469943a9f07adedc8eae8df80fa92f373e",
+      "bytes": 4114
     },
     {
       "path": "docs/DESKTOP-MANDARIN-OCR.md",
@@ -3771,8 +3771,8 @@
     },
     {
       "path": "docs/RECOVERY-WORKFLOW-CONTRACT.json",
-      "sha256": "fdc0667bdcf0259033174fc9411eb6700add0ffaf816e3691967d98e329ee716",
-      "bytes": 13162
+      "sha256": "a7890fc531c5a2772fbcf5ab9e764113ace7899326f28be5e53d0cb956394b43",
+      "bytes": 15124
     },
     {
       "path": "docs/SCREENSHOTS.md",
@@ -14031,8 +14031,8 @@
     },
     {
       "path": "scripts/public_source.py",
-      "sha256": "7f165a3ba62c190b6dc898eb1c8dce5ef794e5e4fd03893188272349886c51a3",
-      "bytes": 19838
+      "sha256": "40cfe580c532b94076b4f1581429a3011de1586a7aa408714b388cd88eb00127",
+      "bytes": 20069
     },
     {
       "path": "scripts/python_installer_assets.py",
@@ -14066,8 +14066,8 @@
     },
     {
       "path": "scripts/restore_desktop_release.py",
-      "sha256": "5a42be1001f1efead5418b0de87d165bff50504f72147f776bcc540f78538f5d",
-      "bytes": 10964
+      "sha256": "d7af1b6a4d4cb5c137a0ac660b003f1b741cc13d60546c1f4d247c23019d13f3",
+      "bytes": 12637
     },
     {
       "path": "scripts/sanitize_build_paths.py",
@@ -14286,12 +14286,12 @@
     },
     {
       "path": "studio/src-tauri/Cargo.lock",
-      "sha256": "6c5d38ab58517ba43a07414dbb5e2a8ad44fb26f035ca94c9f8f9209a0fd6adf",
+      "sha256": "ca7620b474819248a5447206440bbdf03c9b190c9a24eb546d71a160339340f0",
       "bytes": 123430
     },
     {
       "path": "studio/src-tauri/Cargo.toml",
-      "sha256": "c3a3c9f594233166970fd59943d6e33c099bda19a8b9c04a2e50500d39816965",
+      "sha256": "433477e53c7dbb843e7e45a53aec2d83f756c1acad312d05ed52689aebd4a04f",
       "bytes": 543
     },
     {
@@ -14361,7 +14361,7 @@
     },
     {
       "path": "studio/src-tauri/tauri.conf.json",
-      "sha256": "bd3ac1881357512c6d14e75e17d2f46d1e07fbceb2209d009298a84d2913f953",
+      "sha256": "0198986c3983dc58b8a90759a4d3265e4ce5eb10930b71b1dc78960348b6d34c",
       "bytes": 1051
     },
     {
@@ -15606,8 +15606,8 @@
     },
     {
       "path": "tests/test_desktop_export_parity.py",
-      "sha256": "9a20ad3987585fcbf845b159dbf4974ae86dfe717ae6a1231cbbd60d12a57934",
-      "bytes": 6650
+      "sha256": "d8a9497711b6b071963a36540eb4e89f5cff6c44d4ea6c923f47ebb5505c5844",
+      "bytes": 7786
     },
     {
       "path": "tests/test_desktop_files456.py",
@@ -15746,8 +15746,8 @@
     },
     {
       "path": "tests/test_fast_mode.py",
-      "sha256": "1b4c5b21a6e739da4ab18ba135d622d01775a134744d88fb6bcacc1849e5d726",
-      "bytes": 18322
+      "sha256": "4152963003d0e921b8245820bacc6f8b4a83a04dab84918a8c8a2957783b93ad",
+      "bytes": 18289
     },
     {
       "path": "tests/test_fast_output_audit.py",
@@ -15776,12 +15776,12 @@
     },
     {
       "path": "tests/test_full_film_singing.py",
-      "sha256": "728b2fd0f70edbf43a54491002347f84bd551d79f81aa24a8fbb9774fa22f740",
-      "bytes": 6289
+      "sha256": "b36b33bb2ebe46b767454dc86098a3a6f5fb08959172ef6d4aa043637696e4a5",
+      "bytes": 7591
     },
     {
       "path": "tests/test_full_voice_pipeline.py",
-      "sha256": "7653dc54a5ec9247b94e20e5ab787abecb069fc8621419470327ca239bb719e9",
+      "sha256": "03d05f0b7fd829e0f82463efa0e43be13497e8d5a9da99a43395f8c45f67f510",
       "bytes": 7394
     },
     {
@@ -15996,8 +15996,8 @@
     },
     {
       "path": "tests/test_output_delivery.py",
-      "sha256": "a564a42e39687fe558597252e9e01f56f262cb1faf5c03b88863bc7324cc0c3e",
-      "bytes": 3523
+      "sha256": "c245b115732786510fe662c8820246038895182811d6910b165951bc4d394678",
+      "bytes": 4869
     },
     {
       "path": "tests/test_own_turn258.py",
@@ -16256,8 +16256,8 @@
     },
     {
       "path": "tests/test_role_voice_fallback.py",
-      "sha256": "1c2fee9939d8f91ab1b399b33a15205a6ff87911840f7e215eb7fc0b7426fbb1",
-      "bytes": 16729
+      "sha256": "eeed6982f1677577c350b0b2840e70359d2b24f6fe2a4a8c30cffa851b0cdadf",
+      "bytes": 16741
     },
     {
       "path": "tests/test_runtime270.py",
@@ -16376,8 +16376,8 @@
     },
     {
       "path": "tests/test_source_continuation398.py",
-      "sha256": "3532007d730ada939ba71975562c10e8a3473157d6dc79b16d1adaca0643f825",
-      "bytes": 2734
+      "sha256": "f4ae7d633c3ad05f2996265265d3fd31cb1598824c672468ae9026470b199295",
+      "bytes": 4702
     },
     {
       "path": "tests/test_source_counting.py",
@@ -16876,8 +16876,8 @@
     },
     {
       "path": "windows/desktop_state.py",
-      "sha256": "7c95ea06bfa7e21980cf1cfbee1a8c5da554b2ed52613ffb9cad9aac044b02fe",
-      "bytes": 32889
+      "sha256": "816016ad6ed6485337f33cdc2c80d3792804303174f7a62073d762e3cd69e165",
+      "bytes": 33149
     },
     {
       "path": "windows/desktop_widgets.py",

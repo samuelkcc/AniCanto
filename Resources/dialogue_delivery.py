@@ -4,6 +4,8 @@ from collections import Counter
 from audio_fallback import read_json,healthy as _healthy
 from functools import lru_cache
 
+NO_DUBBING = '未有可用配音，未匯出成品。已保留製作進度同校對紀錄。'
+
 @lru_cache(maxsize=2048)
 def _cached_health(path,size,modified,changed):return _healthy(path)
 

@@ -1,6 +1,9 @@
 {
   "exact": {
     "準備": "Preparation",
+    "未有可用配音，未匯出成品。已保留製作進度同校對紀錄。": "No usable dubbing was produced. No movie was exported. Your progress and review records are kept.",
+    "呢個舊成品冇可用配音，已保留原檔同校對紀錄。": "This earlier export has no usable dubbing. The file and review records are kept.",
+    "呢條音軌只保留原聲同校對紀錄，冇可用配音。": "This track has no usable dubbing. The source audio and review records are kept.",
     "日語原聲": "Japanese speech",
     "轉錄": "Speech recognition",
     "辨識": "Speech recognition",

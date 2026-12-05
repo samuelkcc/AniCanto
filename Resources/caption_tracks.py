@@ -1,8 +1,48 @@
 """Compose source/translated subtitle tracks on their own witnessed timelines."""
 import math
+from pathlib import Path
+import re
 from source_evidence import caption_records
 
 MODES=('none','yue','zh','english','dual','all','original','original-yue','original-english','complete','separate')
+
+_SRT_TIMES = re.compile(r'^(\d{1,3}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{1,3}:\d{2}:\d{2}[,.]\d{3})[^\n]*\n(.+)', re.M | re.S)
+
+
+def mov_text_input(source, destination):
+    """Give MP4 one subtitle sample per interval. Keep the original SRT intact."""
+    from worker import save_srt, stamp
+
+    rows = []
+    for block in re.split(r'\n[ \t]*\n+', Path(source).read_text(encoding='utf-8-sig').strip()):
+        match = _SRT_TIMES.search(block)
+        if match:
+            start, end = (round(stamp(value) * 1000) for value in match.groups()[:2])
+            if end > start:
+                rows.append((start, end, match[3].strip()))
+    if not rows:
+        raise ValueError('The subtitle track has no timed text.')
+    if all(left[1] <= right[0] for left, right in zip(rows, rows[1:])):
+        return source
+
+    events = {}
+    for index, (start, end, _) in enumerate(rows):
+        events.setdefault(start, []).append((index, True))
+        events.setdefault(end, []).append((index, False))
+    active = set()
+    samples = []
+    times = sorted(events)
+    for start, end in zip(times, times[1:]):
+        for index, entering in events[start]:
+            if entering:
+                active.add(index)
+            else:
+                active.remove(index)
+        text = '\n'.join(dict.fromkeys(rows[index][2] for index in sorted(active)))
+        if text:
+            samples.append(dict(start=start / 1000, end=end / 1000, text=text))
+    save_srt(destination, samples)
+    return destination
 
 def source_cues(job, duration):
     result=[]

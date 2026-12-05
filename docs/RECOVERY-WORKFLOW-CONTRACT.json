@@ -9,9 +9,9 @@
   ],
   "status": "Public desktop rules. Private platform implementation logs and device validation are omitted.",
   "applicationUserGuide": {
-    "revision": "guide-desktop-files-456",
+    "revision": "guide-desktop-source-coverage-458",
     "source": "docs/APPLICATION-USER-GUIDE.json",
-    "sha256": "c27b54acbe49ccbd7570f720505c50fa7ee22cf60eeb4aadf3b33ef75e4003af",
+    "sha256": "5441bc8447a043d8b3ab91a2634c40981b2ec3438f026ffc8a47901053236dc7",
     "controlGuideRevision": "controls-own-voice-first",
     "controlGuideSHA256": "578e08b67dd09860a41f8263aa7750e97d7d5ea8831e4aadf2be3f38535cfba1"
   },
@@ -21,6 +21,47 @@
     "marginSeconds": 0.02,
     "minimumQuietLeadSeconds": 0.12,
     "additionalModelCalls": 0
+  },
+  "desktopSourceClockAndDubDelivery457": {
+    "scope": "Mac and Windows dubbing and export. Verify mobile output against the common rule separately.",
+    "pcmRecoveryRevision": "bounded-decode-v2",
+    "interiorDecodeGuardSeconds": 0.04,
+    "maximumShortTailPrefixSeconds": 0.1,
+    "rule": "Retain usable target-language recordings. Omit tracks with zero usable dialogue recordings. Report an incomplete job when no dubbed track remains. Keep the original file, project and review records.",
+    "additionalInferenceAttempts": 0,
+    "verifiedDesktopGuide": "guide-desktop-dub-delivery-457",
+    "verifiedDesktopGuideSHA256": "f93425e5c9625b8c48e9cc1c82e56d7172041aea80406f55cfa8bf658679aa3f",
+    "workflowRules": [
+      "WF-01",
+      "WF-02",
+      "WF-03",
+      "WF-09",
+      "WF-14",
+      "WF-15",
+      "WF-16",
+      "WF-17"
+    ]
+  },
+  "desktopSourceCoverage458": {
+    "revision": "verified-source-clock-coverage-1",
+    "scope": "New Mac and Windows source analysis requests. MP4 packaging also applies to a saved job when it exports again.",
+    "sourceRule": "Check only complete PCM windows. Review an isolated authored caption only when speech activity supports it. Use a measured owned utterance for its voice reference. Keep authored translation content.",
+    "subtitleRule": "Split overlapping embedded captions at their existing time boundaries. Display the active caption text together. Keep the separate subtitle file.",
+    "sourceClockMaximumWindows": 12,
+    "sourceClockStartLimitSeconds": 90,
+    "additionalGenerationAttempts": 0,
+    "workflowRules": [
+      "WF-01",
+      "WF-02",
+      "WF-03",
+      "WF-15",
+      "WF-16",
+      "WF-17"
+    ],
+    "version": "0.25.66",
+    "build": 458,
+    "guideRevision": "guide-desktop-source-coverage-458",
+    "guideSHA256": "5441bc8447a043d8b3ab91a2634c40981b2ec3438f026ffc8a47901053236dc7"
   },
   "standardFirstAudible": {
     "revision": "standard-first-audible-196",
@@ -237,7 +278,7 @@
     },
     {
       "id": "WF-09",
-      "requirement": "Attempt final output with saved valid work and report genuine missing target dubs. If a local subtitle problem prevents alignment, keep original audio in that interval, report it, and continue. Storage, source, or encode failure stays an explicit error."
+      "requirement": "Attempt final output with saved valid work and report genuine missing target dubs. If a local subtitle problem prevents alignment, keep original audio in that interval, report it, and continue. Publish a dubbed movie only when it has usable target-language dialogue. Storage, source, or encode failure stays an explicit error."
     },
     {
       "id": "WF-10",

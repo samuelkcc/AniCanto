@@ -438,32 +438,28 @@ def render(w, request):
     delivered={(t['language'],t['engine']) for t in delivery_coverage['tracks'] if t['required']>0 and t['missing']==0}
     for row in successes:
         if (row['language'],row['engine']) in delivered:failures.pop(row['id'],None)
+    from dialogue_delivery import NO_DUBBING, summary as delivery_summary
+    accepted = []
+    for row, evidence in zip(successes, delivery_coverage['tracks'], strict=True):
+        if evidence['available'] > 0:
+            accepted.append(row)
+        else:
+            failures.setdefault(row['id'], NO_DUBBING)
+    if len(accepted) != len(successes):
+        w.atomic_json(job/'track-failures.json', failures)
     w.atomic_json(job/'track-recovery.json',dict(unresolved=failures,recovered={k:v for k,v in original_failures.items() if k not in failures}))
+    if not accepted:
+        (job/'result-summary.txt').write_text(NO_DUBBING+'\n'+delivery_summary(delivery_coverage))
+        raise ValueError(NO_DUBBING)
+    successes = accepted
     from preview_delivery import needed as needs_preview,details as preview_details
     incomplete_delivery=needs_preview(cfg,delivery_coverage,failures,successes)
     if cfg.get('requireCompleteDubbing') and delivery_coverage['status']=='missing-dialogue' and not incomplete_delivery:
-        from dialogue_delivery import summary as delivery_summary
         message='自動修復及角色卡後備配音後仍有缺聲；未交付不完整成品。\n'+delivery_summary(delivery_coverage)
         (job/'result-summary.txt').write_text(message)
         w.emit('結果摘要',message,1,partial=True,autoRepair=bool(ai_result))
         raise ValueError(message)
     phase(job,'export')
-    import dubbing
-    spoken_counts=[]
-    for row in successes:
-        saved=json.loads((row['folder']/'review.json').read_text()) if (row['folder']/'review.json').is_file() else review
-        count=dubbing.generated_dialogue(saved.get('config',cfg),row['folder'],saved.get('cues',submitted),row['report'])
-        if count is not None:spoken_counts.append(count)
-    original_only_fallback=bool(incomplete_delivery and spoken_counts and not any(spoken_counts) and cfg.get('includeOriginal',True) and any(s.get('codec_type')=='audio' for s in review['meta'].get('streams',[])))
-    if __import__('delivery_policy').enabled(cfg) and spoken_counts and not any(spoken_counts):
-        # includeOriginal controls an extra selectable track, not whether the
-        # final mix may use documented audible continuity after repair fails.
-        original_only_fallback=bool(successes and all((row['folder']/'source-only-delivery.json').is_file() for row in successes))
-    if spoken_counts and not any(spoken_counts) and not original_only_fallback:
-        message='全部所選音軌成功配音 0 段；未輸出只有背景／空白配音的成品。角色參考或生成失敗紀錄已保留。'
-        (job/'result-summary.txt').write_text(message)
-        w.emit('結果摘要',message,1,partial=True,autoRepair=bool(ai_result))
-        raise ValueError(message)
     audio_fallbacks=[fallback for row in successes for fallback in row['report'].get('audioFallbacks',[])]
     default = cfg.get('defaultAudioEngine', cfg.get('ttsBackend'))
     successes.sort(key=lambda x: (x['language']!=cfg.get('defaultDubLanguage',languages[0]),x['engine']!=default))
@@ -533,12 +529,14 @@ def render(w, request):
     inputs = [longest] + [x for x in successes if x is not longest]
     cmd = [cfg['ffmpeg'],'-v','error','-y']
     for row in inputs: cmd += ['-i', row['output']]
-    for track in mux_tracks: cmd += ['-i', track['path']]
+    from caption_tracks import mov_text_input
+    for index, track in enumerate(mux_tracks):
+        cmd += ['-i', mov_text_input(track['path'], job / f'mux-caption-{index}.srt')]
     cmd += ['-map','0:v:0']
     for i,row in enumerate(successes):
-        cmd += ['-map', f'{inputs.index(row)}:a:0', f'-metadata:s:a:{i}', 'language='+dub_languages.LANGUAGES[row['language']][2], f'-metadata:s:a:{i}', f'title={dub_languages.LANGUAGES[row["language"]][0]} · {ENGINES[row["engine"]]}', f'-disposition:a:{i}', 'default' if i == 0 and (safe_packages or not original_only_fallback) else '0']
+        cmd += ['-map', f'{inputs.index(row)}:a:0', f'-metadata:s:a:{i}', 'language='+dub_languages.LANGUAGES[row['language']][2], f'-metadata:s:a:{i}', f'title={dub_languages.LANGUAGES[row["language"]][0]} · {ENGINES[row["engine"]]}', f'-disposition:a:{i}', 'default' if i == 0 else '0']
     if not safe_packages and cfg.get('includeOriginal', True):
-        cmd += ['-map','0:a:1?', f'-disposition:a:{len(successes)}','default' if original_only_fallback else '0', f'-metadata:s:a:{len(successes)}','title='+__import__('source_language').NAMES.get(cfg.get('sourceLanguage','ja'),'Original')+' · Original', f'-metadata:s:a:{len(successes)}','language='+__import__('source_language').iso_code(cfg.get('sourceLanguage','ja'))]
+        cmd += ['-map','0:a:1?', f'-disposition:a:{len(successes)}','0', f'-metadata:s:a:{len(successes)}','title='+__import__('source_language').NAMES.get(cfg.get('sourceLanguage','ja'),'Original')+' · Original', f'-metadata:s:a:{len(successes)}','language='+__import__('source_language').iso_code(cfg.get('sourceLanguage','ja'))]
     # Soft captions remain independently selectable, disabled by default if baked.
     for i,track in enumerate(mux_tracks):
         lang,title=labels(track)
@@ -653,7 +651,6 @@ def render(w, request):
         evidence=json.loads(validation.read_text()) if validation.exists() else {}
         if not fast and evidence.get('qualityStatus')!='automatic-checks-passed':
             summary+='\n需覆核：'+dub_languages.LANGUAGES[row['language']][0]+' · '+ENGINES[row['engine']]+f" — 內容 {len(evidence.get('contentReviewIndices',[]))}、語言 {len(evidence.get('languageReviewIndices',[]))}、時間 {len(evidence.get('timingReviewIndices',[]))}、音量 {len(evidence.get('levelReviewIndices',[]))} 段；"+str(validation)
-    from dialogue_delivery import summary as delivery_summary
     summary+='\n'+delivery_summary(delivery_coverage)
     summary+='\n成品：'+str(destination)+'\n逐軌報告：'+str(job/'report.json')
     coverage=report.get('sourceCoverage') or (json.loads((job/'validation.json').read_text()).get('sourceCoverage',{}) if (job/'validation.json').exists() else {})

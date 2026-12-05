@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "guide-desktop-files-456",
+  "revision": "guide-desktop-source-coverage-458",
   "authority": "docs/DESKTOP-IPAD-RECOVERY-WORKFLOW.md",
   "controlGuide": "docs/WORKFLOW-CONTROLS-GUIDE.json",
   "locales": [
@@ -3411,6 +3411,24 @@
               "zh-HK": "程式在儲存影片前會檢查畫面時長。若無法加入附加音軌或內嵌字幕，程式會保留已驗證的影片，在校對報告列出未能加入的項目。獨立字幕檔案會保留在專案中。",
               "zh-CN": "程序保存视频前会检查画面时长。如果无法添加附加音轨或内嵌字幕，程序会保留已验证的视频，并在校对报告中列出未能添加的项目。独立字幕文件会保留在项目中。",
               "ja": "保存前に映像の長さを確認します。追加音声や埋め込み字幕を追加できない場合は、検証済み動画を保持し、追加できなかった項目をレビュー報告に表示します。別ファイルの字幕はプロジェクトに残ります。"
+            },
+            {
+              "en": "When embedded captions overlap, the movie displays their text together during the overlap. Separate subtitle files keep their original timing and text.",
+              "zh-HK": "內嵌字幕有重疊時，影片會喺重疊時段一齊顯示文字。獨立字幕檔會保留原有時間同文字。",
+              "zh-CN": "内嵌字幕重叠时，视频会在重叠时段同时显示文字。独立字幕文件保留原有时间和文字。",
+              "ja": "埋め込み字幕が重なる区間では、複数の字幕を同時に表示します。別ファイルの字幕は元の表示時刻と文面を保持します。"
+            },
+            {
+              "en": "New desktop jobs can check short intervals of available source audio when dialogue timing is missing. If timing or a usable own-voice reference remains unconfirmed, the review report lists the affected dialogue.",
+              "zh-HK": "新建桌面工作如果缺少對白時間，可以覆核短段可用原聲。如果仍未確認到對白時間，或者搵唔到可用嘅同一人聲線參考，校對報告會列出受影響嘅對白。",
+              "zh-CN": "新建桌面任务缺少对白时间时，可以复查短段可用原声。如果仍无法确认对白时间或同一说话人的可用声音参考，校对报告会列出受影响的对白。",
+              "ja": "新しいデスクトップの処理でセリフの時刻が不明な場合は、利用可能な原音の短い区間を再確認します。時刻や同じ話者の参照音声を確認できないセリフは、レビュー報告に表示します。"
+            },
+            {
+              "en": "A dubbed track needs at least one usable recording in the selected language. If all requested tracks have no usable dubbing, the project needs attention and no dubbed movie is exported. The source audio, saved work, and review records remain available.",
+              "zh-HK": "配音音軌須有至少一段所選語言嘅可用對白。如果全部所選音軌都冇可用配音，專案會顯示「需要留意」，亦唔會匯出配音成品。原聲、已儲存嘅工作同校對紀錄會保留。",
+              "zh-CN": "配音音轨须至少有一段所选语言的可用对白。如果所有选定音轨都没有可用配音，项目会显示需要处理，并且不会导出配音成品。原声、已保存的工作和校对记录会保留。",
+              "ja": "吹き替えトラックには、選択言語で使用できるセリフ音声が少なくとも一つ必要です。すべての選択トラックに使用できる吹き替えがない場合は要確認と表示され、吹き替え動画は書き出されません。原音、保存済みの作業、レビュー記録は保持されます。"
             }
           ],
           "controlRefs": [

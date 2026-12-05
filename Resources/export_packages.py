@@ -25,7 +25,7 @@ def _probe(config, run, path):
 def package(config, run, emit, movie, destination, duration, source_streams, captions, metadata,
             *, required=False, burned=False):
     """Use one attempt per original track and one attempt per optional package."""
-    from caption_tracks import labels
+    from caption_tracks import labels, mov_text_input
     movie = Path(movie)
     current = movie
     warnings = []
@@ -109,14 +109,15 @@ def package(config, run, emit, movie, destination, duration, source_streams, cap
                 accepted_originals.clear()
 
         if captions:
-            inputs, maps = [], []
-            for index, track in enumerate(captions):
-                lang, title = labels(track)
-                inputs.extend(['-i', track['path']])
-                maps.extend(['-map', f'{index + 1}:s:0', f'-metadata:s:s:{index}',
-                             'language=' + lang, f'-metadata:s:s:{index}', 'handler_name=' + title,
-                             f'-disposition:s:{index}', 'default' if index == 0 and (track['mode'] == 'original' or not burned) else '0'])
             try:
+                inputs, maps = [], []
+                for index, track in enumerate(captions):
+                    lang, title = labels(track)
+                    subtitle = mov_text_input(track['path'], folder / f'caption-{index}.srt')
+                    inputs.extend(['-i', subtitle])
+                    maps.extend(['-map', f'{index + 1}:s:0', f'-metadata:s:s:{index}',
+                                 'language=' + lang, f'-metadata:s:s:{index}', 'handler_name=' + title,
+                                 f'-disposition:s:{index}', 'default' if index == 0 and (track['mode'] == 'original' or not burned) else '0'])
                 metadata = adopt(inputs, maps, ['-c:s', 'mov_text'],
                                  base_audio + len(accepted_originals), len(captions))
                 embedded = captions

@@ -151,6 +151,7 @@ class Store:
         settings['optionalSourceCacheRevision']=__import__('final_background445').REVISION
         settings['targetDeliveryRevision']=__import__('target_delivery').REVISION
         settings['sourceClockRecoveryRevision']=__import__('source_clock_recovery').REVISION
+        settings['sourceClockCoverageRevision']=__import__('source_clock_recovery').COVERAGE_REVISION
         settings['captionContinuationRevision']='caption-owner-no-duplicate-263'
         settings['repairGroupsRevision']='repair-groups-263'
         settings['sourceSelectionRevision']='basic-source-defaults-231'
@@ -272,7 +273,10 @@ def job_snapshot(row):
                 report=read(root/'report.json',{}),issues=read(root/'segment-issues.json',[]))
     journey=result['journey'];report=result['report'];last=(result['time'].get('runs') or [{}])[-1]
     output=report.get('exportedOutput') or report.get('output')
-    if journey.get('progress',0)>=.94 and not journey.get('complete') and last.get('status')=='finished' and output and Path(output).is_file() and any(r.get('id')=='export' and r.get('seconds',0)>0 for r in journey.get('milestones',[])):
+    from output_delivery import legacy_without_dubbing, no_dubbing_progress
+    if legacy_without_dubbing(row,report):
+        no_dubbing_progress(journey)
+    elif journey.get('progress',0)>=.94 and not journey.get('complete') and last.get('status')=='finished' and output and Path(output).is_file() and any(r.get('id')=='export' and r.get('seconds',0)>0 for r in journey.get('milestones',[])):
         journey.update(progress=1,complete=True,qualityStatus=report.get('qualityStatus','needs-review'))
         for r in journey['milestones']:
             if r['id']=='export':r['state']='complete'

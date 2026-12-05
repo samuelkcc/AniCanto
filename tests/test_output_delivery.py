@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'Resources'),str(ROOT/'windows'),str(ROOT/'studio')]
 import output_delivery as delivery
-from desktop_state import Store
+from desktop_state import Store, job_snapshot
 from backend import Studio
 import multitrack
 
@@ -25,6 +25,24 @@ class OutputDeliveryTests(unittest.TestCase):
    root=Path(d);child=root/'jobs/id/tracks/en/take.mp4';row=dict(status='attention',output=str(child),outputThisAttempt=str(child))
    before=copy.deepcopy(row);value=delivery.presentation(root,row)
    self.assertNotIn('output',value);self.assertNotIn('outputThisAttempt',value);self.assertEqual(value['workingOutput'],str(child));self.assertEqual(value['deliveryState'],'not-exported');self.assertEqual(row,before)
+ def test_saved_original_fallback_cannot_appear_as_dubbed(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);job=root/'jobs/id';job.mkdir(parents=True)
+   old=root/'original-only.mp4';old.write_bytes(b'kept')
+   journey=dict(complete=True,progress=1,milestones=[dict(id='voice',state='complete'),dict(id='export',state='complete')])
+   row=dict(status='complete',deliveryKind='complete',output=str(old),job=str(job),journey=journey,resultSummary='Completed')
+   report=job/'report.json'
+   report.write_text(json.dumps(dict(exportedOutput=str(old),dialogueDelivery=dict(tracks=[dict(available=0,required=36)]))))
+   (job/'production-progress.json').write_text(json.dumps(journey))
+   value=delivery.presentation(root,row)
+   self.assertEqual(value['status'],'attention');self.assertNotIn('output',value)
+   self.assertNotIn('resultSummary',value);self.assertFalse(value['journey']['complete'])
+   snapshot=job_snapshot(row)
+   self.assertFalse(snapshot['journey']['complete']);self.assertLess(snapshot['journey']['progress'],1)
+   self.assertEqual(snapshot['journey']['milestones'][-1]['state'],'pending')
+   self.assertEqual(row['output'],str(old));self.assertEqual(old.read_bytes(),b'kept')
+   other=delivery.presentation(root,dict(row,output=str(root/'other.mp4')))
+   self.assertEqual(other['status'],'complete')
  def test_frozen_google_drive_style_destination_and_atomic_copy(self):
   with tempfile.TemporaryDirectory() as d:
    root=Path(d);folder=root/'Google Drive/My Drive/Video';folder.mkdir(parents=True)

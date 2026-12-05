@@ -1360,7 +1360,9 @@ def render_review(request):
     defer_packages=cfg.get('_singleEngine') and __import__('export_packages').enabled(cfg)
     caption_input=has_captions and not defer_packages
     cmd = [cfg["ffmpeg"], "-v", "error", "-y", "-ss", str(cfg.get("startOffset",0)), "-t", str(cfg["duration"]), "-i", video, "-i", audio]
-    if caption_input:cmd += ["-i",job/"cantonese.srt"]
+    if caption_input:
+        from caption_tracks import mov_text_input
+        cmd += ["-i", mov_text_input(job / "cantonese.srt", job / "mux-cantonese.srt")]
     has_audio = any(s.get("codec_type") == "audio" for s in meta["streams"])
     if caption_mixed:
         cmd += ['-map','0:v:0','-map','1:a:0']
@@ -1458,11 +1460,8 @@ def render_review(request):
         warnings.append(dict(index=index,kind='source-review',message='原聲日語聽寫有分歧，譯文原意未能確認。'))
     for index in validation.get('speakerReviewIndices',[]):
         warnings.append(dict(index=index,kind='speaker-review',message='原聲角色配對／參考聲音證據不足，請試聽確認身份。'))
-    temporary.replace(target)
-    save_srt(target.with_suffix(".srt"), cues)
-    atomic_json(job / "report.json", {"output":str(target),"sourceStart":cfg.get("startOffset",0),"duration":cfg.get("outputDuration",cfg["duration"]),"sourceDuration":cfg["duration"],"cues":len(cues),"warnings":warnings,"validation":str(job/'validation.json'),"qualityStatus":validation['qualityStatus'],"segmentIssues":json.loads((job/"segment-issues.json").read_text()) if (job/"segment-issues.json").exists() else [],"voice":cfg.get("ttsBackend", "cosyvoice3"),"backgroundSeparated":bool(cfg.get("separateBackground")),"burnOutputCaptions":burn,"backgroundPath":cfg.get("backgroundPath"),"voiceProfiles":cfg.get("voiceProfiles",[]),"originalSpeechIndices":[c.get('reviewIndex',i)+1 for i,c in enumerate(cues) if c.get('preserveOriginalSpeech')],"runtimeRecovery":json.loads((job/'runtime-recovery.json').read_text()) if (job/'runtime-recovery.json').exists() else []})
-    from dialogue_delivery import audit as delivery_audit,summary as delivery_summary
-    single_report=json.loads((job/'report.json').read_text())
+    single_report = {"output":str(target),"sourceStart":cfg.get("startOffset",0),"duration":cfg.get("outputDuration",cfg["duration"]),"sourceDuration":cfg["duration"],"cues":len(cues),"warnings":warnings,"validation":str(job/'validation.json'),"qualityStatus":validation['qualityStatus'],"segmentIssues":json.loads((job/"segment-issues.json").read_text()) if (job/"segment-issues.json").exists() else [],"voice":cfg.get("ttsBackend", "cosyvoice3"),"backgroundSeparated":bool(cfg.get("separateBackground")),"burnOutputCaptions":burn,"backgroundPath":cfg.get("backgroundPath"),"voiceProfiles":cfg.get("voiceProfiles",[]),"originalSpeechIndices":[c.get('reviewIndex',i)+1 for i,c in enumerate(cues) if c.get('preserveOriginalSpeech')],"runtimeRecovery":json.loads((job/'runtime-recovery.json').read_text()) if (job/'runtime-recovery.json').exists() else []}
+    from dialogue_delivery import NO_DUBBING, audit as delivery_audit, summary as delivery_summary
     if optional_background:
         single_report['backgroundSeparated']=final_background is not None
         notice=job/'optional-background445.json'
@@ -1477,6 +1476,11 @@ def render_review(request):
     atomic_json(job/'dialogue-delivery-audit.json',delivery)
     single_report['dialogueDelivery']=dict(status=delivery['status'],tracks=[{k:v for k,v in t.items() if k!='rows'} for t in delivery['tracks']],path=str(job/'dialogue-delivery-audit.json'))
     partial=delivery['status']=='missing-dialogue'
+    if not cfg.get('_singleEngine') and not cfg.get('editorRender') and not delivery['tracks'][0]['available']:
+        (job/'result-summary.txt').write_text(NO_DUBBING+'\n'+delivery_summary(delivery))
+        raise ValueError(NO_DUBBING)
+    temporary.replace(target)
+    save_srt(target.with_suffix(".srt"), cues)
     if partial and not fast_mode.enabled(cfg):single_report['qualityStatus']='needs-review'
     atomic_json(job/'report.json',single_report)
     review = json.loads(review_path.read_text())

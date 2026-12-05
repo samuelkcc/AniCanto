@@ -30,7 +30,7 @@ def measured_indices(cfg,indices):
  return [i for i in indices if isinstance(records.get(str(i)),dict) and isinstance(records[str(i)].get('seconds'),(int,float)) and isinstance(records[str(i)].get('availableSeconds'),(int,float)) and records[str(i)]['seconds']>records[str(i)]['availableSeconds']+.005]
 
 def source_only_delivery(cfg,job,cues,result,run,emit):
- """A playable source-continuity export may finish, never certify target speech.
+ """Record playable source continuity for a workfile or partial mix.
 
  All required intervals need explicit restored-source evidence. A silent or
  broken mix is still an error; this is not blanket suppression of exceptions.
@@ -51,8 +51,8 @@ def source_only_delivery(cfg,job,cues,result,run,emit):
    if not bounded_delivery(cfg) or not preserved or any(rows.get(n,{}).get('renderedSeconds',0)<=0 for n in preserved):return False
   elif any(not rows.get(n,{}).get('originalFallback') for n in required):return False
  except (OSError,ValueError,TypeError,KeyError):return False
- atomic_json(Path(job)/'source-only-delivery.json',dict(status='preserved-original-no-required-dubbing' if not required else 'export-with-untranslated-source',translatedDialogue=0,notRequiredBySourcePolicy=not bool(required),preservedSourceIndices=preserved,sourceFallbackIndices=required,qualityCertified=False,automaticOutput=True))
- emit('配音交付提示','本段全部按來源規則保留原音，沒有需要生成嘅目標語對白；仍保存輸出及來源記錄。' if not required else '目標語言錄音未能交付；已保留原聲連續性，會完成影片輸出並列明未翻譯片段，唔標記配音通過。',.92)
+ atomic_json(Path(job)/'source-only-delivery.json',dict(status='preserved-original-no-required-dubbing' if not required else 'original-source-continuity',translatedDialogue=0,notRequiredBySourcePolicy=not bool(required),preservedSourceIndices=preserved,sourceFallbackIndices=required,qualityCertified=False,automaticOutput=False))
+ emit('配音交付提示','呢條音軌只保留原聲同校對紀錄，冇可用配音。',.92)
  return True
 
 def confirmed_indices(cfg,job):

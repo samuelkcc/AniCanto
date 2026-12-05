@@ -66,7 +66,7 @@ class SilentDeliveryTests(unittest.TestCase):
    cue=dict(start=0.,end=1.,text='Japanese',cantonese='出發啦',english='Go!',speakerId=None)
    review=root/'review.json';write(review,dict(config=cfg,cues=[cue],meta=dict(streams=[dict(codec_type='video'),dict(codec_type='audio')])))
    w=SimpleNamespace(run=run,atomic_json=write,emit=Mock(),render_review=Mock(side_effect=ValueError('全部對白未有可用角色參考')),ollama_chat=Mock(),parse_srt=worker.parse_srt,save_srt=worker.save_srt)
-   with self.assertRaisesRegex(ValueError,'全部所選音軌成功配音 0 段'):multitrack.render(w,dict(review=str(review)))
+   with self.assertRaisesRegex(ValueError,'未有可用配音，未匯出成品'):multitrack.render(w,dict(review=str(review)))
    self.assertEqual(old.read_bytes(),b'previous output preserved');self.assertFalse((root/'report.json').exists())
    self.assertEqual(len(json.loads((root/'track-failures.json').read_text())),11)
    delivery=json.loads((root/'dialogue-delivery-audit.json').read_text())

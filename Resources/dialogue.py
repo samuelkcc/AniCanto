@@ -239,13 +239,18 @@ def analyze(cfg,job,captions,run,emit):
     if __import__('caption_gap445').enabled(cfg):chinese=[]
     caption_windows=merge_ranges([dict(start=max(0,c['start']-.8),end=min(cfg['duration'],c['end']+.8)) for c in chinese])
     key=hashlib.sha256(json.dumps([REVISION,cfg.get('productionMode','standard'),variant,choice(variant)['revision'],cfg['video'],cfg.get('startOffset',0),cfg['duration'],caption_windows,compute_identity(cfg),*([cfg['sourceClockRecoveryRevision']] if cfg.get('sourceClockRecoveryRevision') else []),*([cfg['captionGapPolicyRevision']] if cfg.get('captionGapPolicyRevision') else [])]).encode()).hexdigest()
+    import source_clock_recovery
+    from source_workflow import subtitle_content_only
+    repaired_coverage=source_clock_recovery.coverage_enabled(cfg)
+    if repaired_coverage:
+        key=hashlib.sha256((key+source_clock_recovery.COVERAGE_REVISION).encode()).hexdigest()
     cache=job/'japanese-analysis.json'
     saved=json.loads(cache.read_text()) if cache.exists() else {}
     model=None;audio=None
-    if saved.get('key')!=key:
+    from source_pcm_windows import REVISION as pcm_revision, checked
+    if saved.get('key')!=key or (saved.get('unknownPCM') and saved.get('pcmWindowRevision')!=pcm_revision):
         emit('日語原聲','按原裝中文字幕時段辨識日語同逐字時間。' if chinese else '未有中文字幕；按原片音軌辨識日語同逐字時間。',.21)
         raw=run([cfg['ffmpeg'],'-v','error','-i',path,'-f','f32le','pipe:1'])
-        from source_pcm_windows import checked
         audio,verified_windows,unknown=checked(cfg,job,raw,run)
         options=dict(threshold=.3,min_speech_duration_ms=100,min_silence_duration_ms=220,speech_pad_ms=120)
         spans=get_speech_timestamps(audio,VadOptions(**options))
@@ -308,19 +313,21 @@ def analyze(cfg,job,captions,run,emit):
             # A short read does not tell us where inside that interval the samples are missing.
             rows=[row for row in rows if not any(row['start']<r['end'] and row['end']>r['start'] for r in unknown)]
             rows.extend(dict(window,text='',words=[],sourceClockRecoveryIncomplete=True,incompletePCM=True) for window in unknown)
-        else:
-            rows=__import__('source_clock_recovery').repair(model,audio,rows,cfg,job,emit)
+        if model is not None and (not unknown or repaired_coverage):
+            rows=source_clock_recovery.repair(model,audio,rows,cfg,job,emit,unknown)
+        if not unknown:
             from source_timing_review import repair as repair_source_clock
             rows=repair_source_clock(model,audio,spans,rows,cfg,job,emit)
             from source_fragment_repair import repair as repair_fragments
             rows=repair_fragments(model,audio,rows,cfg,job,emit)
-        saved=dict(key=key,segments=rows,spans=spans,unknownPCM=unknown,actualCompute=getattr(model,'chosen',dict(backend='cpu',id=variant)))
+        if model is not None and repaired_coverage and subtitle_content_only(cfg):
+            rows=source_clock_recovery.recover_caption_windows(model,audio,rows,captions,spans,cfg,job,emit,unknown)
+        saved=dict(key=key,segments=rows,spans=spans,unknownPCM=unknown,pcmWindowRevision=pcm_revision,actualCompute=getattr(model,'chosen',dict(backend='cpu',id=variant)))
         if __import__('caption_only').enabled(cfg) and voice_audio is not None:
             saved['noDialogueEvidence']=dict(complete=True,dualInput=abs(len(voice_audio)-len(audio))<=800,sourceSHA256=hashlib.sha256(path.read_bytes()).hexdigest(),stemSHA256=hashlib.sha256(Path(cfg['dialoguePath']).read_bytes()).hexdigest(),startOffset=cfg.get('startOffset',0))
         atomic_json(cache,saved)
     cues=build_cues(saved['segments'],saved['spans'],captions,cfg['duration'],cfg.get('startOffset',0))
     from independent_voices import OWN_VOICE_REVISION
-    from source_workflow import subtitle_content_only
     if cfg.get('voiceReferenceWindowRevision') == OWN_VOICE_REVISION and subtitle_content_only(cfg):
         recover_caption_references(cues, captions, saved['segments'], cfg)
     if one_pass(cfg) and not saved.get('unknownPCM'):
@@ -347,17 +354,21 @@ def coverage_report(cfg,job,cues):
     return report
 
 
+def spoken_caption(text):
+    return any('\u3400'<=character<='\u9fff' for character in text) and not re.search(
+        r'(?:作詞|作曲|編曲|字幕組|制作|製作|片頭|片尾|演唱|提供|翻譯[:：]|♪|♫)',text)
+
+
 def rescue_caption_speech(cues,captions,spans,duration):
     """Recover a wholly missed caption only with independent speech activity.
 
     This is VAD + caption corroboration, not caption timing as invented speech.
     Existing/partially covered dialogue stays owned by its original ASR turn.
     """
-    import re
     result=list(cues)
     for caption in captions:
         text=caption.get('text','')
-        if not any('\u3400'<=c<='\u9fff' for c in text) or re.search(r'(?:作詞|作曲|編曲|字幕組|制作|製作|片頭|片尾|演唱|提供|翻譯[:：]|♪|♫)',text):continue
+        if not spoken_caption(text):continue
         a,b=caption['start'],caption['end']
         if any(min(b,c['end'])-max(a,c['start'])>.12 for c in result):continue
         activity=[(max(a,s['start']),min(b,s['end'])) for s in spans if min(b,s['end'])-max(a,s['start'])>=.12]

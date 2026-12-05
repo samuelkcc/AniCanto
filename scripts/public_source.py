@@ -146,6 +146,9 @@ The internal shared authority remains the source. This public projection does no
             projected['applicationUserGuide']={key:guide[key] for key in ('revision','source','sha256','controlGuideRevision','controlGuideSHA256')}
             if 'desktopMixOnset456' in document:
                 projected['desktopMixOnset456']={k:v for k,v in document['desktopMixOnset456'].items() if k!='mobileCounterpart'}
+            for name in ('desktopSourceClockAndDubDelivery457','desktopSourceCoverage458'):
+                if name in document:
+                    projected[name]={k:v for k,v in document[name].items() if k!='mobileCounterpart'}
             first=document['standardFirstAudible']
             projected['standardFirstAudible']={key:first[key] for key in ('revision','rule','defaultOverlap','timing','strictDuration','aiAsrReview','unknownEvidence','selection','preservation','optionalTimingException')}
             if 'desktopOrderedReview20261102' in document:

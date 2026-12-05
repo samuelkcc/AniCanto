@@ -24,6 +24,24 @@ def public_event(root,event):
     return dict(event)
 
 
+def legacy_without_dubbing(row,report):
+    if not row.get('output'):
+        return False
+    outputs=(report.get('output'),report.get('exportedOutput'),report.get('previewOutput'))
+    tracks=(report.get('dialogueDelivery') or {}).get('tracks',[])
+    return row['output'] in outputs and bool(tracks) and all(track.get('available')==0 for track in tracks)
+
+
+def no_dubbing_progress(journey):
+    from production_progress import ANCHORS, PHASES
+    progress=min(journey.get('progress') or 0,ANCHORS[PHASES.index('voice')])
+    for milestone in journey.get('milestones',[]):
+        if milestone['id']=='voice':milestone['state']='incomplete'
+        if milestone['id']=='export':milestone['state']='pending'
+    journey.update(progress=progress,complete=False,qualityStatus='needs-review')
+    return progress
+
+
 def presentation(root,row,default_folder=''):
     """Old saved queues may still contain a child output; never rewrite them here."""
     value=copy.deepcopy(row)
@@ -33,17 +51,23 @@ def presentation(root,row,default_folder=''):
     if value.get('workingOutput') and not value.get('output'):
         value['deliveryState']='not-exported'
         if value.get('status')=='complete':value['status']='attention'
-    # Recover omitted metadata from older bounded Mac event adapters. An exact
-    # report/output match is required; a filename alone is never evidence.
-    if not value.get('deliveryKind') and value.get('output'):
+    # Use the report only when it describes this exact saved output.
+    if value.get('output'):
         job=Path(value.get('review') or Path(value.get('job','/nonexistent'))/'review.json').parent.resolve()
         try:
             if job.is_relative_to((Path(root)/'jobs').resolve()):
                 report=json.loads((job/'report.json').read_text())
                 outputs={report.get(k) for k in ('output','exportedOutput','previewOutput')}
-                if report.get('deliveryKind')=='preview' and value['output'] in outputs:
-                    detail=report.get('previewDelivery',{})
-                    value.update(deliveryKind='preview',missingDialogue=detail.get('missingDialogue',0),incompleteDialogue=detail.get('incompleteDialogue',0))
+                if value['output'] in outputs:
+                    if legacy_without_dubbing(value,report):
+                        for key in ('output','outputThisAttempt','previewOutput','resultSummary'):
+                            value.pop(key,None)
+                        if value.get('status')!='running':
+                            progress=no_dubbing_progress(value.setdefault('journey',{}))
+                            value.update(status='attention',stage='錯誤',progress=progress,deliveryKind='no-dubbing',deliveryState='not-exported',message='呢個舊成品冇可用配音，已保留原檔同校對紀錄。')
+                    elif not value.get('deliveryKind') and report.get('deliveryKind')=='preview':
+                        detail=report.get('previewDelivery',{})
+                        value.update(deliveryKind='preview',missingDialogue=detail.get('missingDialogue',0),incompleteDialogue=detail.get('incompleteDialogue',0))
         except (OSError,ValueError,TypeError):pass
     if value.get('deliveryKind')=='preview' and value.get('output'):
         value['deliveryState']='preview-exported'
