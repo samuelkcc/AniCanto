@@ -91,7 +91,7 @@ def run(action,submitted):
     os.environ['PYTHONPATH']=os.pathsep.join([str(HERE),str(SHARED),os.environ.get('PYTHONPATH','')])
     import worker
     from shared_backend import bind
-    from native_service import service
+    from native_service import minimum_for_models, service
     root=Path(submitted['storage']);ready=json.loads((root/'native-ready.json').read_text(encoding='utf-8'))
     requests=root/'requests';requests.mkdir(parents=True,exist_ok=True)
     cfg=project_request(action,submitted,ready,requests,emit=worker.emit)
@@ -105,7 +105,8 @@ def run(action,submitted):
     previous=list(sys.argv)
     try:
         sys.argv=[str(SHARED/'worker.py'),action,str(snapshot)]
-        with service(root,port=cfg['port']),bind():worker.main()
+        minimum=minimum_for_models(check.get('model'),check.get('visualModel'))
+        with service(root,port=cfg['port'],minimum_version=minimum),bind():worker.main()
     finally:sys.argv=previous
 
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "guide-desktop-source-coverage-458",
+  "revision": "2026-12-26-desktop-464-1",
   "authority": "docs/DESKTOP-IPAD-RECOVERY-WORKFLOW.md",
   "controlGuide": "docs/WORKFLOW-CONTROLS-GUIDE.json",
   "locales": [
@@ -308,10 +308,10 @@
           },
           "body": [
             {
-              "en": "Opened Duo uses landscape for the full App interface, including Welcome, Basic, Expert, Reading, Player and settings. Full-screen video also uses landscape. Closed Duo and ordinary iPhone use portrait outside video playback. Closing the full-screen player returns a compact phone to portrait. Folding Duo restores the compact phone layout. iPad uses landscape; system-resized iPad windows can use a compact layout.",
-              "zh-HK": "Duo 打開後，整個 App 均使用橫向介面，包括歡迎頁、基本模式、專家模式、朗讀模式、播放器及設定。影片全螢幕播放亦使用橫向。摺合的 Duo 與一般 iPhone 在影片播放以外使用直向；關閉全螢幕播放器後，窄畫面手機會返回直向。摺合 Duo 會恢復手機排版。iPad 使用橫向；系統調整 iPad 視窗大小時可使用窄畫面排版。",
-              "zh-CN": "Duo 打开后，整个 App 均使用横向界面，包括欢迎页、基本模式、专家模式、朗读模式、播放器和设置。影片全屏播放也使用横向。折叠的 Duo 与普通 iPhone 在影片播放以外使用竖向；关闭全屏播放器后，窄屏手机会返回竖向。折叠 Duo 会恢复手机布局。iPad 使用横向；系统调整 iPad 窗口大小时可使用窄屏布局。",
-              "ja": "Duoを開くと、開始画面、基本・エキスパート・朗読モード、プレーヤー、設定を含むアプリ全体を横向きに表示します。全画面動画も横向きです。閉じたDuoと通常のiPhoneは動画再生以外で縦向きを使います。全画面プレーヤーを閉じると、コンパクトな電話画面は縦向きに戻ります。Duoを閉じると電話用レイアウトに戻ります。iPadは横向きを使い、システムがウインドウを狭くした場合はコンパクト配置を使えます。"
+              "en": "Opened Duo uses landscape for the full App interface, including Welcome, Basic, Expert, Reading, Player and settings. Full-screen video also uses landscape. Closed Duo and ordinary iPhone use portrait outside video playback. Closing the full-screen player returns a compact phone to portrait. Folding Duo restores the compact phone layout. AniCanto on iPad supports both landscape directions. iPadOS manages the app window size during multitasking. When you fold or unfold Duo in Work queue, or Projects and outputs, the same page opens in the other layout.",
+              "zh-HK": "Duo 打開後，整個 App 均使用橫向介面，包括歡迎頁、基本模式、專家模式、朗讀模式、播放器及設定。影片全螢幕播放亦使用橫向。摺合的 Duo 與一般 iPhone 在影片播放以外使用直向；關閉全螢幕播放器後，窄畫面手機會返回直向。摺合 Duo 會恢復手機排版。iPad 版 AniCanto 支援向左及向右兩種橫向方向。多工處理時，視窗大小由 iPadOS 管理。 在「工作佇列」或「專案與成品」摺合或展開 Duo 會留在同一頁。",
+              "zh-CN": "Duo 打开后，整个 App 均使用横向界面，包括欢迎页、基本模式、专家模式、朗读模式、播放器和设置。影片全屏播放也使用横向。折叠的 Duo 与普通 iPhone 在影片播放以外使用竖向；关闭全屏播放器后，窄屏手机会返回竖向。折叠 Duo 会恢复手机布局。iPad 版 AniCanto 支持左右两种横向方向。多任务处理时，窗口大小由 iPadOS 管理。 在“工作队列”或“项目与成品”中折叠或展开 Duo 时会停留在同一页面。",
+              "ja": "Duoを開くと、開始画面、基本・エキスパート・朗読モード、プレーヤー、設定を含むアプリ全体を横向きに表示します。全画面動画も横向きです。閉じたDuoと通常のiPhoneは動画再生以外で縦向きを使います。全画面プレーヤーを閉じると、コンパクトな電話画面は縦向きに戻ります。Duoを閉じると電話用レイアウトに戻ります。iPad版のAniCantoは左右両方の横向きに対応します。マルチタスク時のウインドウサイズはiPadOSが管理します。 作業キュー、プロジェクトと出力を開いて Duo を閉じたり開いたりしても、同じページを表示します。"
             },
             {
               "en": "Expanded Duo reuses the iPad Reading screen and toolbar. It has a left file sidebar, central player and right Captions and reading settings panel. The upper toolbar controls each sidebar and provides separate Reset and User guide icons. Phone shortcut tabs are hidden. Closed Duo keeps the phone layout.",
@@ -369,6 +369,29 @@
               "zh-HK": "桌面歡迎頁採用與 iPad 相近的排版。寬視窗的主題色位於助手下方，與「進入工作室」按鈕並排；語言選單位於右上方。模式卡片採用斜邊設計。窄視窗會改為上下排列，並可捲動。助手保留五官。",
               "zh-CN": "桌面欢迎页采用与 iPad 相近的布局。宽窗口的主题色位于助手下方，与“进入工作室”按钮并排；语言菜单位于右上方。模式卡片采用斜边设计。窄窗口改为上下排列，并可滚动。助手保留五官。",
               "ja": "デスクトップのようこそ画面は iPad と同様の配置です。広いウィンドウでは助手の下のテーマ色と「スタジオに入る」ボタンが同じ行に並びます。言語は右上、モードカードは斜めの辺を使います。狭い画面では縦に並び、スクロールできます。助手の顔はそのまま保持します。"
+            }
+          ],
+          "controlRefs": [],
+          "steps": false
+        },
+        {
+          "id": "mobile-welcome-layout-598",
+          "platforms": [
+            "ipad",
+            "iphone"
+          ],
+          "title": {
+            "en": "Home on iPad and iPhone Duo",
+            "zh-HK": "iPad 同 iPhone Duo 首頁",
+            "zh-CN": "iPad 和 iPhone Duo 首页",
+            "ja": "iPad と iPhone Duo のホーム画面"
+          },
+          "body": [
+            {
+              "en": "On iPad and the expanded iPhone Duo display, choose your mode on the right. The language menu is at the upper right. Choose a colour below the artwork, beside Enter the studio.",
+              "zh-HK": "喺 iPad 同展開咗嘅 iPhone Duo，喺右邊揀模式。語言選單喺右上角。「進入工作室」旁邊、插畫下方可以揀主題色。",
+              "zh-CN": "在 iPad 和展开后的 iPhone Duo 上，在右侧选择模式。语言菜单位于右上方。「进入工作室」旁、插画下方可选择主题色。",
+              "ja": "iPad と展開した iPhone Duo では右側でモードを選びます。言語メニューは右上にあります。テーマ色はイラストの下、「スタジオに入る」の横で選べます。"
             }
           ],
           "controlRefs": [],
@@ -622,6 +645,30 @@
           "steps": false
         },
         {
+          "id": "desktop-cantonese-464",
+          "platforms": [
+            "desktop"
+          ],
+          "title": {
+            "en": "Cantonese readback",
+            "zh-HK": "廣東話回聽",
+            "zh-CN": "粤语回听",
+            "ja": "広東語の読み合わせ"
+          },
+          "body": [
+            {
+              "en": "Choose a voice such as Ming 3.0. Qwen3-ASR for Hong Kong Cantonese checks the dubbed audio only. It does not replace the voice or source recognition model.",
+              "zh-HK": "可以揀 Ming 3.0 等配音模型。香港廣東話 Qwen3-ASR 只用嚟核對配音，唔會取代配音模型或者原聲辨識模型。",
+              "zh-CN": "可选择 Ming 3.0 等配音模型。香港粤语 Qwen3-ASR 只用于核对配音，不会取代配音模型或原声识别模型。",
+              "ja": "Ming 3.0 などの音声モデルを選択します。香港広東語の Qwen3-ASR は吹き替えの照合専用です。音声合成や元音声の認識には使用しません。"
+            }
+          ],
+          "controlRefs": [
+            "hkCantoneseReadback"
+          ],
+          "steps": false
+        },
+        {
           "id": "setup-3",
           "platforms": [
             "desktop"
@@ -739,6 +786,12 @@
             "ja": "Windows：モデル取得と起動確認"
           },
           "body": [
+            {
+              "en": "To use Qwen4 35B A3B, select it for text translation in Setup. Setup downloads Ollama 0.40.21 when necessary and checks that it can load the model. Saved conversions keep the model recorded in their settings.",
+              "zh-HK": "要用 Qwen4 35B A3B，請喺設定揀做文字翻譯模型。設定會按需要下載 Ollama 0.40.21，並檢查模型能否載入。已儲存嘅轉換會沿用其設定所記錄嘅模型。",
+              "zh-CN": "如需使用 Qwen4 35B A3B，请在设置中选择它作为文本翻译模型。设置会在需要时下载 Ollama 0.40.21，并检查模型能否加载。已保存的转换会继续使用其设置中记录的模型。",
+              "ja": "Qwen4 35B A3B を使うには、セットアップでテキスト翻訳モデルに選びます。必要に応じて Ollama 0.40.21 を取得し、モデルを読み込めることを確認します。保存済みの変換は、設定に記録されたモデルを使い続けます。"
+            },
             {
               "en": "Downloaded files and completed setup are different states. If all files are present but model or speech checks are incomplete, choose Finish setup verification. Verified downloads are reused. A completed installation keeps its verified CPU or CUDA path; a new hardware recommendation does not silently replace it. To change the path, select it in setup and complete verification.",
               "zh-HK": "檔案下載完成同啟動驗證完成係兩回事。檔案齊全但模型或語音檢查未完成時，按「完成啟動驗證」；已驗證下載會重用。安裝完成後沿用已驗證嘅 CPU 或 CUDA 路徑，唔會因新硬件建議自動轉換。要改路徑，請喺部署設定揀選並完成驗證。",
@@ -959,6 +1012,12 @@
               "zh-HK": "基本模式以快速完成、保留首次有聲錄音為目標；必需配音無聲、缺失或損壞，仍會有限補聲。專家模式沿用相同基本流程，再加逐句編輯、額外音軌及可選檢查。舊工作的模式名稱不會自動授予新修復權限。",
               "zh-CN": "基本模式以快速完成、保留首次有声录音为目标；必需配音无声、缺失或损坏，仍会有限补声。专家模式沿用同一基础流程，再加逐句编辑、额外音轨和可选检查。旧任务的模式名称不会自动授予新修复权限。",
               "ja": "基本は短時間での完了と最初の有声音声の保持を優先します。必要な音声が欠落、無音、破損している場合は回数制限付きで補完します。エキスパートも同じ基本フローを使い、台詞編集、追加トラック、任意検査を提供します。旧モード名だけで新しい修復権限は付与されません。"
+            },
+            {
+              "en": "New Cantonese jobs use one selected text model. Nearby lines give clues about questions and speakers. Keep the meaning and tone when you check a short line. A timing estimate does not limit the text. A warning about a number, name or missing word does not mean that audio is missing. For files with the same title and a separate episode number, later jobs can reuse saved terms on this device. Desktop uses locked names and techniques. Mobile uses approved edits to standalone quoted terms.",
+              "zh-HK": "新廣東話工作用一個所選文字模型，參考附近對白嘅問答同稱呼。校對短句時要保留原意同語氣，時間估算唔係字數上限。數字、譯名或漏字提示唔代表冇配音。檔名相同而集數分開標示時，新工作可以沿用呢部機已儲存嘅譯名。電腦版用鎖定嘅人名同招式，手機同平板用已確認修改、獨立成句嘅引號詞。",
+              "zh-CN": "新粤语任务使用一个选定的文字模型，参考附近对白的问答和称呼。校对短句时保留原意和语气，时长估算不是字数上限。数字、译名或漏字提示不代表缺少配音。文件名相同且集数单独标注时，新任务可以沿用本机保存的译名。电脑使用锁定的人名和招式，手机和平板使用已确认修改、单独成句的引号词。",
+              "ja": "新しい広東語のジョブでは選んだ言語モデルを一つ使い、周囲の質問や呼びかけを参考にします。短いセリフでも意味と口調を保ってください。時間は目安です。数字、名前、訳抜けの注意は音声の欠落を意味しません。ファイル名の作品名と話数を分けると、同じ端末で用語を引き継げます。デスクトップでは固定した名前と技、モバイルでは編集を承認した単独のかぎ括弧内の用語が対象です。"
             }
           ],
           "controlRefs": [],
@@ -1764,17 +1823,25 @@
         {
           "id": "mobile-queue-selection",
           "platforms": [
-            "ipad"
+            "ipad",
+            "iphone"
           ],
           "title": {
-            "zh-HK": "iPad 自動佇列",
-            "zh-CN": "iPad 自动队列",
-            "en": "iPad automatic queue",
-            "ja": "iPad の自動キュー"
+            "en": "Work queue",
+            "zh-HK": "工作佇列",
+            "zh-CN": "工作队列",
+            "ja": "作業キュー"
           },
-          "body": [],
+          "body": [
+            {
+              "en": "In Expert mode, open Work queue. Select a video row and open the tools panel. On a narrow screen, the panel opens as a sheet.",
+              "zh-HK": "喺專家模式開啟「工作佇列」，揀一行影片再開工具面板。窄屏幕會以彈出面板顯示。",
+              "zh-CN": "在专家模式打开“工作队列”，选择一行视频并打开工具面板。窄屏幕会显示弹出面板。",
+              "ja": "エキスパートモードで作業キューを開き、動画とツールパネルを選びます。画面が狭い場合はシートが開きます。"
+            }
+          ],
           "controlRefs": [
-            "queueSelection",
+            "mobileExpertQueue",
             "queueSourceLanguage"
           ],
           "steps": false
@@ -2255,6 +2322,25 @@
           ],
           "controlRefs": [],
           "steps": false
+        },
+        {
+          "id": "basic-filmstrip-594",
+          "platforms": [
+            "ipad",
+            "iphone"
+          ],
+          "title": {
+            "en": "Conversion range",
+            "zh-HK": "轉換範圍",
+            "zh-CN": "转换范围",
+            "ja": "変換範囲"
+          },
+          "body": [],
+          "controlRefs": [
+            "basicConversionTrim",
+            "previewHeightHandle"
+          ],
+          "steps": false
         }
       ]
     },
@@ -2468,6 +2554,37 @@
             }
           ],
           "controlRefs": [],
+          "steps": false
+        },
+        {
+          "id": "mobile-project-editor",
+          "platforms": [
+            "ipad",
+            "iphone"
+          ],
+          "title": {
+            "en": "Project editing tools",
+            "zh-HK": "專案剪輯工具",
+            "zh-CN": "项目剪辑工具",
+            "ja": "プロジェクト編集ツール"
+          },
+          "body": [
+            {
+              "en": "In Expert, open Projects and outputs. Select Imported videos to mark a range for a new conversion. Select Exported videos to edit a result in Player. On iPad, open the tools in the right panel. In Review report, change videos in the video list to stay on that page.",
+              "zh-HK": "在專家模式開啟「專案與成品」。選擇「匯入影片」為新轉換標記範圍，或選擇「已匯出影片」剪輯播放器內的成品。在 iPad 從右欄開啟工具。在「校對報告」透過影片清單更換影片會留在同一頁。",
+              "zh-CN": "在专家模式打开“项目与成品”。选择“导入视频”为新转换标记范围，或选择“已导出视频”剪辑播放器中的成品。在 iPad 从右栏打开工具。在校对报告中通过视频列表更换视频会留在当前页面。",
+              "ja": "エキスパートモードで「プロジェクトと出力」を開きます。「読み込んだ動画」では新規変換の範囲を指定します。「書き出した動画」ではプレーヤーの出力を編集します。iPad では右側のパネルからツールを開きます。レビューレポートで動画一覧から動画を変えても、同じページに留まります。"
+            },
+            {
+              "en": "Use the minus and plus buttons under the strip to adjust each end by 0.1 seconds. Tap a time to check the frame. Drag the ends of the V1 thumbnail strip. Preview the range. Add it to V2, V3 or V4, or use the scissors at the playhead to add two clips. Select a clip to trim it directly. Zoom for precision. Use New range to return to the full source. Drag clips or use the arrows to change their order. Preview sequence plays V2 to V4, left to right. Undo and Redo change the edit only. Save marks, convert one imported selection of at least three seconds, or save the sequence as a new video. With no clips, save or extract the marked range. On iPhone, use the card above the preview and the upper-right tools button. Use the speaker button to mute or unmute the preview. The Mute video export switch only applies to the saved export.",
+              "zh-HK": "縮圖下面嘅減號同加號可逐次微調起點或終點 0.1 秒。撳時間可以睇返嗰格畫面。拖動 V1 縮圖兩端，預覽後加入 V2、V3 或 V4。亦可喺播放位置用剪刀分成兩段。撳片段再拉兩端就會直接修剪，可以放大微調。撳「新選段」返到完整原片。拖放或用左右箭嘴排序。「預覽組合」會由 V2 到 V4 逐軌從左至右播放。復原同重做只影響剪輯。可以儲存標記、用最少三秒嘅匯入選段轉換，或者另存組合影片。未加入片段時可直接儲存或擷取原片選段。iPhone 喺預覽上方揀影片，右上角開啟剪輯工具。 用喇叭掣開關預覽聲音。「輸出靜音影片」只影響另存嘅成品。",
+              "zh-CN": "缩略图下的减号和加号可微调起点或终点，每次 0.1 秒。点按时间可查看画面。拖动 V1 缩略图两端，预览后添加到 V2、V3 或 V4。也可用剪刀在播放位置分成两段。点按片段再拖动两端即可直接修剪，可放大微调。点按“新选段”返回完整原片。拖放或用左右箭头排序。预览组合按 V2 至 V4 逐轨从左向右播放。撤销和重做只影响剪辑。可保存标记、转换至少三秒的导入选段或另存组合影片。未添加片段时可直接保存或提取原片选段。iPhone 在预览上方选片，在右上角打开剪辑工具。 用扬声器按钮打开或关闭预览声音。“输出静音影片”只影响保存的成品。",
+              "ja": "サムネイルの下の−と＋で開始と終了を0.1秒ずつ調整できます。時刻をタップして映像を確認できます。V1 の両端を動かし、プレビューして V2、V3、V4 に追加します。はさみで再生位置から2つに分割できます。クリップを選んで両端を動かすと直接トリミングできます。拡大して調整します。「新しい範囲」で元の動画全体に戻ります。ドラッグまたは矢印で並べ替えます。V2 から V4 の順で左から右に再生します。取り消しとやり直しは編集だけに適用されます。マークを保存するか、3秒以上の範囲を変換するか、結合動画を保存します。クリップがなければ選択範囲を保存または抽出できます。iPhone ではプレビュー上のカードで動画を選び、右上から編集ツールを開きます。 スピーカーボタンでプレビューの音を切り替えます。「無音で書き出す」は保存する動画だけに適用されます。"
+            }
+          ],
+          "controlRefs": [
+            "mobileProjectClip"
+          ],
           "steps": false
         },
         {
@@ -2975,6 +3092,12 @@
               "zh-HK": "新轉換會按支援的引擎／語言組合建立獨立音軌。引擎依次執行以控制記憶體，音軌越多時間越長。WenetSpeech-Yue 用於廣東話，沒有英文音軌。新勾選引擎不會加入已開始或恢復的工作。",
               "zh-CN": "新转换按已选且支持的引擎／语言组合建立独立音轨。为限制内存，引擎依次运行；音轨越多越耗时。WenetSpeech-Yue 仅供粤语，不生成英文。新增引擎不会自动加入已开始或恢复的工作。",
               "ja": "新しい変換は選択した対応エンジンと言語ごとにトラックを作ります。メモリを抑えるため順番に実行し、トラックが多いほど時間がかかります。WenetSpeech-Yue は広東語のみで英語トラックは作りません。開始済み・再開中のジョブには追加エンジンを自動で加えません。"
+            },
+            {
+              "en": "Select Ming 3.0 for Cantonese, Mandarin or English. On Windows, automatic setup selects Ming when Drama 3 exceeds the memory budget and Ming fits. Ming uses the CPU on Windows and MLX on Apple silicon. Check the review report for lines that use the generic voice.",
+              "zh-HK": "廣東話、普通話同英文都可以揀 Ming 3.0。Windows 自動設定時，如果記憶體唔夠行 Drama 3，但夠行 Ming，就會預選 Ming。Windows 用 CPU，Apple 晶片 Mac 用 MLX。用咗通用聲線嘅對白會喺校對報告標示。",
+              "zh-CN": "粤语、普通话和英语都可以选择 Ming 3.0。Windows 自动设置时，如果内存不足以运行 Drama 3，但足够运行 Ming，就会预选 Ming。Windows 使用 CPU，Apple 芯片 Mac 使用 MLX。校对报告会标记使用通用声音的台词。",
+              "ja": "広東語、標準中国語、英語で Ming 3.0 を選べます。Windows の自動設定では、Drama 3 に必要なメモリが足りず、Ming を実行できる場合に Ming を選びます。Windows では CPU、Apple シリコンの Mac では MLX を使います。汎用音声を使った台詞は校正レポートで確認できます。"
             }
           ],
           "controlRefs": [],
@@ -3014,10 +3137,10 @@
           },
           "body": [
             {
-              "en": "The default independent-reference flow uses each source utterance as its voice reference. It does not prove that the same person has been identified across scenes. Short, noisy or mixed-speaker references can cause voice variation. Full AI review can add inferred grouping, but it does not certify identity.",
-              "zh-HK": "預設逐句參考流程用每段原聲作聲線參考，不代表已認證跨場景是相同個人。太短、嘈雜或多人混合參考可能令聲線變化。完整 AI 覆核可加入推斷分組，但不等於身份驗證。",
-              "zh-CN": "默认逐句参考使用每段原声作为声线参考，不代表已跨场景确认是同一人物。短句、噪音或多人混声会导致声线变化。完整 AI 覆核可推测分组，但不能保证人物身份正确。",
-              "ja": "標準の独立参照では各台詞の原声音声を声の参照に使います。場面をまたいで同一人物と確認したことにはなりません。短い音声、雑音や複数の声が混ざると声質が変わる場合があります。完全 AI 確認は推定でグループ分けできますが、人物の同一性を保証しません。"
+              "en": "New desktop jobs compare the original voice in each line with clear speech in the same video. A strong match can supply a common voice sample or replace a missing reference. The app keeps the words and time of each line. Check short replies and scenes with several speakers in the review report. A match cannot prove identity.",
+              "zh-HK": "桌面版新工作會比較同一影片各句原聲。聲紋吻合度高時，可以共用清晰嘅原聲樣本，或者用佢補返缺少嘅參考。每句保留自己嘅對白同時間。短句同多人場面請喺校對報告試聽，聲紋配對未必認得準角色。",
+              "zh-CN": "桌面版新任务会比较同一影片中各句的原声。声纹高度匹配时，可以共用清晰的原声样本或补充缺少的参考。每句保留自己的台词和时间。请在校对报告中试听短句和多人场景，声纹匹配无法保证角色身份。",
+              "ja": "デスクトップ版の新しい変換では、同じ動画内の声を比較します。一致度が高い場合、明瞭な原音を共通の参照にしたり、不足する参照に使ったりします。各台詞の内容と時間は変わりません。短い返事や複数人の場面は確認レポートで試聴してください。話者の一致は保証されません。"
             },
             {
               "en": "New desktop conversions fill a short independent reference with digital silence. They do not borrow quiet audio from another source interval. Saved conversions retain their original reference policy and recordings. This prevents external padding from adding another voice. It does not guarantee actor identity or emotion.",
@@ -3407,10 +3530,10 @@
           },
           "body": [
             {
-              "en": "The app checks the picture range before saving the movie. If an optional audio track or embedded subtitles cannot be added, the app keeps the verified movie and lists the omission in its review report. The separate subtitle file stays in the project.",
-              "zh-HK": "程式在儲存影片前會檢查畫面時長。若無法加入附加音軌或內嵌字幕，程式會保留已驗證的影片，在校對報告列出未能加入的項目。獨立字幕檔案會保留在專案中。",
-              "zh-CN": "程序保存视频前会检查画面时长。如果无法添加附加音轨或内嵌字幕，程序会保留已验证的视频，并在校对报告中列出未能添加的项目。独立字幕文件会保留在项目中。",
-              "ja": "保存前に映像の長さを確認します。追加音声や埋め込み字幕を追加できない場合は、検証済み動画を保持し、追加できなかった項目をレビュー報告に表示します。別ファイルの字幕はプロジェクトに残ります。"
+              "en": "The app checks the picture and each subtitle track separately. If one language fails, the app keeps the other valid tracks and reports the omission. The separate subtitle files stay in the project.",
+              "zh-HK": "程式會分開檢查畫面同每條字幕。某一種語言封裝失敗，其他有效字幕會保留，遺漏會列喺報告。獨立字幕檔會留喺專案。",
+              "zh-CN": "应用会分别检查画面和每条字幕。某种语言封装失败时，保留其他有效字幕，并在报告中列出缺失项。独立字幕文件保留在项目中。",
+              "ja": "映像と字幕をトラックごとに確認します。ある言語で失敗しても、正常な字幕は残り、欠落はレポートに表示されます。個別の字幕ファイルはプロジェクトに残ります。"
             },
             {
               "en": "When embedded captions overlap, the movie displays their text together during the overlap. Separate subtitle files keep their original timing and text.",
@@ -3429,6 +3552,12 @@
               "zh-HK": "配音音軌須有至少一段所選語言嘅可用對白。如果全部所選音軌都冇可用配音，專案會顯示「需要留意」，亦唔會匯出配音成品。原聲、已儲存嘅工作同校對紀錄會保留。",
               "zh-CN": "配音音轨须至少有一段所选语言的可用对白。如果所有选定音轨都没有可用配音，项目会显示需要处理，并且不会导出配音成品。原声、已保存的工作和校对记录会保留。",
               "ja": "吹き替えトラックには、選択言語で使用できるセリフ音声が少なくとも一つ必要です。すべての選択トラックに使用できる吹き替えがない場合は要確認と表示され、吹き替え動画は書き出されません。原音、保存済みの作業、レビュー記録は保持されます。"
+            },
+            {
+              "en": "Listen to the marked lines in the review report. New desktop jobs check for isolated clicks, compare the voice with the final mix and use local speech recognition to check Cantonese when available. A recognition difference alone does not change your recording. Check for missing speech separately from voice changes.",
+              "zh-HK": "喺校對報告試聽標記嘅句子。桌面版新工作會檢查得一聲雜音嘅錄音，比較混音前後嘅人聲，有本機語音識別時亦會覆聽廣東話。單靠聽寫差異唔會改錄音。漏配音同聲線變化要分開核對。",
+              "zh-CN": "请在校对报告中试听标记的句子。桌面版新任务会检查只有短促杂音的录音，对比混音前后的人声，并在本机语音识别可用时复听粤语。不会仅凭听写差异更换录音。请分别检查漏配和声线变化。",
+              "ja": "確認レポートで印の付いた台詞を試聴してください。デスクトップ版では瞬間的なノイズだけの録音を検出し、ミックス前後の声を比較します。利用可能な場合は端末上で広東語を再認識します。認識の違いだけで録音は変更しません。声の欠落と声質の変化を別々に確認してください。"
             }
           ],
           "controlRefs": [
@@ -4406,10 +4535,10 @@
               "ja": "ホームで未解除の専門モードを選ぶと、モデル準備前に購入と購入の復元を開きます。閉じるだけでは購入しません。購入の確認後、または基本モードを選んだ場合にモデルを準備します。"
             },
             {
-              "en": "The Expert upgrade introduction has two pages. The first shows production controls, models, languages, dubbing parameters, presets and the timeline. The second shows line editing, language changes, retakes, comparison and recombined exports. iPad places the actual interface on the left and feature details on the right. It has no desktop promotion or demo-restore buttons. Purchase and Restore purchases keep their existing verification.",
-              "zh-HK": "專家模式升級介紹分為兩頁。第一頁展示製作控制、模型、語言、配音參數、預設及時間軸；第二頁介紹逐句改稿、切換語言、重錄、比較及重新合併匯出。iPad 左邊顯示實際介面，右邊列出功能詳情，不顯示桌面版宣傳或恢復示範按鈕。購買及恢復購買沿用原有驗證。",
-              "zh-CN": "专家模式升级介绍分为两页。第一页展示制作控制、模型、语言、配音参数、预设和时间轴；第二页介绍逐句改稿、切换语言、重录、比较和重新合并导出。iPad 左侧显示实际界面，右侧列出功能详情，不显示桌面版宣传或恢复示范按钮。购买和恢复购买沿用原有验证。",
-              "ja": "エキスパートへのアップグレード紹介は2ページです。1ページ目は制作設定、モデル、言語、音声パラメーター、プリセット、タイムラインを示します。2ページ目は行ごとの編集、言語変更、再録音、比較、再結合と書き出しを説明します。iPadでは左に実際の画面、右に機能の詳細を表示します。デスクトップ版の宣伝やデモ復元ボタンは表示しません。購入と購入の復元の検証は従来どおりです。"
+              "en": "The Expert introduction has two pages. Check the production controls and the tools to review each line. Swipe or use the page buttons. Purchase and Restore purchases use the same verification steps.",
+              "zh-HK": "專家模式升級介紹有兩頁，分別展示進階製作控制同逐句校對及修訂。可以滑動或用翻頁掣。購買及恢復購買沿用現有驗證。",
+              "zh-CN": "专家模式升级介绍有两页，分别展示高级制作控制和逐句校对及修订。可滑动或使用翻页按钮。购买及恢复购买沿用现有验证。",
+              "ja": "エキスパートモードの紹介は2ページです。詳細な制作設定と行ごとの確認・修正を紹介します。スワイプまたはページボタンで切り替えます。購入と購入の復元は従来どおりです。"
             },
             {
               "en": "After you delete and reinstall the app, Expert stays locked until you choose Restore purchases with the purchasing App Store Apple Account. A successful purchase or verified restore activates this installation. Ordinary app restarts and updates keep that activation; Apple must still verify ownership. The first update with this rule also requires one restore. Removing or offloading the app while keeping its data does not clear activation. Basic, Reading, Learning and export remain free.",
@@ -4825,6 +4954,12 @@
               "zh-HK": "專家模式提供配音模型取樣參數、製作預設、人名原音、配音前確認譯稿及逐句修訂。基本模式亦支援保留原裝音軌。購買不保證翻譯或聲音品質。",
               "zh-CN": "专家模式提供配音模型采样参数、制作预设、人名原音、配音前确认译稿与逐句修订。基本模式也支持保留原版音轨。购买不保证翻译或声音质量。",
               "ja": "エキスパートでは音声サンプリング設定、制作プリセット、人名の元の発音、台本確認、行ごとの修訂を使えます。元の音声トラックの保持は基本でも使えます。購入で翻訳や音声の品質を保証するものではありません。"
+            },
+            {
+              "en": "Tutorial titles in About & Licences use the selected app language. The app opens the tutorial for that language and device.",
+              "zh-HK": "「關於與授權」的教學標題使用目前的 App 語言。App 會播放對應語言及裝置版本的教學影片。",
+              "zh-CN": "“关于与许可”的教程标题使用当前的 App 语言。App 会播放对应语言及设备版本的教程视频。",
+              "ja": "「アプリ情報とライセンス」のチュートリアル名には、アプリで選択した言語が使われます。再生する動画も言語と端末に対応します。"
             }
           ],
           "controlRefs": [],
@@ -4856,10 +4991,10 @@
               "ja": "両モードの新規作業では、OP／ED検出と元の音声トラックの保持が既定でオンです。読み取れる元の音声トラックは新しい吹き替えの後に元の順序で並びます。プレーヤーの音声メニューで元の台詞や歌に切り替えられます。状態リセットと最初から再開は新規作業の既定値を復元します。保存済み作業は従来の選択を保持し、既存の動画も再生できます。"
             },
             {
-              "en": "In Advanced production settings, turn off Whole video to show 30 seconds and 3 minutes. Both modes start at the selected source position. Choose the current frame or seek the source preview. Check the displayed start and end. A preset longer than the remaining source is unavailable. A shorter remaining range is shown explicitly. Samples do not advance the queue.",
-              "zh-HK": "在製作設定的進階設定關閉「整條影片」，即可顯示 30 秒及 3 分鐘選項。兩個模式均由所選來源位置開始；選用目前畫面或拖動原片預覽後，請核對開始及結束時間。超過剩餘片長的預設不可選；不足 30 秒時會顯示較短的剩餘範圍。片段試轉不會自動處理下一條影片。",
-              "zh-CN": "在制作设置的进阶设置关闭“整条视频”，即可显示 30 秒和 3 分钟选项。两个模式均从所选源位置开始；选择当前画面或拖动原片预览后，请核对开始和结束时间。超过剩余片长的预设不可选；不足 30 秒时会显示更短的剩余范围。片段试转不会自动处理下一条视频。",
-              "ja": "制作設定の詳細設定で「動画全体」をオフにすると30秒と3分を表示します。両モードとも選択した元動画の位置から開始します。現在のフレームかシーク位置を選び、開始・終了時刻を確認します。残り時間を超えるプリセットは選択できず、短い残り範囲はそのまま表示します。試用範囲の後に次の動画へ自動進行しません。"
+              "en": "Drag the preview filmstrip handles to choose a range for a new conversion. A partial conversion does not start the next video.",
+              "zh-HK": "拖動預覽縮圖條嘅手柄就可以揀新轉換範圍。轉換片段完成後唔會自動處理下一條影片。",
+              "zh-CN": "拖动预览缩略图条上的手柄即可选择新转换范围。片段转换完成后不会自动处理下一个视频。",
+              "ja": "プレビューのサムネイルのハンドルで新しい変換範囲を選びます。部分変換後は次の動画を自動で開始しません。"
             },
             {
               "en": "Expert offers Review the script before dubbing. Translation waits for your manual script approval before recording. This is separate from AI inspection of generated audio. Read the linked controls for review and repair permissions.",
@@ -4953,22 +5088,28 @@
           },
           "body": [
             {
-              "en": "Hold a video card for about half a second to edit the list in Basic, Expert or Reading. Cards wiggle unless Reduce Motion is on. Move a card to start reordering. Use the delete button to remove an import, and select Done to leave editing.",
-              "zh-HK": "在基本、專家或朗讀模式，按住影片卡片約半秒即可編輯清單。卡片會輕微搖動，啟用「減少動態效果」時除外。移動卡片即可開始排序。按刪除按鈕可移除匯入副本，按「完成」結束編輯。",
-              "zh-CN": "在基本、专家或朗读模式，按住视频卡片约半秒即可编辑列表。卡片会轻微晃动，开启“减弱动态效果”时除外。移动卡片即可开始排序。点击删除按钮可移除导入副本，点击“完成”结束编辑。",
-              "ja": "基本・エキスパート・読み上げでは、動画カードを約半秒押すと一覧を編集できます。「視差効果を減らす」がオフの場合はカードが小さく揺れます。カードを動かすと並べ替えが始まります。削除ボタンで読み込んだコピーを削除し、「完了」で編集を終了します。"
+              "en": "Press and hold a video card to edit in Basic, Expert, Reading or Playlist. Drag a card to change its position. The cards wiggle unless Reduce Motion is on. Tap Done to finish reordering.",
+              "zh-HK": "在基本、專家、朗讀或播放清單中，按住影片卡片進入編輯模式。拖動卡片可改變位置。啟用「減少動態效果」時，卡片不會搖動。按「完成」結束排序。",
+              "zh-CN": "在基本、专家、朗读或播放列表中，按住视频卡片进入编辑模式。拖动卡片可改变位置。启用“减弱动态效果”时，卡片不会晃动。点击“完成”结束排序。",
+              "ja": "基本、エキスパート、読み上げ、再生リストで、動画カードを長押しすると編集できます。カードをドラッグして順序を変えます。「視差効果を減らす」がオンの場合、カードは揺れません。「完了」で並べ替えを終了します。"
             },
             {
-              "en": "Deleting a file keeps the list in edit mode. Wait until deletion finishes before another delete or move. Select Done to leave editing.",
-              "zh-HK": "刪除檔案後，清單會保持編輯模式。請待刪除完成後，再刪除或移動其他檔案。按「完成」結束編輯。",
-              "zh-CN": "删除文件后，列表会保持编辑模式。请等待删除完成后，再删除或移动其他文件。点击“完成”结束编辑。",
-              "ja": "ファイルを削除しても編集モードは続きます。削除が終わってから、次の削除や移動を行ってください。「完了」で編集を終了します。"
+              "en": "Tap the circles on the left to select files. Above the cards, the checked circle selects all and the empty circle clears the selection. Tap the red bin below the Done check mark to show the confirmation in the centre of the screen. In that confirmation, the cross cancels and the red bin deletes. Tap the check mark to finish editing.",
+              "zh-HK": "按左側圓形選擇器選取檔案。卡片上方的剔號圓圈用於全選，空心圓圈用於取消全選。按「完成」剔號下方的紅色垃圾桶，在畫面中央開啟確認視窗。確認視窗的交叉圖示用於取消，紅色垃圾桶用於刪除。按剔號結束編輯。",
+              "zh-CN": "点击左侧圆形选择器选择文件。卡片上方的勾选圆圈用于全选，空心圆圈用于取消全选。点击“完成”勾号下方的红色垃圾桶，在屏幕中央打开确认窗口。确认窗口的叉号用于取消，红色垃圾桶用于删除。点击勾号结束编辑。",
+              "ja": "左の丸でファイルを選択します。カード上のチェック付きの丸ですべて選択し、空の丸で選択を解除します。「完了」のチェックマークの下にある赤いごみ箱をタップすると、画面中央に確認画面が開きます。確認画面では×でキャンセルし、赤いごみ箱で削除します。チェックマークで編集を終了します。"
             },
             {
-              "en": "In edit mode, the demonstration hide button uses the same red background in Video list and Playlist. Its crossed-eye symbol means Hide. Ordinary videos keep their delete control.",
-              "zh-HK": "編輯清單時，影片清單與播放清單的示範片隱藏按鈕使用相同紅色背景；劃線眼睛圖示表示隱藏。一般影片仍使用刪除按鈕。",
-              "zh-CN": "编辑列表时，视频列表与播放列表的示范片隐藏按钮使用相同红色背景；划线眼睛图标表示隐藏。普通视频仍使用删除按钮。",
-              "ja": "リストの編集時、動画リストとプレイリストのデモ非表示ボタンは同じ赤い背景を使います。斜線の付いた目は非表示を表し、通常の動画は削除ボタンを使います。"
+              "en": "After you confirm deletion, the same window shows how many files the app has processed. Wait for the window to close before starting another deletion.",
+              "zh-HK": "確認刪除後，同一視窗會顯示已處理的檔案數量。請等待視窗關閉，再開始下一次刪除。",
+              "zh-CN": "确认删除后，同一窗口会显示已处理的文件数量。请等待窗口关闭，再开始下一次删除。",
+              "ja": "削除を確定すると、同じ画面に処理したファイル数が表示されます。画面が閉じてから次の削除を開始してください。"
+            },
+            {
+              "en": "The pinned demonstration uses the crossed-eye button to hide it. Imports keep their originals and finished outputs. Playlist downloads keep their cloud originals. Drag saved outputs and downloads within their own groups.",
+              "zh-HK": "置頂示範片可透過劃線眼睛按鈕隱藏。移除匯入副本後，原片和成品會保留。移除下載副本後，雲端原檔會保留。成品與下載影片可在各自的群組內排序。",
+              "zh-CN": "置顶示范视频可通过划线眼睛按钮隐藏。移除导入副本后，原视频和成品会保留。移除下载副本后，云端源文件会保留。成品与下载视频可在各自的分组内排序。",
+              "ja": "先頭のデモは斜線付きの目のボタンで非表示にします。読み込んだコピーを削除しても、元動画と完成した出力は残ります。ダウンロードを削除してもクラウド上の元ファイルは残ります。出力とダウンロードはそれぞれのグループ内で並べ替えます。"
             }
           ],
           "controlRefs": [],
@@ -5038,13 +5179,14 @@
         {
           "id": "ipad-optional-voxcpm2",
           "platforms": [
-            "ipad"
+            "ipad",
+            "iphone"
           ],
           "title": {
-            "en": "VoxCPM2 on supported iPads",
-            "zh-HK": "在支援的 iPad 上使用 VoxCPM2",
-            "zh-CN": "在受支持的 iPad 上使用 VoxCPM2",
-            "ja": "対応する iPad で VoxCPM2 を使う"
+            "en": "VoxCPM2 availability",
+            "zh-HK": "VoxCPM2 可用性",
+            "zh-CN": "VoxCPM2 可用性",
+            "ja": "VoxCPM2 の対応状況"
           },
           "body": [
             {
@@ -5052,6 +5194,18 @@
               "zh-HK": "在支援的 iPad 上，從模型中心下載並驗證 VoxCPM2，再到「配音模型」選用於新的廣東話影片工作。CosyVoice 3 是初始預設。",
               "zh-CN": "在受支持的 iPad 上，从模型中心下载并验证 VoxCPM2，再到“配音模型”选用于新的粤语视频任务。CosyVoice 3 是初始默认选项。",
               "ja": "対応する iPad のモデルセンターで VoxCPM2 をダウンロードし、検証します。「音声モデル」で選択すると、新規の広東語動画ジョブで使用します。初期設定は CosyVoice 3 です。"
+            },
+            {
+              "en": "Model centre shows the availability of VoxCPM2 on this device. An iPhone, or an iPad below the memory requirement, shows the model without download or selection controls.",
+              "zh-HK": "模型中心會顯示此裝置能否使用 VoxCPM2。iPhone 或記憶體未達要求的 iPad 只顯示模型資料，不提供下載或選用。",
+              "zh-CN": "模型中心会显示此设备能否使用 VoxCPM2。iPhone 或内存未达要求的 iPad 只显示模型资料，不提供下载或选用。",
+              "ja": "モデルセンターには、この端末で VoxCPM2 を利用できるかが表示されます。iPhone、またはメモリ要件を満たさない iPad では、モデルの情報のみが表示され、ダウンロードや選択はできません。"
+            },
+            {
+              "en": "If VoxCPM2 cannot generate a line, check the Review report for the error. Automatic conversion can continue with the original sound for that line when there is no usable recording.",
+              "zh-HK": "如果 VoxCPM2 無法為某句生成配音，可在校對報告查看錯誤。該句如沒有可用錄音，自動轉換可保留該句原聲並繼續。",
+              "zh-CN": "如果 VoxCPM2 无法为某句生成配音，可在校对报告中查看错误。该句如没有可用录音，自动转换可保留该句原声并继续。",
+              "ja": "VoxCPM2 が台詞の音声を生成できない場合は、レビューレポートでエラーを確認できます。使える録音がなければ、自動変換はその台詞の原音を残して処理を続けることができます。"
             }
           ],
           "controlRefs": [
@@ -5115,9 +5269,9 @@
           },
           "body": [
             {
-              "en": "Conversion and exported voice clips use a supported installed CosyVoice or GPT-SoVITS model. GPT-SoVITS supports Cantonese in this version. Apple system voices are available for live reading only. They cannot record a new take or become an exported audio track.",
-              "zh-HK": "影片轉換及匯出的配音片段使用已安裝且支援所選語言的 CosyVoice 或 GPT-SoVITS。本版本的 GPT-SoVITS 支援廣東話。Apple 系統聲音只供即時朗讀，不會錄製新音檔或加入匯出音軌。",
-              "zh-CN": "视频转换和导出的配音片段使用已安装且支持所选语言的 CosyVoice 或 GPT-SoVITS。本版本的 GPT-SoVITS 支持粤语。Apple 系统声音仅用于即时朗读，不录制新音频或加入导出音轨。",
+              "en": "Conversion and exported voice clips use a supported installed CosyVoice, Ming 3.0 or GPT-SoVITS model. GPT-SoVITS supports Cantonese in this version. Apple system voices are available for live reading only. They cannot record a new take or become an exported audio track.",
+              "zh-HK": "影片轉換及匯出的配音片段使用已安裝且支援所選語言的 CosyVoice、Ming 3.0 或 GPT-SoVITS。本版本的 GPT-SoVITS 支援廣東話。Apple 系統聲音只供即時朗讀，不會錄製新音檔或加入匯出音軌。",
+              "zh-CN": "视频转换和导出的配音片段使用已安装且支持所选语言的 CosyVoice、Ming 3.0 或 GPT-SoVITS。本版本的 GPT-SoVITS 支持粤语。Apple 系统声音仅用于即时朗读，不录制新音频或加入导出音轨。",
               "ja": "動画変換と書き出す音声クリップには、選択言語に対応する導入済みCosyVoiceまたはGPT-SoVITSを使います。この版のGPT-SoVITSは広東語に対応します。Appleのシステム音声はその場での読み上げ専用で、新しい音声ファイルや出力音声トラックを作りません。"
             },
             {
@@ -5137,6 +5291,12 @@
               "zh-HK": "選配 GPT 語音已更新讀音資料；已有錄音及已用嘗試次數保持不變。請試聽新錄音的讀字、聲調及語氣；轉換完成不代表這些品質已通過驗收。",
               "zh-CN": "可选 GPT 语音已更新读音资料；已有录音和已用尝试次数保持不变。请试听新录音的读字、声调和语气；转换完成不代表这些品质已经通过验收。",
               "ja": "追加の GPT 音声は更新された発音データを使います。既存の録音と使用済み試行回数は変更しません。新しい録音の読み方、声調、表現を試聴してください。変換完了だけでは音声品質の確認になりません。"
+            },
+            {
+              "en": "On supported Apple devices, download Ming 3.0 MLX 8-bit (1.62 GB) in Model centre for Cantonese, Mandarin or English. For new Cantonese jobs, you can also download Hong Kong Cantonese ASR (2.48 GB) and enable the check. With Cantonese readback on, it compares selected dubbed lines with the translation within the listening time limit. Check flagged lines in the review report. A mismatch alone does not replace a recording.",
+              "zh-HK": "支援嘅 Apple 裝置可喺模型中心下載 Ming 3.0 MLX 8-bit（1.62 GB）配廣東話、普通話或英文。亦可另下載香港廣東話 ASR（2.48 GB）同開啟回聽。新廣東話工作啟用廣東話回聽後，會喺回聽時限內抽取配音同譯稿比對。請喺校對報告覆核標記嘅句子，單靠辨識差異唔會換走錄音。",
+              "zh-CN": "支持的 Apple 设备可在模型中心下载 Ming 3.0 MLX 8-bit（1.62 GB）配粤语、普通话或英语。还可另行下载香港粤语 ASR（2.48 GB）并开启回听。新粤语任务开启粤语回听后，会在回听时限内抽取配音与译稿比对。请在校对报告中核对标记的句子，单凭识别差异不会替换录音。",
+              "ja": "対応する Apple 端末ではモデルセンターから Ming 3.0 MLX 8-bit（1.62 GB）を取得し、広東語、標準中国語、英語に使用できます。香港広東語 ASR（2.48 GB）は任意です。取得して広東語の読み合わせを有効にすると、新しい広東語のジョブで制限時間内に一部の音声と訳文を照合します。レポートで該当行を確認してください。認識の違いだけで録音を差し替えることはありません。"
             }
           ],
           "controlRefs": [],
@@ -5424,10 +5584,10 @@
           },
           "body": [
             {
-              "en": "Choose Gemma 4 E4B, Gemma 4 E2B, Hy-MT2 1.8B, CantoneseLLM v2 8B or Qwen3-4B-Instruct-2507. Gemma 4 E4B remains the initial default. Only E4B uses app Cantonese wording, glossary, name and editorial rules. Other options use native translation instructions. The app still extracts dialogue and rejects detected model explanations before dubbing. Existing finite fallback remains active. Saved jobs keep their model, prompt policy, scripts, recordings and spent attempts.",
-              "zh-HK": "可選擇 Gemma 4 E4B、Gemma 4 E2B、Hy-MT2 1.8B、CantoneseLLM v2 8B 或 Qwen3-4B-Instruct-2507。Gemma 4 E4B 仍為初始預設，只有 E4B 使用 App 粵語用字、詞彙、人名及稿件修訂規則。其他選項使用原生翻譯提示。App 仍會在配音前抽取對白，並拒絕偵測到的模型解說。既有限次數後備維持。已保存工作保留模型、提示規則、譯稿、錄音及已用次數。",
-              "zh-CN": "可选择 Gemma 4 E4B、Gemma 4 E2B、Hy-MT2 1.8B、CantoneseLLM v2 8B 或 Qwen3-4B-Instruct-2507。Gemma 4 E4B 仍为初始默认，只有 E4B 使用 App 粤语用词、词汇、人名和稿件修订规则。其他选项使用原生翻译提示。App 仍会在配音前提取对白，并拒绝检测到的模型解释。现有有限次数备用保持。已保存任务保留模型、提示规则、译稿、录音及已用次数。",
-              "ja": "Gemma 4 E4B、Gemma 4 E2B、Hy-MT2 1.8B、CantoneseLLM v2 8B、Qwen3-4B-Instruct-2507を選択できます。初期設定はGemma 4 E4Bです。アプリの広東語表現、用語、人名、原稿修訂の規則を使うのはE4Bのみです。他のモデルは本来の翻訳指示を使います。吹き替え前のセリフ抽出と検出したモデル解説の拒否は維持します。既存の回数制限内の代替処理も維持します。保存済みジョブのモデル、指示、原稿、録音、使用済み回数は変更しません。"
+              "en": "Choose Gemma 4 E4B, Gemma 4 E2B, Hy-MT2 1.8B, CantoneseLLM v2 8B or Qwen3-4B-Instruct-2507. Gemma 4 E4B remains the initial default. For new Cantonese jobs, both Gemma models, CantoneseLLM and Qwen3 get Hong Kong dialogue, context, term and timing guidance. Hy-MT2 keeps its native instructions. The app still extracts dialogue and rejects detected model explanations before dubbing. Existing finite fallback remains active. Saved jobs keep their model, prompt policy, scripts, recordings and spent attempts.",
+              "zh-HK": "可選擇 Gemma 4 E4B、Gemma 4 E2B、Hy-MT2 1.8B、CantoneseLLM v2 8B 或 Qwen3-4B-Instruct-2507。Gemma 4 E4B 仍為初始預設。新廣東話工作會向兩款 Gemma、CantoneseLLM 同 Qwen3 提供香港口語、語境、譯名同時間指引。Hy-MT2 保留原生提示。App 仍會在配音前抽取對白，並拒絕偵測到的模型解說。既有限次數後備維持。已保存工作保留模型、提示規則、譯稿、錄音及已用次數。",
+              "zh-CN": "可选择 Gemma 4 E4B、Gemma 4 E2B、Hy-MT2 1.8B、CantoneseLLM v2 8B 或 Qwen3-4B-Instruct-2507。Gemma 4 E4B 仍为初始默认。新粤语任务会向两款 Gemma、CantoneseLLM 和 Qwen3 提供香港口语、语境、译名和时间提示。Hy-MT2 保留原生提示。App 仍会在配音前提取对白，并拒绝检测到的模型解释。现有有限次数备用保持。已保存任务保留模型、提示规则、译稿、录音及已用次数。",
+              "ja": "Gemma 4 E4B、Gemma 4 E2B、Hy-MT2 1.8B、CantoneseLLM v2 8B、Qwen3-4B-Instruct-2507を選択できます。初期設定はGemma 4 E4Bです。新しい広東語のジョブでは、両方の Gemma、CantoneseLLM、Qwen3 に香港の口語、文脈、用語、発話時間の指針を渡します。Hy-MT2 は従来の指示を使います。吹き替え前のセリフ抽出と検出したモデル解説の拒否は維持します。既存の回数制限内の代替処理も維持します。保存済みジョブのモデル、指示、原稿、録音、使用済み回数は変更しません。"
             },
             {
               "en": "In Model centre, download and verify a model before selecting its purple button. Unavailable models cannot be selected. Gemma E4B appears first, with E2B below it. Production settings > Voice & language lists language, translation model and voice model in that order. The summary uses three lines. The purple return arrow closes Model centre. Delete all models removes downloaded resources; the included vocal-separation resource remains. Bundled Whisper helper files alone do not show a Delete action.",
@@ -5450,6 +5610,33 @@
           ],
           "controlRefs": [
             "translationModel458"
+          ],
+          "steps": false
+        },
+        {
+          "id": "mobile-model-centre-593",
+          "platforms": [
+            "ipad",
+            "iphone"
+          ],
+          "title": {
+            "en": "Model centre and preview controls",
+            "zh-HK": "模型中心及預覽操作",
+            "zh-CN": "模型中心及预览操作",
+            "ja": "モデルセンターとプレビュー操作"
+          },
+          "body": [
+            {
+              "en": "In Model centre, scroll to Recognition. Qwen3-ASR for Hong Kong Cantonese readback is below Whisper large-v3-turbo. To download it while preparing a Cantonese conversion, use the download action in Production settings. Use Model centre to remove the model.",
+              "zh-HK": "喺模型中心向下捲到「語音辨識」，Whisper large-v3-turbo 下方嘅 Qwen3-ASR 用嚟回聽香港廣東話配音。準備廣東話轉換時，可以直接喺製作設定下載。要刪除模型就用模型中心。",
+              "zh-CN": "在模型中心向下滚动到“语音识别”，Whisper large-v3-turbo 下方的 Qwen3-ASR 用于回听香港粤语配音。准备粤语转换时，可以直接在制作设置下载。请在模型中心删除模型。",
+              "ja": "モデルセンターで「音声認識」までスクロールします。Whisper large-v3-turbo の下にある Qwen3-ASR は香港広東語の吹き替えの照合用です。広東語に変換する際は制作設定から直接取得できます。削除する場合はモデルセンターを使用します。"
+            }
+          ],
+          "controlRefs": [
+            "modelCentrePages",
+            "hkASRDownloadPurpose",
+            "hkCantoneseReadback"
           ],
           "steps": false
         }
@@ -5491,10 +5678,10 @@
           },
           "body": [
             {
-              "zh-HK": "按加號並選擇「檔案」，即可選取多個影片，依選擇次序匯入。長按影片進入編輯，可拖動排序；減號先顯示移除確認，按完成停止編輯。內置介紹影片置頂且不編號，只可以隱藏：該列顯示眼仔按鈕，冇刪除選項。隱藏介紹影片後會自動選擇下一條影片，「編輯與預覽」繼續顯示影片。",
-              "zh-CN": "点击加号并选择“文件”，即可选取多个影片，按选择次序导入。长按影片进入编辑，可拖动排序；减号先显示移除确认，点击完成结束编辑。内置介绍影片置顶且无编号，只能隐藏：该行显示眼睛按钮，没有删除选项。隐藏介绍影片后会自动选择下一个影片，“编辑与预览”继续显示影片。",
-              "en": "Open Plus, then Files to select multiple movies. Imports follow the selection order. Touch and hold to edit and drag the list. Minus requests confirmation; Done ends editing. The unnumbered introduction stays pinned and is hide-only: its row shows an eye control, and no delete control exists. After you hide it, the next movie becomes selected, so Edit and Preview still shows a movie.",
-              "ja": "プラスを押して「ファイル」を開き、複数の動画を選び、選択順に読み込みます。長押しで編集・並べ替え、マイナスで削除確認、完了で編集を終了します。番号のない紹介動画は先頭に固定され、非表示にできます。行には目のアイコンが表示され、削除の選択肢はありません。紹介を非表示にすると次の動画が選択され、「編集とプレビュー」に引き続き表示されます。"
+              "en": "Open Plus, then Files to select multiple movies. Imports follow the selection order. Long press a card to find the shared list editing controls. The pinned introduction uses the crossed-eye control to hide it. After you hide it, the next movie becomes selected.",
+              "zh-HK": "按加號並開啟「檔案」，即可依選擇次序匯入多個影片。長按卡片可使用共用清單編輯控制。置頂介紹影片可透過劃線眼睛按鈕隱藏，隱藏後會自動選擇下一條影片。",
+              "zh-CN": "点击加号并打开“文件”，即可按选择次序导入多个视频。长按卡片可使用共用列表编辑控件。置顶介绍视频可通过划线眼睛按钮隐藏，隐藏后会自动选择下一个视频。",
+              "ja": "プラスから「ファイル」を開き、選択順に複数の動画を読み込みます。カードを長押しして共通のリスト編集を開きます。先頭の紹介動画は斜線付きの目のボタンで非表示にすると、次の動画が選択されます。"
             },
             {
               "en": "On iPhone and closed Duo, Basic and Expert open Edit and preview first. Use Plus to add videos. Video list above the preview opens the full-screen selection list and shows the current filename. The card has space below the mode header. Select a row to return to that video. The upper-right player icon returns to preview without changing selection. Touch and hold a row to reorder or remove videos; Done ends editing. The list has no separate Edit videos button. Empty production shows Add video in the centre. Opened Duo keeps the tablet layout.",
@@ -5868,6 +6055,12 @@
           },
           "body": [
             {
+              "en": "Open User Guide on iPhone or iPad. Scroll through the tutorial previews. Tap a preview to play the video in full screen. Tap Back to tutorials below the video to return to the previews. Use the chapter index to read the guide. About & Licences also includes the tutorials.",
+              "zh-HK": "在 iPhone 或 iPad 開啟「使用手冊」，上下捲動瀏覽教學影片預覽。按預覽即可全螢幕播放。按影片下方的「返回教學列表」，回到預覽頁。可從章節目錄閱讀其他章節。「關於及授權」亦提供這些影片。",
+              "zh-CN": "在 iPhone 或 iPad 打开“使用手册”，上下滚动浏览教学视频预览。点击预览可全屏播放。点击视频下方的“返回教学列表”，回到预览页。可从章节目录阅读其他章节。“关于及授权”也提供这些视频。",
+              "ja": "iPhone または iPad で「ユーザーガイド」を開き、スクロールして動画のプレビューを確認します。プレビューをタップすると全画面で再生します。動画の下にある「チュートリアル一覧に戻る」でプレビューに戻ります。他の章は目次から開けます。「情報とライセンス」からも再生できます。"
+            },
+            {
               "en": "For tutorials opened from About & Licenses, tap Back to tutorials to return. Manual playback does not change first-entry preferences.",
               "zh-HK": "從「關於及授權」開啟的影片可按「返回教學列表」退出。手動播放不會更改首次進入模式時的教學設定。",
               "zh-CN": "从“关于及授权”打开的视频可点击“返回教学列表”退出。手动播放不会更改首次进入模式时的教学设置。",
@@ -5886,10 +6079,10 @@
               "ja": "基本・エキスパートの各モードを開くときや切り替えるときに、必要なモデルを確認します。エキスパートから基本へ切り替えると、基本のチュートリアルも開きます。ダウンロードが必要な場合は、動画が終わるかスキップしてから確認画面へ進みます。"
             },
             {
-              "en": "On iPad, tutorials open in a wide player. On iPhone, they use the full screen. Skip and Don’t show again are outside the picture.",
-              "zh-HK": "iPad 教學影片使用加寬的播放器，iPhone 則以全螢幕播放。「跳過」和「下次不再顯示」位於影片畫面外。",
-              "zh-CN": "iPad 教学视频使用加宽的播放器，iPhone 则以全屏播放。「跳过」和「不再显示」位于视频画面外。",
-              "ja": "iPadでは広いプレーヤーで、iPhoneでは全画面で再生します。「スキップ」と「今後表示しない」は映像の外側にあります。"
+              "en": "First-entry tutorials open in a wide player on iPad and in full screen on iPhone. Skip and Don’t show again are outside the picture.",
+              "zh-HK": "首次進入模式時，iPad 會以加寬的播放器播放教學影片，iPhone 則以全螢幕播放。「跳過」和「下次不再顯示」位於影片畫面外。",
+              "zh-CN": "首次进入模式时，iPad 会以加宽的播放器播放教学视频，iPhone 则以全屏播放。「跳过」和「不再显示」位于视频画面外。",
+              "ja": "モードを初めて開くと、iPad ではワイドプレーヤーで、iPhone では全画面でチュートリアルを再生します。「スキップ」と「今後表示しない」は映像の外側にあります。"
             }
           ],
           "controlRefs": [],
@@ -6057,11 +6250,31 @@
               "zh-HK": "新工作會保留被拒模型回應的有限片段，供下一次已獲准的翻譯嘗試參考；被拒片段不會當作譯稿或錄音。繼續工作不會重設已用次數，舊工作保留原有規則。",
               "zh-CN": "新任务保留被拒模型回复的有限片段，供下一次已获准的翻译尝试参考；被拒片段不作为译稿或录音。继续任务不重置已用次数，旧任务保留原规则。",
               "ja": "新規作業では拒否されたモデル応答の一部を、残りの許可済み翻訳試行に引き継ぎます。この一部を訳文や録音として採用しません。再開時に使用済み回数は戻さず、既存作業の規則を保持します。"
+            },
+            {
+              "en": "For an existing project, select Repair quiet dubbing to check the saved lines. The check only uses the affected lines. The report lists unsuccessful replacements for listening review. Rebuild output with selected voices when ready.",
+              "zh-HK": "如要檢查已儲存項目，請選「修補細聲配音」。只會補錄有問題的對白；校對報告會列出未能修補的句子供試聽。確認後可按所選聲音重新合併成品。",
+              "zh-CN": "如要检查已保存的项目，请选择“修补音量过低的配音”。只补录有问题的对白；校对报告会列出未能修补的台词以供试听。确认后可按选定的录音重新合并成品。",
+              "ja": "保存済みのプロジェクトでは「音量の低い吹替を修復」を選びます。該当する台詞だけを再録音し、修復できなかった台詞は校正レポートで試聴できます。確認したら選択した音声で出力を再結合します。"
+            },
+            {
+              "en": "In new jobs, listen to flagged long or repeated lines. A flag does not trim the take. If no required dialogue has a usable dub, open the review report. Repair the missing lines and rebuild. The app keeps your progress. With a partial dub, check the remaining original audio.",
+              "zh-HK": "新工作會提示你試聽過長或可能重複嘅配音，唔會因為提示而剪短錄音。如果需要配音但完全冇可用配音，進度會保留。請到校對報告修補漏配嘅對白，再重新合併。如果只係部分完成，請檢查保留咗原聲嘅位置。",
+              "zh-CN": "新任务会提示你试听过长或可能重复的配音，不会因此剪短录音。如果需要配音却没有可用的配音，进度会保留。请在校对报告修复缺失的对白，再重新合并。如果只完成部分配音，请检查保留原声的位置。",
+              "ja": "新しい作業では、長すぎる音声や繰り返しの可能性がある音声を試聴してください。警告だけで録音が短縮されることはありません。必要な吹き替えが一つもない場合は進捗を保存します。校正レポートで不足分を修正して再結合してください。一部のみ完成した場合は原音が残る箇所を確認してください。"
+            },
+            {
+              "en": "In a new conversion, AniCanto checks a very quiet generated line before readback. It can use the remaining same-engine generic attempt for that line. Review report identifies lines that need attention. The saved source, previous takes and earlier exports remain available.",
+              "zh-HK": "新轉換會喺回聽之前檢查過細聲嘅配音。該句如有剩餘嘗試，可以用同一個引擎嘅通用聲線補配。請喺「校對報告」查看要跟進嘅對白。原片、舊錄音同之前嘅成品仍可使用。",
+              "zh-CN": "新转换会在回听前检查音量过低的配音。该句如有剩余尝试，可以用同一引擎的通用声线补配。请在“校对报告”查看需跟进的对白。原视频、旧录音和之前的成品仍可使用。",
+              "ja": "新規変換では、照合前に極端に小さい吹き替え音声を確認します。その台詞に試行回数が残っていれば、同じエンジンの汎用音声で補えます。確認が必要な台詞は校正レポートで確認できます。元動画、以前の録音、以前の出力は利用できます。"
             }
           ],
           "controlRefs": [
+            "quietDialogueRecovery",
             "voiceReviewLevels",
-            "originalDelivery"
+            "originalDelivery",
+            "hkCantoneseReadback"
           ],
           "steps": false
         },
@@ -6264,6 +6477,12 @@
               "zh-HK": "已儲存的轉換會保留原有配音規則、稿件、錄音及已用修復額度。繼續轉換會沿用該工作；請建立新轉換以使用新的配音規則。聲線、情感及實際語速仍可能與原聲有差異。",
               "zh-CN": "已保存的转换会保留原有配音规则、稿件、录音及已用修复额度。继续转换会沿用该工作；请创建新转换以使用新的配音规则。声线、情感及实际语速仍可能与原声有差异。",
               "ja": "保存済みの変換は、元の発話規則、台本、録音、使用済みの修復回数を保持します。再開時も同じ規則を使います。新しい規則を使う場合は新規変換を作成します。声質、感情、発話速度は原音と異なる場合があります。"
+            },
+            {
+              "en": "New Gemma Cantonese requests ask for spoken Hong Kong sentence structure in the first draft. Review report keeps lines that need attention. If a new CosyVoice recording contains an exact digital loop, the required dubbing step uses its remaining attempts for the same line and voice.",
+              "zh-HK": "新建嘅 Gemma 廣東話工作喺初稿就要求用香港口語句式。需要留意嘅對白可喺校對報告查看。如果新生成嘅 CosyVoice 錄音有完全重複嘅數碼循環，程式會用剩餘補錄次數，沿用同一句稿同聲線。",
+              "zh-CN": "新建的 Gemma 粤语任务在初稿阶段要求使用香港口语句式。需要留意的对白可在校对报告查看。如果新生成的 CosyVoice 录音有完全重复的数字循环，程序会在剩余次数内使用同一句稿和声线补录。",
+              "ja": "新しい Gemma 広東語の処理では、初稿から香港の口語の語順を使います。要確認のセリフはレビュー報告で確認できます。新しい CosyVoice 音声に完全に同じサンプルの繰り返しがある場合、残りの試行回数内で同じセリフと声を使って再生成します。"
             }
           ],
           "controlRefs": [
@@ -6668,10 +6887,10 @@
               "ja": "ASSには中国語と日本語の字幕が同時に含まれる場合があります。字幕メニューで言語やスタイルを選びます。読み上げでは外部トラックとして表示します。「すべての言語・スタイル」は全内容を保持します。言語グループはスタイル名や文章の言語を参考にし、不明なスタイルも個別に選べます。元ファイルは残ります。SRT・VTTの同一行の混在言語は自動分割しません。"
             },
             {
-              "en": "In Reading, choose External subtitles, then select Subtitle file and Subtitle language / edition separately. Select Chinese or Japanese from a multilingual ASS file. All languages / styles keeps the original combined text. Reading voice is a separate setting. Full screen keeps a subtitle menu. Rotate the iPad to use landscape; system rotation lock still applies.",
-              "zh-HK": "在朗讀模式選擇「外掛字幕」，再分別選擇「字幕檔」及「字幕語言／版本」。多語言 ASS 可選中文或日文；「所有語言／樣式」保留原有混合文字。朗讀聲線另行設定。全螢幕仍可切換字幕；將 iPad 轉為橫向即可旋轉，系統旋轉鎖定仍然適用。",
-              "zh-CN": "在朗读模式选择“外挂字幕”，再分别选择“字幕文件”和“字幕语言／版本”。多语言 ASS 可选中文或日文；“所有语言／样式”保留原有混合文字。朗读声音另行设置。全屏仍可切换字幕；将 iPad 转为横向即可旋转，系统旋转锁定仍然适用。",
-              "ja": "読み上げで外部字幕を選び、字幕ファイルと字幕言語・版を別々に選択します。多言語ASSでは中国語や日本語を選べます。「すべての言語・スタイル」は元の混在テキストを保持します。読み上げ音声は別に設定します。全画面でも字幕を切り替えられます。iPadを横にすると画面が回転します。システムの回転ロックは有効です。"
+              "en": "In Reading, choose External subtitles, then select Subtitle file and Subtitle language / edition separately. Select Chinese or Japanese from a multilingual ASS file. All languages / styles keeps the original combined text. Reading voice is a separate setting. Full screen keeps a subtitle menu. On iPad, Reading uses landscape.",
+              "zh-HK": "在朗讀模式選擇「外掛字幕」，再分別選擇「字幕檔」及「字幕語言／版本」。多語言 ASS 可選中文或日文；「所有語言／樣式」保留原有混合文字。朗讀聲線另行設定。全螢幕仍可切換字幕。iPad 的朗讀模式使用橫向。",
+              "zh-CN": "在朗读模式选择“外挂字幕”，再分别选择“字幕文件”和“字幕语言／版本”。多语言 ASS 可选中文或日文；“所有语言／样式”保留原有混合文字。朗读声音另行设置。全屏仍可切换字幕。iPad 的朗读模式使用横向。",
+              "ja": "読み上げで外部字幕を選び、字幕ファイルと字幕言語・版を別々に選択します。多言語ASSでは中国語や日本語を選べます。「すべての言語・スタイル」は元の混在テキストを保持します。読み上げ音声は別に設定します。全画面でも字幕を切り替えられます。iPadの読み上げモードは横向きで表示します。"
             },
             {
               "en": "Reading uses Apple on-device recognition. It selects SpeechTranscriber when the device and source language support it, otherwise DictationTranscriber where supported. Choose the source language from the supported list. One recognition pass uses one source language. Missing Apple resources require confirmation before download. Then translate the generated captions and select an installed reading voice. Old iPad and iPhone support depends on the available system languages, not Apple Intelligence. Pausing retains completed windows; changing the recognition engine starts a separate record.",
@@ -7253,9 +7472,40 @@
               "zh-HK": "播放影片期間，應用程式會停用螢幕保護及系統自動鎖定。暫停、播放完畢或離開播放器後，會恢復原有計時設定；正在進行的轉換或下載工作仍可保持螢幕開啟。",
               "zh-CN": "播放视频期间，应用会停用屏幕保护及系统自动锁定。暂停、播放完毕或离开播放器后，会恢复原有计时设置；正在进行的转换或下载工作仍可保持屏幕开启。",
               "ja": "動画の再生中は、アプリのスクリーンセーバーとシステムの自動ロックを停止します。一時停止、再生終了、プレーヤーを閉じた後は通常のタイマーに戻ります。変換やダウンロードの処理中は、引き続き画面をオンに保つ場合があります。"
+            },
+            {
+              "en": "On a compact iPhone, tap Full screen in the video player to rotate to landscape. Leave full screen to go back to portrait. The crop button changes how the video fits. Use AirPlay or a compatible wired display for external video. Playback controls remain on the device. Select embedded captions for external playback.",
+              "zh-HK": "喺窄身 iPhone 嘅影片播放器撳「全螢幕播放」，畫面會轉做橫向。離開全螢幕就返直向。「填滿畫面」只會改變影片顯示比例。外接播放可用 AirPlay 或兼容嘅有線顯示器，操作掣留喺裝置上。外接播放請選用內置字幕。",
+              "zh-CN": "在窄屏 iPhone 的视频播放器中点击全屏播放，画面会转为横屏。退出全屏会回到竖屏。「填满画面」只调整视频的显示比例。外接播放可使用 AirPlay 或兼容的有线显示器，操作按钮留在设备上。外接播放时请选择内嵌字幕。",
+              "ja": "コンパクトな iPhone の動画プレーヤーで全画面ボタンを押すと横向きになります。全画面を閉じると縦向きに戻ります。画面に合わせて拡大するボタンは動画の表示範囲を変えます。外部出力には AirPlay または対応する有線ディスプレイを使用できます。操作は端末に残ります。外部出力では埋め込み字幕を選んでください。"
             }
           ],
           "controlRefs": [],
+          "steps": false
+        },
+        {
+          "id": "preview-external-screen",
+          "platforms": [
+            "ipad",
+            "iphone"
+          ],
+          "title": {
+            "en": "Edit & Preview on a TV",
+            "zh-HK": "在電視上預覽影片",
+            "zh-CN": "在电视上预览视频",
+            "ja": "テレビで動画をプレビューする"
+          },
+          "body": [
+            {
+              "en": "In Edit & Preview, tap the TV icon beside the full-screen button. If needed, tap AirPlay to select a receiver. This control appears for native video playback.",
+              "zh-HK": "在「編輯與預覽」按全螢幕按鈕旁的電視圖示。如有需要，按 AirPlay 選擇接收裝置。此控制適用於原生影片播放。",
+              "zh-CN": "在“编辑与预览”中点击全屏按钮旁的电视图标。如有需要，点击 AirPlay 选择接收设备。此控件适用于原生视频播放。",
+              "ja": "「編集とプレビュー」で、全画面ボタンの横にあるテレビのアイコンをタップします。必要に応じて AirPlay をタップし、出力先を選択します。この操作は標準プレーヤーで再生する動画に対応します。"
+            }
+          ],
+          "controlRefs": [
+            "previewExternalFullscreen"
+          ],
           "steps": false
         },
         {
@@ -7602,10 +7852,10 @@
               "ja": "「動画」から別の画面に切り替えると、保存済みの動画が一時停止します。「動画」に戻って再生をタップすると、同じ位置から続けられます。「クラウド」にはクラウド用のプレーヤーだけが表示されます。全画面再生はクラウド動画を開いてから使用できます。"
             },
             {
-              "en": "Hold a video in the playlist until edit mode opens. Tap the red remove button and read the confirmation. Removing a download affects the local copy and its added subtitles. Deleting an export removes that output, its subtitle file and its recordings.",
-              "zh-HK": "按住播放清單內嘅影片進入編輯模式。撳紅色移除鍵，再睇確認提示。移除下載會刪除本機副本同附加字幕；刪除成品會移除該成品、字幕檔同相關重錄。",
-              "zh-CN": "按住播放列表中的视频进入编辑模式。点红色移除按钮并阅读确认提示。移除下载会删除本机副本和附加字幕；删除成品会移除该成品、字幕文件和相关重录。",
-              "ja": "再生リストの動画を長押しして編集モードに入り、赤い削除ボタンを押して確認を読みます。ダウンロードの削除では端末のコピーと追加字幕が削除されます。完成品の削除では動画、字幕ファイル、関連する録音が削除されます。"
+              "en": "Hold a card in Playlist to edit. Use the circles to select files. Tap the red bin above the cards. In the confirmation, tap the cross to cancel or the red bin to delete. The selected local copies and their subtitles or recordings are removed when you confirm.",
+              "zh-HK": "在播放清單按住卡片進入編輯，使用圓圈選取檔案。按卡片上方的紅色垃圾桶。確認視窗中，按交叉圖示可取消，按紅色垃圾桶可刪除。確認後會移除所選本機副本及其字幕或錄音。",
+              "zh-CN": "在播放列表按住卡片进入编辑，使用圆圈选择文件。点击卡片上方的红色垃圾桶。确认窗口中，点击叉号可取消，点击红色垃圾桶可删除。确认后将移除所选本地副本及其字幕或录音。",
+              "ja": "再生リストでカードを長押しし、丸でファイルを選択します。カードの上の赤いごみ箱をタップします。確認画面では×でキャンセルし、赤いごみ箱で削除します。確認すると、選択したローカルのコピーと字幕や録音を削除します。"
             }
           ],
           "controlRefs": [],
@@ -8397,22 +8647,28 @@
           },
           "body": [
             {
-              "en": "Each dialogue line uses its own source reference. A short reference uses silence padding, not another character. This preserves per-line expression but does not establish one fixed voice identity across a film. A generic fallback uses a different reference and can sound different. Sampling parameters do not guarantee speaker identity. Saved jobs keep their frozen references and attempts.",
-              "zh-HK": "每句對白使用本句的原聲參考。參考過短時補靜音，不借用其他角色的聲音。這會保留逐句語氣，但不代表已為全片建立固定角色聲線。通用後備使用不同參考，聲線可能有差異。生成參數不保證角色聲線一致。已保存工作保留凍結參考及已花費次數。",
-              "zh-CN": "每句对白使用本句的原声参考。参考过短时补静音，不借用其他角色的声音。这会保留逐句语气，但不代表已为全片建立固定角色声线。通用后备使用不同参考，声线可能有差异。生成参数不保证角色声线一致。已保存任务保留冻结参考及已花费次数。",
-              "ja": "各台詞には、その台詞自身の元音声を参照として使います。短い参照は無音で補い、別の人物の声を借りません。台詞ごとの表現は保ちますが、映画全体の話者の声を固定する仕組みではありません。汎用の代替音声は別の参照を使うため、声が変わる場合があります。生成パラメーターだけで話者の一貫性は保証できません。保存済み処理は参照と使用済み試行数を保持します。"
+              "en": "The app starts with the original voice for each line. New desktop jobs can reuse a clear sample from the same video after a strong voice match. A generic voice can sound different. Saved jobs keep their original references and attempt counts.",
+              "zh-HK": "程式會先用每句原聲。桌面版新工作喺聲紋高度吻合時，可以重用同一影片嘅清晰樣本。通用配音嘅聲線可能唔同。已儲存工作保留原有參考同嘗試次數。",
+              "zh-CN": "应用先使用每句原声。桌面版新任务在声纹高度吻合时可以复用同一影片的清晰样本。通用配音的声线可能不同。已保存的任务保留原有参考和尝试次数。",
+              "ja": "まず各台詞の原音を使います。デスクトップ版の新しい変換では、一致度が高いと同じ動画内の明瞭な音声を再利用できます。汎用音声では声質が変わることがあります。保存済みの参照と試行回数は維持されます。"
             },
             {
-              "en": "New Basic desktop jobs and new automatic iPhone and iPad jobs use the original speech times. Each speaker turn uses its own reference. The app can correct a small overlap between measured boundaries. Subtitle display times remain separate. The voice model sets the longest reference. Short recordings use silence padding. If no usable take remains, the app keeps the original speech, records the gap in the Review report, and continues export.",
-              "zh-HK": "新建的桌面基本模式工作及 iPhone、iPad 自動轉換，按原聲發聲時間取樣。每位角色的發言使用各自的原聲參考。程式可修正量度邊界輕微重疊的情況。字幕顯示時間獨立處理。參考長度上限視乎語音模型，短句則補上靜音。若沒有可用錄音，程式會保留原聲、在校對報告記錄缺漏，並繼續輸出。",
-              "zh-CN": "新建的桌面基本模式任务及 iPhone、iPad 自动转换，按原声发声时间取样。每位角色的发言使用各自的原声参考。应用可修正测量边界轻微重叠的情况。字幕显示时间独立处理。参考长度上限取决于语音模型，短句则补上静音。如果没有可用录音，应用会保留原声，在校对报告记录缺漏，并继续输出。",
-              "ja": "デスクトップ基本モードと iPhone・iPad の新規自動変換では、元の発話時刻で参照音声を切り出します。話者の発話ごとに別の参照を使い、時刻のわずかな重なりを補正できます。字幕の表示時刻は別に扱います。参照の上限は音声モデルによって異なり、短い発話には無音を追加します。使える録音がなければ、原音を保持し、校正レポートに記録して書き出しを続けます。"
+              "en": "New Basic desktop jobs and new automatic iPhone and iPad jobs use the original speech times. Each speaker turn uses its own reference. The app can correct a small overlap between measured boundaries. Subtitle display times remain separate. The voice model sets the longest reference. Short recordings use silence padding. If no usable take remains, the app keeps the original speech, records the gap in the Review report, and continues export. For new iPad and iPhone jobs, an automatic take can extend at most half a second past the selected range. If a usable replacement is unavailable, the app keeps the original audio and lists the take for review.",
+              "zh-HK": "新建的桌面基本模式工作及 iPhone、iPad 自動轉換，按原聲發聲時間取樣。每位角色的發言使用各自的原聲參考。程式可修正量度邊界輕微重疊的情況。字幕顯示時間獨立處理。參考長度上限視乎語音模型，短句則補上靜音。若沒有可用錄音，程式會保留原聲、在校對報告記錄缺漏，並繼續輸出。 iPad 及 iPhone 新工作的自動配音最多可超出所選範圍半秒。若無合用的補配，成品會保留原聲，錄音會留在校對報告。",
+              "zh-CN": "新建的桌面基本模式任务及 iPhone、iPad 自动转换，按原声发声时间取样。每位角色的发言使用各自的原声参考。应用可修正测量边界轻微重叠的情况。字幕显示时间独立处理。参考长度上限取决于语音模型，短句则补上静音。如果没有可用录音，应用会保留原声，在校对报告记录缺漏，并继续输出。 iPad 和 iPhone 新任务的自动配音最多可超出所选范围半秒。若没有合用的补配，成品会保留原声，录音会留在校对报告。",
+              "ja": "デスクトップ基本モードと iPhone・iPad の新規自動変換では、元の発話時刻で参照音声を切り出します。話者の発話ごとに別の参照を使い、時刻のわずかな重なりを補正できます。字幕の表示時刻は別に扱います。参照の上限は音声モデルによって異なり、短い発話には無音を追加します。使える録音がなければ、原音を保持し、校正レポートに記録して書き出しを続けます。 iPad と iPhone の新規作業では、自動吹き替えが選択範囲を超えられるのは最大 0.5 秒です。代わりの録音が使えない場合は、原音を保持し、録音をレビューレポートに残します。"
             },
             {
               "en": "If the usual speech timing gives no voice reference for a subtitle, the app can reuse an intact segment from its initial audio recognition. The reference must belong to that line. Translation text, subtitle times and the dubbing schedule stay separate.",
               "zh-HK": "若原有的發聲時間未能為某句字幕建立聲線參考，程式可重用首次語音辨識所得的一段完整發言。參考須屬於同一句對白。翻譯內容、字幕時間和配音位置獨立處理。",
               "zh-CN": "如果原有的发声时间未能为某句字幕建立声音参考，应用可复用首次语音识别的一段完整发言。参考必须属于同一句对白。翻译内容、字幕时间和配音位置独立处理。",
               "ja": "通常の発話時刻で字幕の参照音声を作れない場合は、初回の音声認識で得た一つの発話区間を再利用できます。その台詞に属する区間だけを使います。翻訳文、字幕の表示時刻、吹き替えの配置時刻は別に扱います。"
+            },
+            {
+              "en": "Open Review report. Listen to each line marked Generic voice used. Check the words and timing before you accept it. A missing voice still needs attention.",
+              "zh-HK": "打開校對報告，試聽標記「已採用通用配音」嘅句子，確認用字同時間。仍然缺少配音嘅句子要另外處理。",
+              "zh-CN": "打开校对报告，试听标记「已采用通用配音」的句子，检查用词和时间。仍缺少配音的句子需要单独处理。",
+              "ja": "校正レポートで汎用音声の行を試聴し、言葉とタイミングを確認してください。音声がない行は別に確認します。"
             }
           ],
           "controlRefs": [

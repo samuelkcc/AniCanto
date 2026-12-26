@@ -43,7 +43,7 @@ class FullDramaCUDA(unittest.TestCase):
    for backend,preference in [('rocm','auto'),('cpu','auto'),('cuda','cpu')]:
     with self.subTest(backend=backend):
      p=native_setup.plan('drama3',hardware=self.hardware(backend),drama_backend=preference)
-     self.assertEqual(p['voiceBackend'],'cpu');self.assertEqual(p['tools'],[]);self.assertEqual(p['toolDownloadBytes'],0)
+     self.assertEqual(p['voiceBackend'],'cpu');self.assertEqual([t['id'] for t in p['tools']],['ollama']);self.assertEqual(p['toolDownloadBytes'],1742541101)
      self.assertEqual(p['voiceMemory']['gpuGB'],0)
    with self.assertRaisesRegex(ValueError,'requires-nvidia'):
     native_setup.plan('drama3',hardware=self.hardware('rocm'),drama_backend='cuda')
@@ -52,7 +52,7 @@ class FullDramaCUDA(unittest.TestCase):
    p=native_setup.plan('drama3',hardware=self.hardware(),drama_backend='cuda')
    self.assertEqual(p['modelDownloadBytes'],0);self.assertGreater(p['toolDownloadBytes'],1_000_000_000)
    self.assertEqual(p['totalDownloadBytes'],p['toolDownloadBytes'])
-   self.assertEqual([t['id'] for t in p['tools']],['drama-full-cuda12','drama-full-cudart12'])
+   self.assertEqual([t['id'] for t in p['tools']],['drama-full-cuda12','drama-full-cudart12','ollama'])
    quality=next(q for q in p['qualityPresets'] if q['id']=='quality')['plan']
    self.assertEqual(quality['tools'],p['tools']);self.assertEqual(quality['memoryPools']['system']['peak'],22)
    self.assertFalse(p['setupReady'])
@@ -60,13 +60,16 @@ class FullDramaCUDA(unittest.TestCase):
   import copy
   with tempfile.TemporaryDirectory() as d,patch.object(native_setup,'data_root',return_value=Path(d)),patch.object(native_setup,'available',return_value=True):
    root=Path(d);self.verified(root)
+   ollama=root/'tools/ollama';ollama.mkdir(parents=True)
+   (ollama/'ollama.exe').touch()
+   (ollama/'verified.json').write_text(json.dumps(json.loads((ROOT/'windows/native-tools.json').read_text())['ollama']))
    h=dict(self.hardware(),acceleratorName='NVIDIA GeForce RTX 4090 Laptop GPU',cudaComputeCapability=8.9,selectedTorchIndex='cu130',cudaDriverVersion='617.42',gpuRuntime=dict(torchIndex='cu130'))
    first=native_setup.plan('drama3',hardware=h,drama_backend='cuda')
    roles=copy.deepcopy(first['roles'])
    (root/'model-selections.json').write_text(json.dumps(roles))
    (root/'native-ready.json').write_text(json.dumps(dict(engine='drama3',voiceBackend='cuda',roles=roles,modelLoadPassed=True,speechInferencePassed=True)))
    again=native_setup.plan('drama3',hardware=h,drama_backend='cuda')
-   self.assertEqual([t['id'] for t in again['tools']],['drama-full-cuda12','drama-full-cudart12'])
+   self.assertEqual([t['id'] for t in again['tools']],['drama-full-cuda12','drama-full-cudart12','ollama'])
    self.assertEqual(again['toolDownloadBytes'],0);self.assertTrue(again['setupReady'],again['setupStatus'])
    (root/'tools/drama-full-cuda12/ggml-cuda.dll').write_bytes(b'broken')
    broken=native_setup.plan('drama3',hardware=h,drama_backend='cuda')

@@ -906,6 +906,7 @@ export const LOCALE={
     "Production mode is locked until processing finishes.": "プロダクションモードは処理が完了するまでロックされます。",
     "When dubbing checks still fail": "吹き替えのチェックに失敗した場合",
     "Generic target-language voice from the script": "台本を使った標準音声",
+    "Generic voice used": "汎用音声で補完",
     "First audible generated take": "最初に生成された音声を生成したテイク",
     "Original source speech": "元のソース音声",
     "After automatic repair, unresolved lines use this fallback. If it has no audible audio, the app tries source speech and flags the line for review.": "自動修復後、解決できない行はこのフォールバックを使用します。聴覚的な音声がない場合、アプリはソース音声を試行し、その行をレビュー用にフラグ付けします。",

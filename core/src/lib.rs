@@ -188,8 +188,12 @@ fn windows_deployment(req:&Value)->Result<Value,String> {
     let slow_drama=req["allowDramaCPU"].as_bool().unwrap_or(false) || (requested=="drama3" && full_drama_fits && (ram>=30. || explicit_full));
     let small=models.iter().find(|m|(h["nativeDramaSmallCPU"]==true || h["nativeDramaSmallCUDA"]==true) && m["id"]=="drama3-small-iq3" && valid(m) && m["estimatedMemoryGB"].as_f64().is_some_and(|n|n<=host_budget));
     let small_cuda=backend=="cuda" && h["nativeDramaSmallCUDA"]==true && small.is_some_and(|m|fits(&m));
-    let small_fallback=requested=="drama3" && !slow_drama && small.is_some();
-    let engine=if requested=="drama3" && !slow_drama && !small_fallback {"gpt-sovits-v2"} else {requested};
+    // Automatic selection only. Never replace a requested variant or a saved job.
+    let use_ming = requested=="drama3" && !full_drama_fits && !slow_drama
+        && !req["requestedModels"]["voice"].is_string() && preference=="auto"
+        && models.iter().any(|m|m["id"]=="ming3-0.5b-q8" && fits(&m));
+    let small_fallback=!use_ming && requested=="drama3" && !slow_drama && small.is_some();
+    let engine=if use_ming {"ming3"} else if requested=="drama3" && !slow_drama && !small_fallback {"gpt-sovits-v2"} else {requested};
     let voice=manual("voice","voice",Some(engine))?.or_else(||if small_fallback {small} else {existing(engine,"voice",Some(engine)).or_else(||models.iter().filter(|m|m["category"]=="voice" && m["engine"]==engine).filter(|m|if engine=="drama3" && slow_drama {valid(m) && m["estimatedMemoryGB"].as_f64().is_some_and(|n|n<=host_budget)} else {fits(m)}).min_by_key(|m|m["bytes"].as_u64().unwrap_or(u64::MAX)))});
     let choose=|role:&str,category:&str,engine:Option<&str>|existing(role,category,engine).or_else(||models.iter().filter(|m|m["category"]==category && engine.is_none_or(|e|m["engine"]==e)).filter(fits).max_by(|a,b|a["parameterB"].as_f64().unwrap_or(0.).total_cmp(&b["parameterB"].as_f64().unwrap_or(0.))));
     let speech=manual("speech","speech",Some("whisper"))?.or_else(||choose("speech","speech",Some("whisper")));let asr=manual("asr","asr",Some("qwen3-asr"))?.or_else(||choose("asr","asr",Some("qwen3-asr")));
@@ -198,9 +202,9 @@ fn windows_deployment(req:&Value)->Result<Value,String> {
     if text.is_none(){blockers.push("no-compatible-text-model");}
     if voice.is_none(){blockers.push("no-compatible-voice-model");}
     if speech.is_none() || asr.is_none() || reference.is_none(){blockers.push("no-compatible-speech-analysis-models");}
-    if requested!=engine{warnings.push("native-drama-cuda-unavailable-fallback-gpt-v2-pro-plus");}
+    if use_ming {warnings.push("windows-memory-default-ming3");} else if requested!=engine{warnings.push("native-drama-cuda-unavailable-fallback-gpt-v2-pro-plus");}
     if [text,voice,speech,asr].into_iter().flatten().any(|m|{
-        let advised=if m["id"]=="drama3-native-q2" {host_budget} else {budget};
+        let advised=if m["id"]=="drama3-native-q2" || m["engine"]=="ming3" {host_budget} else {budget};
         m["estimatedMemoryGB"].as_f64().unwrap_or(0.)>advised
     }) {warnings.push("model-memory-pressure-swap-or-load-failure-possible");}
     if small_fallback {warnings.push(if small_cuda {"native-drama-small-cuda-planned"} else {"native-drama-small-cpu-fallback"});}
@@ -213,7 +217,7 @@ fn windows_deployment(req:&Value)->Result<Value,String> {
     for m in models.iter().filter(|m|m["category"]=="classifier").filter(fits){downloads.push(summarize(m));}
     let bytes=downloads.iter().filter(|m|m["installed"]!=true).map(|m|m["bytes"].as_u64().unwrap_or(0)).sum::<u64>();
     let roles=json!({"text":text.map(|m|&m["id"]),"visual":visual.map(|m|&m["id"]),"voice":voice.map(|m|&m["id"]),"speech":speech.map(|m|&m["id"]),"asr":asr.map(|m|&m["id"]),"referenceSpeech":reference.map(|m|&m["id"])});
-    Ok(json!({"schemaVersion":1,"hardware":h,"requestedEngine":requested,"engine":engine,"voiceBackend":if small_fallback && small_cuda {"cuda"} else if engine=="drama3" {voice_memory["backend"].as_str().unwrap_or("cpu")} else {backend},"dramaBackend":preference,"voiceMemory":if engine=="drama3"&&!small_fallback {voice_memory.clone()}else{Value::Null},"warnings":warnings,"blockers":blockers,"roles":roles,"downloads":downloads,"text":text.map(summarize),"voice":voice.map(summarize),"memoryBudgetGB":budget,"systemMemoryBudgetGB":host_budget,"acceleratorMemoryBudgetGB":if ["cuda","rocm"].contains(&backend){budget}else{0.},"systemReserveGB":reserve,"modelDownloadBytes":bytes,"runtimeDownloadBytes":null,"canDeployModels":blockers.is_empty(),"fullWorkflowReady":false,"roleAnalysisMode":if visual.is_some(){"audiovisual"}else{"audio"},"stagesRunSerially":true,"requiresRuntimeAndAuxiliaryModels":true,"additionalComponents":["native-worker","native-asr","native-separator","speakers","ffmpeg","ollama"]}))
+    Ok(json!({"schemaVersion":1,"hardware":h,"requestedEngine":requested,"engine":engine,"voiceBackend":if engine=="ming3" {"cpu"} else if small_fallback && small_cuda {"cuda"} else if engine=="drama3" {voice_memory["backend"].as_str().unwrap_or("cpu")} else {backend},"dramaBackend":preference,"voiceMemory":if engine=="drama3"&&!small_fallback {voice_memory.clone()}else{Value::Null},"warnings":warnings,"blockers":blockers,"roles":roles,"downloads":downloads,"text":text.map(summarize),"voice":voice.map(summarize),"memoryBudgetGB":budget,"systemMemoryBudgetGB":host_budget,"acceleratorMemoryBudgetGB":if ["cuda","rocm"].contains(&backend){budget}else{0.},"systemReserveGB":reserve,"modelDownloadBytes":bytes,"runtimeDownloadBytes":null,"canDeployModels":blockers.is_empty(),"fullWorkflowReady":false,"roleAnalysisMode":if visual.is_some(){"audiovisual"}else{"audio"},"stagesRunSerially":true,"requiresRuntimeAndAuxiliaryModels":true,"additionalComponents":["native-worker","native-asr","native-separator","speakers","ffmpeg","ollama"]}))
 }
 
 fn deployment_inner(req: &Value) -> Result<Value,String> {
@@ -348,10 +352,12 @@ pub fn deployment(req:&Value)->Result<Value,String> {
     let mut presets=Vec::new();
     for (id,title,size,voice,engine,min_ram,description) in [
         ("quality","Highest quality",if windows || ram<64. {"9b"} else {"35b"},if apple {"drama3-35b-4bit"} else {"drama3-native-q2"},"drama3",if apple && ram>=64. {64.} else {32.},if windows {"Full Drama 3 Q2 uses NVIDIA CUDA when selected and supported, with CPU/RAM offload. AMD and integrated graphics use CPU for Drama 3. Setup must verify actual loading and speech."} else if ram<64. {"Full Drama 3 + Qwen 9B can be tried on a 32 GB Apple Silicon Mac. The 28 GB voice-model estimate exceeds the 24 GB budget after reserving 8 GB for macOS; swap and severe slowdowns are possible. 64 GB is the tested best-quality recommendation."} else {"Best Cantonese results in project listening tests so far: full Drama 3 + Qwen 35B on Apple Silicon with 64 GB memory. Other hardware and model formats have not been shown to match these results."}),
-        ("balanced","Balanced","9b","v2ProPlus","gpt-sovits-v2",16.,"GPT-SoVITS V2 Pro Plus + Qwen 9B. A lower-memory alternative; voice expression, pronunciation and translation detail may differ from the highest-quality setup.")
+        ("balanced","Balanced","9b","v2ProPlus","gpt-sovits-v2",16.,"GPT-SoVITS V2 Pro Plus + Qwen 9B. A lower-memory alternative; voice expression, pronunciation and translation detail may differ from the highest-quality setup."),
+        ("ming","Ming 3.0","9b",if windows {"ming3-0.5b-q8"} else {"ming3-0.5b-8bit"},"ming3",16.,"Ming 3.0 + Qwen 9B. Speech runs on the Windows CPU or on Apple silicon with MLX."),
     ] {
+        if id=="ming" && !models.iter().any(|m|m["id"]==voice) {continue;}
         let text=if apple {format!("mlx:qwen3.5-{}:4bit",if size=="35b" {"35b-a3b"} else {size})} else {format!("qwen3.5:{size}")};
-        let asr=if apple {match id {"quality"=>"asr-1.7b-bf16","balanced"=>"asr-1.7b-8bit",_=>"asr-0.6b-4bit"}} else {"asr-native-1.7b"};
+        let asr=if apple {match id {"quality"=>"asr-1.7b-bf16","balanced"|"ming"=>"asr-1.7b-8bit",_=>"asr-0.6b-4bit"}} else {"asr-native-1.7b"};
         let speech=if id=="compact" {"whisper-small"} else {"whisper-large-v3"};
         let requested=json!({"text":text,"voice":voice,"asr":asr,"speech":speech,"referenceSpeech":speech});
         let mut proposal=req.clone();proposal["engine"]=json!(engine);proposal["requestedModels"]=requested.clone();
@@ -370,7 +376,7 @@ pub fn deployment(req:&Value)->Result<Value,String> {
                     let memory=drama_memory(h,req["dramaBackend"].as_str().unwrap_or("auto"));
                     host_peak=host_peak.max(memory["systemGB"].as_f64().unwrap_or(22.));
                     gpu_peak=gpu_peak.max(memory["gpuGB"].as_f64().unwrap_or(0.));
-                } else if windows && ["cuda","rocm"].contains(&backend) && need<=budget {gpu_peak=gpu_peak.max(need);} else {host_peak=host_peak.max(need);}
+                } else if windows && !(id=="ming" && model["engine"]=="ollama") && ident!="ming3-0.5b-q8" && ["cuda","rocm"].contains(&backend) && need<=budget {gpu_peak=gpu_peak.max(need);} else {host_peak=host_peak.max(need);}
                 if model["licenseReviewRequired"]==true {blockers.push("model-license-review-required".into());}
             } else {blockers.push("model-package-unavailable".into());}
         }
@@ -386,7 +392,7 @@ pub fn deployment(req:&Value)->Result<Value,String> {
         blockers.sort();blockers.dedup();
         plan["canDeployModels"]=json!(blockers.is_empty());plan["blockers"]=json!(blockers);
         presets.push(json!({"id":id,"title":title,"description":description,"engine":engine,"requestedModels":requested,
-            "modelSummary":format!("{} + Qwen {}",if id=="quality" {"Drama 3"}else{"GPT-SoVITS V2 Pro Plus"},size.to_uppercase()),"minimumSystemMemoryGB":min_ram,"estimatedPeakModelGB":peak,"availableModelBudgetGB":budget,
+            "modelSummary":format!("{} + Qwen {}",if id=="quality" {"Drama 3"}else if id=="ming" {"Ming 3.0"}else{"GPT-SoVITS V2 Pro Plus"},size.to_uppercase()),"minimumSystemMemoryGB":min_ram,"estimatedPeakModelGB":peak,"availableModelBudgetGB":budget,
             "memoryPressure":apple && peak>budget,
             "minimumDedicatedVRAMGB":if windows && ["cuda","rocm"].contains(&backend){Some((gpu_peak/0.8).ceil())}else{None},
             "estimatedSystemPeakGB":host_peak,"estimatedAcceleratorPeakGB":gpu_peak,
@@ -398,7 +404,7 @@ pub fn deployment(req:&Value)->Result<Value,String> {
             let mut proposal=req.clone();proposal["hardware"]["backend"]=json!("cpu");proposal["hardware"]["suggestedSetupBackend"]=json!("cpu");
             proposal["engine"]=original["engine"].clone();proposal["requestedModels"]=original["requestedModels"].clone();proposal["dramaBackend"]=json!("cpu");proposal["allowDramaCPU"]=json!(true);
             if let Ok(mut cpu)=deployment_inner(&proposal){
-                let available=cpu["canDeployModels"]==true && ram>=original["minimumSystemMemoryGB"].as_f64().unwrap_or(0.)-2.;
+                let available=cpu["canDeployModels"]==true && (original["engine"]!="ming3" || original["estimatedPeakModelGB"].as_f64().unwrap_or(0.) <= (ram-(ram*0.15).max(8.)).max(0.)) && ram>=original["minimumSystemMemoryGB"].as_f64().unwrap_or(0.)-2.;
                 cpu["setupBackend"]=json!("cpu");
                 let mut preset=original.clone();preset["id"]=json!(format!("{}-cpu",original["id"].as_str().unwrap()));preset["title"]=json!(format!("{} · CPU",original["title"].as_str().unwrap()));
                 preset["available"]=json!(available);preset["blockers"]=cpu["blockers"].clone();preset["minimumDedicatedVRAMGB"]=Value::Null;preset["executionBackend"]=json!("cpu");preset["plan"]=cpu;
@@ -416,7 +422,12 @@ pub fn deployment(req:&Value)->Result<Value,String> {
             presets.sort_by_key(|p|match p["id"].as_str().unwrap_or(""){"balanced-cpu"=>0,"quality-cpu"=>1,_=>2});
         }
     }
-    result["recommendedPreset"]=presets.iter().find(|p|p["available"]==true).map(|p|p["id"].clone()).unwrap_or(Value::Null);
+    // The welcome screen uses the preset order independently of the primary plan.
+    if windows && result["engine"]=="ming3" {
+        presets.sort_by_key(|p| if p["id"]=="ming" {0} else if p["id"]=="ming-cpu" {1} else {2});
+    }
+    let prefer_ming = windows && result["engine"]=="ming3";
+    result["recommendedPreset"]=presets.iter().find(|p|p["available"]==true && (!prefer_ming || p["engine"]=="ming3")).map(|p|p["id"].clone()).unwrap_or(Value::Null);
     result["qualityPresets"]=json!(presets);
     result["hardwarePolicy"]=json!({"supportedPlatforms":["Apple Silicon","Windows x64"],"intelMacSupported":false,
         "gpuInferenceVerified":h["inferenceVerified"].as_bool().unwrap_or(false),"memoryIsEstimate":true,"stagesRunSerially":true});

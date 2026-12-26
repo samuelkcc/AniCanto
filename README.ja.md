@@ -1,8 +1,8 @@
 [English](README.md) · [繁體中文](README.zh-HK.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-## 0.25.64 Beta — 動画と字幕をまとめて追加
+## 0.25.72 Beta · 広東語の吹き替えを照合
 
-「＋」で動画と同名の字幕をまとめて選べます。
+香港広東語の吹き替えを台本と照合できます。音声モデル一覧から Ming 3.0 をダウンロードできます。
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,18 +19,18 @@
 
 ## ダウンロード
 
-**[Mac 0.25.64](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.64-beta/AniCanto-macOS-0.25.64.zip)** · **[Windows 0.25.64](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.64-beta/AniCanto.exe)**
+**[Mac 0.25.72](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.72-beta/AniCanto-macOS-0.25.72.zip)** · **[Windows 0.25.72](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.72-beta/AniCanto.exe)**
 
-[リリースノート](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.64-beta) · [対応ソース](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.64-beta/AniCanto-0.25.64-source-materials-reviewed.tar.gz) · [ソースの保管と再ビルド](docs/BUILD-AND-RECOVERY.md)
+[リリースノート](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.72-beta) · [対応ソース](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.72-beta/AniCanto-0.25.72-source-materials-reviewed.tar.gz) · [ソースの保管と再ビルド](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · 独立したモバイル版**
 
 <a href="https://apps.apple.com/jp/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-ja.svg" height="44" alt="App Storeからダウンロード"></a>
 
-## 最近の更新 · 0.25.64 / build 456
+## 最近の更新 · 0.25.72 / build 464
 
-- 制作設定にインストール済みの音声モデルを表示します。新規変換では確認済みの台詞の発声開始を確認します。
+- 香港広東語の吹き替えを台本と照合できます。音声モデル一覧から Ming 3.0 をダウンロードできます。
 
 ## AniCanto を作った理由
 

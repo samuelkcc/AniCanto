@@ -98,6 +98,17 @@ def repair(model,audio,rows,cfg,job,emit,unknown=()):
  return sorted(result,key=lambda x:(x['start'],x['end']))
 
 
+def owns_turn(cfg, speech, start, end, spans):
+ """Allow small subtitle lead or lag only with measured speech on both edges."""
+ a,b=speech['start'],speech['end']
+ if start<=a<b<=end:return True
+ from desktop_voice_guard import enabled as current
+ if not current(cfg) or b<=a or a<start-.15 or b>end+.15:return False
+ if min(b,end)-max(a,start)<.8*(b-a):return False
+ if not speech['words'] or not all(.8<=w['probability']<=1 for w in speech['words']):return False
+ return any(r['start']<=a+.03 and r['end']>=b-.03 for r in spans)
+
+
 def recover_caption_windows(model, audio, rows, captions, spans, cfg, job, emit, unknown):
  """Recover a missed authored turn only from its own corroborated audio."""
  from types import SimpleNamespace
@@ -137,7 +148,7 @@ def recover_caption_windows(model, audio, rows, captions, spans, cfg, job, emit,
   if (nonverbal(speech['text']) or len(words)<2 or re.fullmatch(r'(.{1,4})\1{3,}',words)
           or (language=='ja' and not re.search(r'[\u3040-\u30ff\u3400-\u9fff]',words))
           or sum(word['probability'] for word in speech['words'])/len(speech['words'])<.65
-          or not start<=a<b<=end or not .18<=b-a<=maximum_reference_seconds(cfg)
+          or not owns_turn(cfg,speech,start,end,spans) or not .18<=b-a<=maximum_reference_seconds(cfg)
           or sum(max(0,min(b,r['end'])-max(a,r['start'])) for r in spans)<.5*(b-a)
           or a-window['listenStart']<.02 or window['listenEnd']-b<.02
           or overlaps(a,b,neighbors)):

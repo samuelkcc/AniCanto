@@ -27,7 +27,7 @@ def pools(plan):
                 gpu.append(dict(role=role,id=ident,gb=float(memory.get('gpuGB') or 0)))
         else:
             entry=dict(role=role,id=ident,gb=need)
-            (system if role=='voice' and plan.get('voiceBackend')=='cpu' or not dedicated or need>current['acceleratorBudgetGB'] else gpu).append(entry)
+            (system if (plan.get('engine')=='ming3' and role in ('text','visual')) or role=='voice' and plan.get('voiceBackend')=='cpu' or not dedicated or need>current['acceleratorBudgetGB'] else gpu).append(entry)
     return dict(system=dict(capacity=ram,budget=max(0.,ram-reserve),peak=max((r['gb'] for r in system),default=0.),models=system),
                 gpu=dict(capacity=vram,budget=min(max(0.,ram-reserve),current['acceleratorBudgetGB']) if dedicated else 0.,peak=max((r['gb'] for r in gpu),default=0.),models=gpu),
                 dedicated=dedicated,backend=hardware.get('backend','cpu'),reserve=reserve)
@@ -38,6 +38,7 @@ def fit_model(row,hardware):
     backend=hardware.get('backend','cpu');vram=float(hardware.get('acceleratorMemoryGB') or 0)
     need=float(row.get('estimatedMemoryGB') or 0)
     if need<=0:return False,'unknown-memory'
+    if row.get('engine')=='ming3':return need<=system,'system'
     if row.get('engine')=='cosyvoice3' and backend!='cuda':return False,'requires-nvidia'
     if row.get('id')=='drama3-native-q2':return need<=system,'system'
     if backend in ('cuda','rocm'):

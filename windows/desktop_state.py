@@ -11,7 +11,7 @@ import time
 import uuid
 from workflow_settings import COMBINED,migrate,validated
 
-ENGINES=[('drama3','Drama 3'),('gpt-sovits-v2','GPT V2 Pro+'),
+ENGINES=[('drama3','Drama 3'),('ming3','Ming 3.0'),('gpt-sovits-v2','GPT V2 Pro+'),
          ('gpt-sovits','GPT V4'),('cosyvoice3','CosyVoice 3'),
          ('voxcpm2','VoxCPM2'),('wsyue','WenetSpeech-Yue')]
 PHASES=['prepare','recognition','roles','translation','voice','repair','export']
@@ -26,7 +26,7 @@ def write(path,value):
 
 def defaults(language='en'):
     return dict(animeTheme='studio',randomAnimeTheme=False,selectedEngines=['drama3'],ttsBackend='drama3',defaultAudioEngine='drama3',
-        dubLanguages=['en'] if language=='en' else ['yue'],includeOriginal=True,
+        dubLanguages=['en'] if language=='en' else ['yue'],includeOriginal=True,hkReadback=True,
         subtitleModes=['english','original'] if language=='en' else ['yue','original'],subtitleSelection='automatic',
         subtitleSource='embedded',batchAutoSubtitles=True,sourceWorkflow='auto',defaultSubtitleWorkflow='subtitles-speech',defaultOCRWorkflow='speech-ocr',workMode='performance',workModeRevision=__import__('work_modes').REVISION,fullAIReview=False,productionMode='fast',normalRepairPolicy='missing-only',independentAsrBackend='auto',speechAcceleration='auto',
         translationSource=COMBINED,roleAnalysisMode='independent',visualRoleAnalysisEnabled=False,translate=True,autoApprove=True,autoSpeakers=True,
@@ -44,7 +44,7 @@ def restore_requested_drama(store,ready,small_capable):
     """One upgrade migration for the old automatic GPT fallback, not queued jobs."""
     marker=store.root/'migrations/drama-small-default-v1.json'
     previous=ready.get('engine')
-    if not small_capable or marker.exists() or ready.get('requestedEngine')!='drama3' or previous in (None,'drama3'):return False
+    if not small_capable or marker.exists() or ready.get('requestedEngine')!='drama3' or previous in (None,'drama3','ming3'):return False
     if store.settings.get('ttsBackend')!=previous or store.settings.get('selectedEngines')!=[previous]:return False
     store.settings.update(ttsBackend='drama3',selectedEngines=['drama3'],defaultAudioEngine='drama3')
     store.save();write(marker,dict(previous=previous,requested='drama3',reason='Compatible Drama3-small adapter is now available'))
@@ -122,15 +122,21 @@ class Store:
         if row.get('request') and row['status']=='paused' and not force_new:
             return self.frozen_request(row)[0]
         settings=validated(self.settings_for(row))
+        if 'ming3' in (settings.get('selectedEngines') or []) or settings.get('ttsBackend')=='ming3':
+            import ming3
+            settings.update(mingRevision=ming3.REVISION,mingModel=ming3.MODEL)
         from primary_source import REVISION as source_revision, ALLOCATION_REVISION as allocation_revision
         settings['sourcePolicyRevision']=source_revision
         settings['sourceAllocationRevision']=allocation_revision
         settings['deliveryPolicyRevision']=__import__('delivery_policy').REVISION
+        settings['desktopVoiceGuard']=__import__('desktop_voice_guard').REVISION
         settings['exportPackageRevision']=__import__('export_packages').REVISION
         settings['workModeRevision']=__import__('work_modes').REVISION
         settings['speechDurationRevision']=__import__('speech_duration').REVISION
         settings['mixOnsetRevision']=__import__('speech_duration').MIX_REVISION
         settings['repairPermissionsRevision']=__import__('repair_permissions').REVISION
+        __import__('hk_readback').freeze(settings)
+        settings['missingVoiceRevision']=__import__('repair_permissions').MISSING_REVISION
         settings['basicFlowRevision']=__import__('basic_flow').REVISION
         settings['ownTurnGateRevision']=__import__('own_turn').REVISION
         settings['captionOnlyRevision']=__import__('caption_only').REVISION
@@ -176,6 +182,7 @@ class Store:
                         defaultDubLanguage=settings['dubLanguages'][0])
         from terminology import validate as validate_terms
         settings['termRules']=validate_terms(row.get('termRules',[]))
+        __import__('dialogue_draft460').freeze(settings,self.root,row['video'])
         if row.get('subtitleAlignment'):settings['subtitleAlignment']=copy.deepcopy(row['subtitleAlignment'])
         choice=row.get('conversionSubtitleChoice','auto')
         if choice in ('audio-only','ocr'):choice='auto'  # New modes own source policy; frozen requests return above.

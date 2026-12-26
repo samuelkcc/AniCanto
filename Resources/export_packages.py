@@ -24,7 +24,7 @@ def _probe(config, run, path):
 
 def package(config, run, emit, movie, destination, duration, source_streams, captions, metadata,
             *, required=False, burned=False):
-    """Use one attempt per original track and one attempt per optional package."""
+    """Validate each subtitle without risking the verified video or earlier tracks."""
     from caption_tracks import labels, mov_text_input
     movie = Path(movie)
     current = movie
@@ -72,6 +72,11 @@ def package(config, run, emit, movie, destination, duration, source_streams, cap
                       for kind in ('audio', 'subtitle')]
             if counts != [audio, subtitle]:
                 raise ValueError('The optional package has a missing track.')
+            if subtitle:
+                for stream in result['streams']:
+                    if stream.get('codec_type') == 'subtitle' and (
+                            stream.get('codec_name') != 'mov_text' or int(stream.get('nb_frames') or 0)<1):
+                        raise ValueError('The embedded subtitle stream has no samples.')
             result['pictureRange'] = picture
             candidate.replace(destination)
             current = destination
@@ -109,20 +114,53 @@ def package(config, run, emit, movie, destination, duration, source_streams, cap
                 accepted_originals.clear()
 
         if captions:
-            try:
-                inputs, maps = [], []
-                for index, track in enumerate(captions):
-                    lang, title = labels(track)
+            prepared = []
+            failures = (OSError, RuntimeError, ValueError, IndexError, KeyError)
+            for index, track in enumerate(captions):
+                try:
                     subtitle = mov_text_input(track['path'], folder / f'caption-{index}.srt')
-                    inputs.extend(['-i', subtitle])
-                    maps.extend(['-map', f'{index + 1}:s:0', f'-metadata:s:s:{index}',
-                                 'language=' + lang, f'-metadata:s:s:{index}', 'handler_name=' + title,
-                                 f'-disposition:s:{index}', 'default' if index == 0 and (track['mode'] == 'original' or not burned) else '0'])
-                metadata = adopt(inputs, maps, ['-c:s', 'mov_text'],
-                                 base_audio + len(accepted_originals), len(captions))
-                embedded = captions
-            except UserSkipped:
-                raise
-            except (OSError, RuntimeError, ValueError) as error:
-                warn('embedded-subtitle-package', error)
+                    # Encode only the small subtitle file. A failed encoder cannot
+                    # drop the other languages. Decode text before adopting it.
+                    part = folder / f'caption-{index}.mp4'
+                    run([config['ffmpeg'], '-v','error','-xerror','-y','-i',subtitle,
+                         '-map','0:s:0','-t',str(duration),'-c:s','mov_text',part])
+                    text = run([config['ffmpeg'],'-v','error','-xerror','-i',part,
+                                '-map','0:s:0','-f','srt','pipe:1'])
+                    if not text.strip():
+                        raise ValueError('No subtitle text in the selected range.')
+                    prepared.append((track, part, labels(track)))
+                except UserSkipped:
+                    raise
+                except failures as error:
+                    warn('embedded-subtitle-package', error, mode=track.get('mode'), position=index)
+
+            def append_tracks(group):
+                inputs, maps = [], []
+                for index, (track, part, (lang, title)) in enumerate(group):
+                    out = len(embedded) + index
+                    inputs.extend(['-i', part])
+                    maps.extend(['-map', f'{index+1}:s:0', f'-metadata:s:s:{out}',
+                                 'language=' + lang, f'-metadata:s:s:{out}', 'handler_name=' + title,
+                                 f'-disposition:s:{out}', 'default' if out==0 and
+                                 (track['mode']=='original' or not burned) else '0'])
+                return adopt(inputs, maps, [], base_audio+len(accepted_originals), len(embedded)+len(group))
+
+            if prepared:
+                try:
+                    metadata = append_tracks(prepared)
+                    embedded = [item[0] for item in prepared]
+                except UserSkipped:
+                    raise
+                except failures as error:
+                    if required or len(prepared)==1:
+                        warn('embedded-subtitle-package', error)
+                    else:
+                        for item in prepared:
+                            try:
+                                metadata = append_tracks([item])
+                                embedded.append(item[0])
+                            except UserSkipped:
+                                raise
+                            except failures as individual:
+                                warn('embedded-subtitle-package', individual, mode=item[0]['mode'])
     return current, metadata, [stream['index'] for stream, _ in accepted_originals], embedded, warnings

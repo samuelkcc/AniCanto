@@ -3,13 +3,41 @@
   "python": "3.11",
   "platform": "macos-arm64",
   "runtimes": {
-    "runtime": {"requirements":"base-runtime-requirements.lock","probe":"import faster_whisper, numpy, scipy, soundfile, PIL, yaml, httpx"},
-    "text-runtime": {"requirements":"visual-requirements.lock","probe":"import mlx.core, mlx_lm, mlx_vlm, mlx_audio, scipy, soundfile; import mlx_lm.models.qwen3_5_moe"},
-    "asr-runtime": {"requirements":"asr-requirements.lock","probe":"import mlx.core, mlx_audio.stt, soundfile, scipy"},
-    "separator-runtime": {"requirements":"separator-requirements.lock","probe":"import torch, torchaudio, audio_separator, sklearn, onnxruntime"},
-    "gsv-runtime": {"requirements":"gsv-requirements.lock","probe":"import torch, transformers, soundfile, pyopenjtalk, ToJyutping, jieba_fast"},
-    "cosy-runtime": {"requirements":"cosy-native-requirements.lock","probe":"import torch, torchaudio, transformers, onnxruntime, soundfile, hyperpyyaml, diffusers, lightning, x_transformers"},
-    "local-tts-runtime": {"requirements":"local-tts-requirements.lock","probe":"import torch, torchaudio, transformers, hyperpyyaml, diffusers, whisper, conformer"},
-    "qwen-runtime": {"requirements":"qwen-requirements.lock","probe":"import mlx_audio.tts.models.qwen3_tts, soundfile"}
+    "runtime": {
+      "requirements": "base-runtime-requirements.lock",
+      "probe": "import faster_whisper, numpy, scipy, soundfile, PIL, yaml, httpx"
+    },
+    "text-runtime": {
+      "requirements": "visual-requirements.lock",
+      "probe": "import mlx.core, mlx_lm, mlx_vlm, mlx_audio, scipy, soundfile; import mlx_lm.models.qwen3_5_moe"
+    },
+    "asr-runtime": {
+      "requirements": "asr-requirements.lock",
+      "probe": "import mlx.core, mlx_audio.stt, soundfile, scipy"
+    },
+    "separator-runtime": {
+      "requirements": "separator-requirements.lock",
+      "probe": "import torch, torchaudio, audio_separator, sklearn, onnxruntime"
+    },
+    "gsv-runtime": {
+      "requirements": "gsv-requirements.lock",
+      "probe": "import torch, transformers, soundfile, pyopenjtalk, ToJyutping, jieba_fast"
+    },
+    "cosy-runtime": {
+      "requirements": "cosy-native-requirements.lock",
+      "probe": "import torch, torchaudio, transformers, onnxruntime, soundfile, hyperpyyaml, diffusers, lightning, x_transformers"
+    },
+    "local-tts-runtime": {
+      "requirements": "local-tts-requirements.lock",
+      "probe": "import torch, torchaudio, transformers, hyperpyyaml, diffusers, whisper, conformer"
+    },
+    "qwen-runtime": {
+      "requirements": "qwen-requirements.lock",
+      "probe": "import mlx_audio.tts.models.qwen3_tts, soundfile"
+    },
+    "ming3-runtime": {
+      "requirements": "ming3-requirements.lock",
+      "probe": "import mlx.core, soundfile, numpy; from mlx_audio.tts.models.bailingmm.bailingmm import ming3_instruction"
+    }
   }
 }

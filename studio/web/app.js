@@ -45,7 +45,10 @@ import {localeData} from './locale-data.js';
 const $=(s,root=document)=>root.querySelector(s),$$=(s,root=document)=>[...root.querySelectorAll(s)];
 const native=window.__TAURI__;
 const invoke=(name,args={})=>native?native.core.invoke(name,args):Promise.reject(new Error('Open AniCanto desktop to use the local processing engine.'));
-const rpc=(op,params={})=>invoke('studio_rpc',{op,params});
+const rpc=(op,params={})=>{
+ if(op==='plan'&&!runtimeReady)params={...params,hkReadback:state.settings.dubLanguages?.includes('yue')&&state.settings.hkReadback!==false};
+ return invoke('studio_rpc',{op,params});
+};
 let sourcePreparation=null,sourcePreparationRequestID=null,sourcePreparationPolling=false;
 async function pollSourcePreparation(){if(sourcePreparationPolling)return;sourcePreparationPolling=true;try{const value=await rpc('source-prepare-status',sourcePreparationRequestID?{operationID:sourcePreparationRequestID}:{});if(value?.state==='preparing'&&(!sourcePreparationRequestID||value.operationID===sourcePreparationRequestID)){const first=!sourcePreparation;sourcePreparation=value;if(first)render();else updateProgress();}else if(!sourcePreparationRequestID&&sourcePreparation){sourcePreparation=null;render();}}catch(e){console.warn(e)}finally{sourcePreparationPolling=false}}
 async function preflightSource(params){const operationID=crypto.randomUUID();sourcePreparationRequestID=operationID;sourcePreparation={operationID,rowID:params.id,state:'preparing',phase:'reading',bytesRead:0,totalBytes:0};render();try{return await rpc('source-language',{...params,operationID});}finally{if(sourcePreparationRequestID===operationID){sourcePreparationRequestID=null;sourcePreparation=null;render();}}}
@@ -68,7 +71,7 @@ const voiceDownloadSelection=new Set();
 let voiceParameterEngine=null;
 let pendingStartupMode=null,welcomeThemeTouched=false,startupMessage='Preparing your studio…';
 const firstLanguage=initialLanguage(localStorage.getItem('anicanto-language'),navigator.languages||[navigator.language]);
-async function configure(params){if(params.language)localStorage.setItem('anicanto-language',params.language);if(!runtimeReady){pendingConfig={...pendingConfig,...params,settings:{...pendingConfig?.settings,...params.settings}};if(params.mode)state.mode=params.mode;if(params.language)state.language=params.language;Object.assign(state.settings,params.settings||{});return state;}return rpc('configure',params)}
+async function configure(params){if(params.language)localStorage.setItem('anicanto-language',params.language);if(!runtimeReady){pendingConfig={...pendingConfig,...params,settings:{...pendingConfig?.settings,...params.settings}};if(params.mode)state.mode=params.mode;if(params.language){state.language=params.language;if(!pendingConfig.settings?.dubLanguages)state.settings.dubLanguages=[params.language==='en'?'en':'yue'];}Object.assign(state.settings,params.settings||{});return state;}return rpc('configure',params)}
 let state={language:firstLanguage,mode:'basic',queue:[],settings:{appearance:window.anicantoAppearance.initial,ttsBackend:'drama3',selectedEngines:['drama3'],dubLanguages:[firstLanguage==='en'?'en':'yue'],subtitleModes:[firstLanguage==='en'?'english':'yue','original'],subtitleSelection:'automatic',includeOriginal:true,productionMode:'normal',roleAnalysisMode:'independent'},ui:{}},
  screen='welcome',page='edit',snapshot={},draft=null,dirty=false,selectedCue=0,language='yue',inspector='production',dialogueTab='listen',
  themeKey='studio',runtimeReady=false,active=null,journey=null,runID=null,
@@ -267,7 +270,10 @@ function dramaBackendControl(proposal=plan,scope='setup'){
 }
 function cudaDownloadSummary(proposal){
  if(!proposal?.tools?.length)return '';
- return `<section class="cuda-download-summary"><strong>${esc(t('Required download'))}: ${bytes(proposal.totalDownloadBytes)}</strong><div>${esc(t('Model files'))}<span>${bytes(proposal.modelDownloadBytes)}</span></div><div>${esc(t('NVIDIA CUDA program & libraries'))}<span>${bytes(proposal.toolDownloadBytes)}</span></div><small>${esc(t('Verified local files are reused. CUDA does not download a second copy of the Q2 model.'))}</small></section>`;
+ const ollama=proposal.tools.find(tool=>tool.id==='ollama');
+ const cuda=proposal.tools.filter(tool=>tool.id!=='ollama');
+ const cudaBytes=cuda.reduce((total,tool)=>total+(tool.installed?0:tool.bytes),0);
+ return `<section class="cuda-download-summary"><strong>${esc(t('Required download'))}: ${bytes(proposal.totalDownloadBytes)}</strong><div>${esc(t('Model files'))}<span>${bytes(proposal.modelDownloadBytes)}</span></div>${ollama?`<div>${esc(ollama.title)}<span>${bytes(ollama.installed?0:ollama.bytes)}</span></div>`:''}${cuda.length?`<div>${esc(t('NVIDIA CUDA program & libraries'))}<span>${bytes(cudaBytes)}</span></div><small>${esc(t('Verified local files are reused. CUDA does not download a second copy of the Q2 model.'))}</small>`:''}</section>`;
 }
 function windowsSetupSummary(){
  if(!plan)return '';
@@ -312,7 +318,7 @@ function packagePanel(){
 
 function voiceMemoryNote(model){
  const hardware=plan?.hardware||{},ram=Number(hardware.memoryGB||0),vram=Number(hardware.acceleratorMemoryGB||0);
- const dedicated=hardware.platform==='windows'&&['cuda','rocm'].includes(hardware.backend)&&model.id!=='drama3-native-q2';
+ const dedicated=hardware.platform==='windows'&&['cuda','rocm'].includes(hardware.backend)&&model.id!=='drama3-native-q2'&&model.engine!=='ming3'&&model.id!=='ming3-0.5b-q8';
  const capacity=dedicated?vram:ram,reserve=dedicated?Math.max(1,vram*.2):Number(plan?.systemReserveGB??Math.max(8,ram*.15));
  const need=Number(model.estimatedMemoryGB||0),pool=hardware.platform==='macos'?'Unified memory':dedicated?'Dedicated GPU VRAM':'System RAM';
  const gpuNeed=model.id==='drama3-native-q2'&&plan?.voiceBackend==='cuda'?Number(plan?.voiceMemory?.gpuGB||0):0;
@@ -336,7 +342,7 @@ function updateVoiceDownloadSelection(root){
  for(const library of $$('.voice-library')){for(const box of $$('[data-voice-download]',library))if(!box.disabled)box.checked=voiceDownloadSelection.has(box.dataset.voiceDownload);const label=$('#voice-download-total',library);if(label)label.textContent=`${voiceDownloadSelection.size} ${t('Selected')} · ${bytes(total)} ${t('to download')}`;const button=$('[data-action=download-voice-batch]',library);if(button)button.disabled=!!active||!voiceDownloadSelection.size;}
 }
 function modelGroups(expert,skipVoice=false){
- const order=['text','voice','asr','speech','classifier'];
+ const order=['text','voice','asr','speech','hkReadback','classifier'];
  const title={text:'Text translation',voice:'Voice generation',asr:'Source dialogue recognition',speech:'Dubbing verification',classifier:'Audio classification'};
  const groups=[...new Set([...order,...inventory.map(r=>r.category)])];
  return groups.filter(k=>!(skipVoice&&k==='voice')&&inventory.some(r=>r.category===k)).map(k=>`<section class="model-group ${expert?'card':''}"><h3>${esc(t(title[k]||purpose(k)))}</h3>${inventory.filter(r=>r.category===k).sort((a,b)=>Number(b.selected)-Number(a.selected)).map(r=>`<div class="model-item"><div class="model-item-name"><strong>${esc(r.title)}</strong><small>${bytes(r.savedBytes)}${r.installed?'':' · '+esc(t('Partially downloaded'))}</small><small class="${r.selected?'model-selected':''}">${esc(t(r.selected?'Currently selected':r.removeReason==='pending-job'?'Used by a pending job':'Additional downloaded version'))}</small></div><div class="row wrap">${expert&&!r.retired?`<details class="model-actions"><summary>${esc(t('Repair / download again'))}</summary><div class="row wrap">${button('repair-model','Repair download','refresh','',`data-value="${esc(r.id)}" ${active?'disabled':''}`)}${button('redownload-model','Download again','download','',`data-value="${esc(r.id)}" ${active?'disabled':''}`)}</div></details>`:''}${button('remove-model','Remove','trash','',`data-value="${esc(r.id)}" ${active||r.canRemove===false?'disabled':''} title="${esc(t(r.removeReason==='selected-model'?'Select another model before removing this version.':r.removeReason==='pending-job'?'A waiting or paused job still uses this model.':'Remove this downloaded version'))}"`)}</div></div>`).join('')}</section>`).join('')||empty('No downloaded models','Download & prepare','model');
@@ -347,7 +353,7 @@ function olderVoiceModels(){
  if(!older.length)return '';
  return `<section class="card model-group"><h3>${esc(t('Voice generation'))} · ${esc(t('Additional downloaded version'))}</h3>${older.map(r=>`<div class="model-item"><div class="model-item-name"><strong>${esc(r.title)}</strong><small>${esc(t(r.installed?'Downloaded':'Partially downloaded'))} · ${bytes(r.savedBytes||0)}</small><small>${esc(t(r.removeReason==='pending-job'?'Used by a pending job':r.selected?'Currently selected':'Additional downloaded version'))}</small></div><div class="row wrap">${button('remove-model','Remove','trash','',`data-value="${esc(r.id)}" ${active||r.canRemove===false?'disabled':''} title="${esc(t(r.removeReason==='selected-model'?'Select another model before removing this version.':r.removeReason==='pending-job'?'A waiting or paused job still uses this model.':'Remove this downloaded version'))}"`)}</div></div>`).join('')}</section>`;
 }
-function purpose(key=''){if(/classif|audioset/.test(key))return t('Audio classification');if(/reference/.test(key))return t('Reference transcription');if(/asr|whisper|speech/.test(key))return t('Speech recognition');if(/text|qwen|translat/.test(key))return t('Text translation');if(/visual|role/.test(key))return t('Role analysis');if(/separat/.test(key))return t('Background separation');if(/runtime|worker|native-/.test(key))return t('Runtime');return t('Voice generation')}
+function purpose(key=''){if(key==='hkReadback')return controlCopy('hkCantoneseReadback',state.language,'title');if(/classif|audioset/.test(key))return t('Audio classification');if(/reference/.test(key))return t('Reference transcription');if(/asr|whisper|speech/.test(key))return t('Speech recognition');if(/text|qwen|translat/.test(key))return t('Text translation');if(/visual|role/.test(key))return t('Role analysis');if(/separat/.test(key))return t('Background separation');if(/runtime|worker|native-/.test(key))return t('Runtime');return t('Voice generation')}
 function updateSetup(){const panel=$('#setup-content');if(panel){const signature=String(!!active?.setup);if(panel.dataset.installing!==signature||!active?.setup){const open=new Set($$('details[open]',panel).map(x=>x.id));panel.innerHTML=packagePanel();panel.dataset.installing=signature;for(const id of open)if(id&&$('#'+id))$('#'+id).open=true;}}paintInstallation();refreshTransport();}
 let packageCleaning=false,packageOperation=null;
 let cacheReview=null,cacheCleaning=false,cacheSession=0;
@@ -481,9 +487,19 @@ function automationSettings(){const s=productionConfig();return ` <section class
   ${repairControls(s,state.language,productionModeLocked())}
  </section>`}
 
+function readbackControl(s,locked){
+ if(!s.dubLanguages?.includes('yue'))return '';
+ const label=controlCopy('hkCantoneseReadback',state.language,'title');
+ const enabled=s.hkReadback!==false;
+ const id=state.platform==='win32'?'hk-asr-native':'hk-asr-mlx8';
+ const needsDownload=enabled&&!inventory.some(m=>m.id===id&&m.installed);
+ const link=needsDownload?button('download-hk-readback','Download','download','',active||!termsReady()?'disabled':''):'';
+ return settingSwitch('hkReadback',label,enabled,locked)+link;
+}
 function productionSettings(expert){const s={...productionConfig(),productionMode:productionConfig().fullAIReview?'standard':'fast',normalRepairPolicy:'missing-only'},locked=productionModeLocked()?'disabled':'',languages=(s.dubLanguages||['yue']).map(k=>t(languageTitle(k))).join(' + ');const opening=state.frozenOpeningPolicy||s,openingLocked=state.frozenOpeningPolicy?'disabled':locked,minutes=new Intl.NumberFormat(state.language,{style:'unit',unit:'minute',unitDisplay:'short'});return `
  ${settingsGroup('voice','settingsVoice',languages+' · '+engineName(s.ttsBackend),`
  ${field('Dubbing languages',select('dubLanguages',[...OUTPUT_LANGUAGES.map(([k,l])=>[k,l]),['both','Cantonese + English'],['yue,zh','Cantonese + Mandarin'],['zh,en','Mandarin + English'],['all','All three languages']],s.dubLanguages?.length===3?'all':s.dubLanguages?.join(',')==='yue,en'?'both':s.dubLanguages?.join(',')||'yue',`aria-label="${esc(t('Dubbing languages'))}" ${locked}`))}
+ ${readbackControl(s,locked)}
  ${field('Voice engine',engineMenu().length?select('ttsBackend',engineInstalled(s.ttsBackend)?engineMenu():[['',t('Select a voice model'),true],...engineMenu()],engineInstalled(s.ttsBackend)?s.ttsBackend:'',`aria-label="${esc(t('Voice engine'))}" ${locked}`):button('change-models','Change models','model','',locked))}
  `)}
  ${settingsGroup('subtitles','settingsSubtitles',expert?t(({'auto':'Automatic detection','subtitles-speech':'Subtitle first','speech-subtitles':'Speech first','speech-ocr':'Speech / OCR'})[s.sourceWorkflow]||'Automatic detection'):settingsText('settingsAutomaticSubtitles'),`
@@ -668,6 +684,7 @@ function updateDraftSettings(keys){if(!draft)return;const s=productionConfig();c
 function settingsViewport(){return ['#inspector-content','.main .page'].map(selector=>{const el=$(selector);return {selector,top:el?.scrollTop||0,details:el?$$('details',el).map(d=>d.open):[]};});}
 function restoreSettingsViewport(saved){for(const item of saved){const el=$(item.selector);if(!el)continue;$$('details',el).forEach((d,i)=>{if(i<item.details.length)d.open=item.details[i]});el.scrollTop=item.top;}}
 async function setSettings(patch,params={}){const viewport=settingsViewport();const local=individualProduction()&&!Object.keys(patch).some(k=>GLOBAL_SETTING_KEYS.has(k))&&!['preferences','models','speech'].includes(page);state=await configure({settings:patch,...(local?{scope:'video',id:state.selected}:{}),...params});
+ if(!local&&('hkReadback' in patch||patch.dubLanguages))await refreshSetupPlan();
  if(patch.dubLanguages&&!patch.dubLanguages.includes(language)){language=patch.dubLanguages[0];if(!['original','none'].includes(captionLanguage))captionLanguage=language;renderTranscript();updatePlayer();updateAudition();}
  updateDraftSettings(EXPORT_SETTINGS.filter(k=>k in patch||['subtitleModes','subtitleSelection'].includes(k)&&('dubLanguages' in patch||'subtitleSelection' in patch)||k==='defaultAudioEngine'&&'ttsBackend' in patch));
  applyTheme();if($('#inspector-content'))$('#inspector-content').innerHTML=inspectorHTML();if(page==='defaults'){const main=$('.main');main.querySelector('.page').outerHTML=fullPage()}if(page==='preferences')render();if(patch.selectedEngines)renderTimeline();if(patch.dubLanguages&&playerSubtitleChoice==='auto'&&previewEnabled)safely(loadPlaybackCaptions);restoreSettingsViewport(viewport);refreshEditingDrawer();}
@@ -900,8 +917,9 @@ function modelMemorySummary(proposal,selection,categories){
  const selected=categories.map(([role,,category])=>{const id=selection.models[role]||proposal.roles?.[role];const model=modelChoices.find(m=>m.id===id&&m.category===category)||(proposal.downloads||[]).find(m=>m.id===id);return model?{...model,category}:null}).filter(Boolean);
  const cpuVoice=proposal.voiceBackend==='cpu'&&(!selection.models.voice||proposal.roles?.voice===selection.models.voice);
  const fullDrama=selected.some(m=>m.id==='drama3-native-q2'),split=fullDrama?(proposal.voiceMemory||{}):{};
- const systemPeak=Math.max(0,...selected.filter(m=>!dedicated||m.category==='voice'&&(cpuVoice||m.id==='drama3-native-q2')).map(m=>Number(m.id==='drama3-native-q2'?(split.systemGB||m.estimatedMemoryGB):m.estimatedMemoryGB)||0));
- const gpuPeak=dedicated?Math.max(0,...selected.filter(m=>!(m.category==='voice'&&cpuVoice)).map(m=>Number(m.id==='drama3-native-q2'?split.gpuGB:m.estimatedMemoryGB)||0)):0;
+ const systemOnly=m=>m.engine==='ming3'||m.engine==='ollama'||m.category==='voice'&&cpuVoice;
+ const systemPeak=Math.max(0,...selected.filter(m=>!dedicated||systemOnly(m)||m.id==='drama3-native-q2').map(m=>Number(m.id==='drama3-native-q2'?(split.systemGB||m.estimatedMemoryGB):m.estimatedMemoryGB)||0));
+ const gpuPeak=dedicated?Math.max(0,...selected.filter(m=>!systemOnly(m)).map(m=>Number(m.id==='drama3-native-q2'?split.gpuGB:m.estimatedMemoryGB)||0)):0;
  const advised=ram>0&&systemPeak<=systemBudget&&(!dedicated||vram>0&&gpuPeak<=gpuBudget);
  const fit=advised||ram>0&&systemPeak<=ram&&(!dedicated||vram>0&&gpuPeak<=vram);
  const meter=(label,peak,capacity,budget)=>`<div class="model-memory-pool"><strong>${esc(t(label))}: ${peak.toFixed(1)} / ${capacity?capacity.toFixed(1):'—'} GB</strong><div class="download-fill" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${capacity?Math.min(100,Math.round(100*peak/capacity)):0}" aria-label="${esc(t(label))}"><i style="width:${capacity?Math.min(100,100*peak/capacity):0}%"></i></div><small>${esc(t('Available model budget'))}: ${budget.toFixed(1)} GB</small></div>`;
@@ -1153,6 +1171,13 @@ async function action(e){const b=e.target.closest('[data-action]');if(!b||b.disa
   await startModelMaintenance(id,'repair');return;
  }
  if(a==='hardware-status'){const data=await rpc('compute-status');await showDrawer('Hardware acceleration decisions',hardwareHTML(data,t));return}
+ if(a==='download-hk-readback'){
+  if(active||!termsReady())return;
+  const model=(await rpc('model-choices')).find(m=>m.category==='hkReadback');
+  if(!model)throw Error(t('Model unavailable'));
+  await showDrawer(controlCopy('hkCantoneseReadback',state.language,'title'),`<h3>${esc(model.title)}</h3><small>${esc(t('Model size'))} · ${bytes(model.bytes)}</small><div id="model-maintenance-status"></div><div class="row">${button('close-drawer','Cancel',null)}${button('start-model-maintenance','Download','download','primary',`data-value="${esc(model.id)}" data-mode="repair"`)}</div>`);
+  return;
+ }
  if(a==='download-independent-asr'){if(active)return;await startModelMaintenance('whisper-large-v3-mlx','repair');return;}
  if(a==='repair-model'||a==='redownload-model'){await maintainModel(v,a==='repair-model'?'repair':'redownload');return}
  if(a==='start-model-maintenance'){await startModelMaintenance(v,b.dataset.mode);return}
@@ -1315,7 +1340,7 @@ document.addEventListener('change',e=>safely(async()=>{const el=e.target;
  if(el.hasAttribute('data-install-follow')){installationFollow=el.checked;paintInstallation();return;}
  if(el.dataset.cacheOrphan||el.id==='cache-saved-work'){updateCacheSelection();return;}
  if(el.id==='use-terms-checkbox'){localTermsAccepted=el.checked;if(localTermsAccepted)localStorage.setItem(termsKey,'accepted');else localStorage.removeItem(termsKey);if(!localTermsAccepted){state.useTermsAccepted=false;if(runtimeReady)await rpc('revoke-use-terms');}await syncUseTerms();render();return}
-  if(el.id==='welcome-language'||el.id==='preferences-language'){state=await configure({language:el.value,settings:{},preserveProductionSettings:true});render();if(page==='terminal')await refreshLogs();return}
+  if(el.id==='welcome-language'||el.id==='preferences-language'){state=await configure({language:el.value,settings:{},preserveProductionSettings:true});await refreshSetupPlan();render();if(page==='terminal')await refreshLogs();return}
  if(el.id==='voice-parameter-engine'){voiceParameterEngine=el.value;const viewport=settingsViewport();if($('#inspector-content'))$('#inspector-content').innerHTML=inspectorHTML();if(page==='defaults')$('.main .page').outerHTML=fullPage();restoreSettingsViewport(viewport);return}
  if(el.id==='follow'){follow=el.checked;if(follow){$('#audition').pause();if(row()?.sourceTime!=null)seek(row().sourceTime)}return}
  if(el.id==='log-source'){logSource=el.value;await refreshLogs();return}

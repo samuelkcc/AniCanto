@@ -12,5 +12,5 @@ def delivery_rate(cfg):
     from gsv_versions import VERSIONS,RATES
     engine=cfg.get('ttsBackend')
     if engine=='voxcpm2':return 48000
-    if engine=='drama3':return 44100
+    if engine in ('drama3','ming3'):return 44100
     return RATES[VERSIONS[engine]] if engine in VERSIONS else 24000

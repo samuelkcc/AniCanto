@@ -626,6 +626,115 @@
       "outputSHA256": "d98d4ad5c4ea4883147d0a7c571d2fb1b5d77232c4267350d63022e755816a8b",
       "privateOriginalRetained": true,
       "codeSectionsUnchangedAfterSigning": true
+    },
+    {
+      "format": "pe",
+      "replacedSourceLocations": 16,
+      "codeSectionsUnchanged": true,
+      "sameLengthPathSubstitutions": true,
+      "changes": [
+        {
+          "offset": 4511901,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4512006,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4512106,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4512212,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4512319,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4512436,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4512539,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4512643,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4512735,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4512835,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4521661,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4521756,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4537299,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4537402,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4537499,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        },
+        {
+          "offset": 4537589,
+          "section": ".rdata",
+          "bytes": 18,
+          "encoding": "utf8"
+        }
+      ],
+      "path": "windows/tools/anicanto_ming.dll",
+      "inputSHA256": "ec5e457a53bb68d5710ccd7fda871edb6a14fe088a40cfc2803219f339ebab7f",
+      "outputSHA256": "0cc2ce7c91e6150b075c568e3be653059fd99cd443158c53c032b0408927e7eb",
+      "privateOriginalRetained": true,
+      "codeSectionsUnchangedAfterSigning": true
     }
   ]
 }

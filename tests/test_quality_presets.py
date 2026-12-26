@@ -13,7 +13,7 @@ class QualityPresetsTests(unittest.TestCase):
   for ram,recommendation in [(8,None),(16,None),(32,'quality'),(64,'quality')]:
    with self.subTest(ram=ram):
     p=self.plan(ram);self.assertEqual(p['recommendedPreset'],recommendation)
-    self.assertEqual([q['id'] for q in p['qualityPresets']],['quality','balanced'])
+    self.assertEqual([q['id'] for q in p['qualityPresets']],['quality','balanced','ming'])
     high=p['qualityPresets'][0];self.assertEqual(high['available'],ram>=32)
     self.assertEqual(high['requestedModels']['text'],'mlx:qwen3.5-35b-a3b:4bit' if ram>=64 else 'mlx:qwen3.5-9b:4bit');self.assertEqual(high['requestedModels']['voice'],'drama3-35b-4bit');self.assertEqual(high['requestedModels']['asr'],'asr-1.7b-bf16')
     if ram==32:self.assertTrue(high['memoryPressure']);self.assertIn('model-memory-pressure-swap-or-load-failure-possible',high['plan']['warnings'])
@@ -37,19 +37,33 @@ class QualityPresetsTests(unittest.TestCase):
   for vram in (8,10,12,16,24,32):
    with self.subTest(vram=vram):
     p=self.plan(32,'windows','cuda',vram);self.assertEqual(p['engine'],'drama3')
-    high,balance=p['qualityPresets']
-    self.assertEqual(high['available'],vram>=12)
+    presets={q['id']:q for q in p['qualityPresets']}
+    self.assertEqual(set(presets),{'quality','ming','balanced','quality-cpu','ming-cpu','balanced-cpu'})
+    high,balance=presets['quality'],presets['balanced']
+    # The planner puts stages which exceed VRAM into the separate host pool.
+    self.assertTrue(high['available'])
+    self.assertEqual(high['estimatedSystemPeakGB'],22)
+    for name in ('quality','balanced','ming'):
+     self.assertLessEqual(presets[name]['estimatedAcceleratorPeakGB'],vram*.8)
+     self.assertLessEqual(presets[name]['estimatedSystemPeakGB'],24)
+    self.assertEqual(presets['ming']['plan']['voiceBackend'],'cpu')
+    self.assertTrue(presets['ming-cpu']['available'])
     if high['available']:
      self.assertEqual(high['plan']['roles']['voice'],'drama3-native-q2')
      self.assertEqual(high['plan']['voiceBackend'],'cpu')
      self.assertEqual(high['plan']['systemReserveGB'],8)
-    self.assertEqual(balance['available'],vram>=12)
-    if vram<12:self.assertIn('insufficient-gpu-memory',balance['blockers'])
+    self.assertTrue(balance['available'])
+    if vram<12:self.assertEqual(balance['estimatedSystemPeakGB'],9)
+    else:self.assertEqual(balance['estimatedAcceleratorPeakGB'],9)
     self.assertNotIn('drama3-small-iq3',json.dumps(p))
  def test_rocm_has_memory_guard_and_intel_does_not_claim_cuda(self):
   for vram in (8,12,16,24):
    p=self.plan(32,'windows','rocm',vram)
-   self.assertEqual(p['qualityPresets'][1]['available'],vram>=12)
+   choices={q['id']:q for q in p['qualityPresets']}
+   self.assertEqual(choices['balanced']['plan']['voiceBackend'],'rocm')
+   self.assertEqual(choices['ming']['plan']['voiceBackend'],'cpu')
+   self.assertLessEqual(choices['balanced']['estimatedAcceleratorPeakGB'],vram*.8)
+   if vram<12:self.assertEqual(choices['balanced']['estimatedSystemPeakGB'],9)
   p=self.plan(32,'windows','cpu',16)
   self.assertEqual(p['voiceBackend'],'cpu');self.assertFalse(p['hardwarePolicy']['gpuInferenceVerified'])
  def test_intel_mac_has_no_deployable_templates(self):

@@ -69,7 +69,7 @@ def prepare():
  prefix=(str(Path.home())+'/').encode();backup=ROOT/'.build/compliance/private-build-path-originals';evidence=ROOT/'licenses/build-path-remapping.json'
  previous=json.loads(evidence.read_text()) if evidence.is_file() else dict(schemaVersion=1,scope='Only diagnostic source-location text normalised in C/C++ tool data. Rust binaries use compiler path remapping. No model or machine instruction is changed.',files=[])
  changed=False
- files=([ROOT/'Resources/drama3-small-server'] if (ROOT/'Resources/drama3-small-server').is_file() else [])+[p for p in (ROOT/'windows/tools').rglob('*') if p.is_file() and p.suffix in ('.exe','.dll') and p.name.startswith(('audiocpp','ggml'))]
+ files=([ROOT/'Resources/drama3-small-server'] if (ROOT/'Resources/drama3-small-server').is_file() else [])+[p for p in (ROOT/'windows/tools').rglob('*') if p.is_file() and p.suffix in ('.exe','.dll') and (p.name.startswith(('audiocpp','ggml')) or p.name=='anicanto_ming.dll')]
  for p in files:
   raw=p.read_bytes()
   if prefix not in raw and prefix.decode('utf8').encode('utf-16-le') not in raw:continue

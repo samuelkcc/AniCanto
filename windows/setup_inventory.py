@@ -57,10 +57,12 @@ def remove(root,kind,ident,catalog):
         path=folder(root,row)/file['path']
         if str(path) not in others:
             erase(path);erase(str(path)+'.partial')
+    if row.get('engine')=='ming3':erase('ming3-windows-ready.json')
     erase('model-ready/'+ident.replace(':','-')+'.json');erase('native-ready.json')
     (root/'setup-invalidated.json').write_text(json.dumps(dict(kind=kind,id=ident)))
 
 WARNINGS={
+ 'windows-memory-default-ming3':('Drama 3 exceeds available RAM. Ming 3.0 is the default voice.','記憶體不足以執行 Drama 3，預設改用 Ming 3.0。'),
  'native-drama-full-cuda-needs-probe':('Full Drama 3 will use NVIDIA CUDA with CPU/RAM offload. Memory figures are estimates; deployment must pass a real speech test.','完整 Drama 3 會使用 NVIDIA CUDA，部分資料仍放喺 CPU／RAM。記憶體數值屬估算；部署必須通過實際配音測試。'),
  'native-drama-small-cuda-planned':('Drama3-small will try NVIDIA CUDA. Setup must pass a real speech test before GPU use is confirmed. Cantonese quality is experimental.','Drama3-small 會嘗試 NVIDIA CUDA；要實際生成測試通過先會確認 GPU 可用。廣東話效果屬實驗性。'),
  'native-drama-small-cpu-fallback':('Drama3-small is selected to keep Drama as your voice engine. This build uses CPU; Cantonese quality is experimental. Your NVIDIA GPU remains available for the other models.','會用 Drama3-small 保留 Drama 配音引擎。此版本使用 CPU，廣東話效果屬實驗性；其他模型仍可使用 NVIDIA GPU。'),

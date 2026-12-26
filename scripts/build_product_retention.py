@@ -96,7 +96,9 @@ def product(path):
 def latest(root):
     desktop = int(json.loads((root/'VERSION.json').read_text())['build'])
     builds = []
-    for path in (root/'.build').glob('testflight*/AniCanto.xcarchive'):
+    archives = list((root/'.build').glob('testflight*/AniCanto.xcarchive'))
+    archives.extend((root/'SourceCode/iOS-iPadOS/ReleasePackages').glob('*/AniCanto*.xcarchive'))
+    for path in archives:
         try:
             row = product(path)
             if row and row['platform'] == 'mobile':builds.append(row['build'])

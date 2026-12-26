@@ -104,7 +104,7 @@ def supported(language,engines):
     for engine in engines:
         if engine.startswith('gpt-sovits') and language not in ('ja','en','zh','yue','ko'):return False
         if engine=='wsyue' and language not in ('ja','en','zh','yue'):return False
-        if engine not in ('drama3','cosyvoice3','voxcpm2','qwen-tts','wsyue') and not engine.startswith('gpt-sovits'):return False
+        if engine not in ('ming3','drama3','cosyvoice3','voxcpm2','qwen-tts','wsyue') and not engine.startswith('gpt-sovits'):return False
     return True
 
 

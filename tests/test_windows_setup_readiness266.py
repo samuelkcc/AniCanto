@@ -9,6 +9,9 @@ from setup_readiness import status
 class WindowsReadinessTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
+  self.ollama=self.root/'tools/ollama';self.ollama.mkdir(parents=True)
+  (self.ollama/'ollama.exe').touch()
+  (self.ollama/'verified.json').write_text(json.dumps(json.loads((R/'windows/native-tools.json').read_text())['ollama']))
   self.hw=dict(platform='windows',architecture='x86_64',nativeWorkflowVersion=1,backend='cuda',memoryGB=32,acceleratorMemoryGB=16,acceleratorName='NVIDIA GeForce RTX 4090 Laptop GPU',cudaComputeCapability=8.9)
   for obj,name,value in [(setup,'data_root',self.root),(setup,'available',True),(cuda,'ready',True)]:
    p=patch.object(obj,name,return_value=value);p.start();self.addCleanup(p.stop)
@@ -25,7 +28,13 @@ class WindowsReadinessTests(unittest.TestCase):
   result=setup.plan(hardware=self.hw,drama_backend='cpu');self.assertTrue(result['setupReady']);self.assertIsNone(result['roles']['visual']);self.assertEqual(result['roleAnalysisMode'],'audio')
  def test_automatic_cpu_setup_does_not_turn_into_unverified_cuda_after_restart(self):
   original=setup.plan(hardware=dict(self.hw,acceleratorFreeMemoryGB=8));self.assertEqual(original['voiceBackend'],'cpu');self.commit(original)
-  result=setup.plan(hardware=self.hw);self.assertTrue(result['setupReady']);self.assertEqual(result['voiceBackend'],'cpu');self.assertEqual(result['tools'],[])
+  result=setup.plan(hardware=self.hw);self.assertTrue(result['setupReady']);self.assertEqual(result['voiceBackend'],'cpu');self.assertEqual([r['id'] for r in result['tools']],['ollama'])
+ def test_earlier_ollama_pin_requires_setup_without_a_cuda_error(self):
+  original=setup.plan(hardware=self.hw,drama_backend='cpu');self.commit(original)
+  (self.ollama/'verified.json').write_text(json.dumps(dict(version='v0.40.6',sha256='old-pin')))
+  result=setup.plan(hardware=self.hw,drama_backend='cpu')
+  self.assertEqual(result['setupStatus']['reasons'],['missing-tools'])
+  self.assertEqual(result['toolDownloadBytes'],1742541101)
  def test_explicit_cuda_change_still_requires_setup(self):
   original=setup.plan(hardware=self.hw,drama_backend='cpu');self.commit(original)
   result=setup.plan(hardware=self.hw,drama_backend='cuda');self.assertFalse(result['setupReady']);self.assertIn('backend-changed',result['setupStatus']['reasons'])

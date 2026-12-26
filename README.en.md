@@ -1,8 +1,8 @@
 **English** · [繁體中文](README.zh-HK.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-## 0.25.64 Beta — Add videos and subtitles together
+## 0.25.72 Beta · Cantonese dubbing readback
 
-Use + to select videos and matching subtitle files in one step.
+Use optional Hong Kong Cantonese readback to check dubbed audio against the script. Download Ming 3.0 from the voice model list.
 
 <p align="center"><img src="docs/images/anicanto-cantonese-cover.png" alt="AniCanto — original Cantonese studio assistants" width="1100"></p>
 
@@ -19,18 +19,18 @@ Turn Japanese anime dialogue into **Hong Kong Cantonese, Mandarin or English dub
 
 ## Download
 
-**[Mac 0.25.64](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.64-beta/AniCanto-macOS-0.25.64.zip)** · **[Windows 0.25.64](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.64-beta/AniCanto.exe)**
+**[Mac 0.25.72](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.72-beta/AniCanto-macOS-0.25.72.zip)** · **[Windows 0.25.72](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.72-beta/AniCanto.exe)**
 
-[Release notes](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.64-beta) · [Source materials](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.64-beta/AniCanto-0.25.64-source-materials-reviewed.tar.gz) · [Source backup and rebuild guide](docs/BUILD-AND-RECOVERY.md)
+[Release notes](https://github.com/samuelkcc/AniCanto/releases/tag/v0.25.72-beta) · [Source materials](https://github.com/samuelkcc/AniCanto/releases/download/v0.25.72-beta/AniCanto-0.25.72-source-materials-reviewed.tar.gz) · [Source backup and rebuild guide](docs/BUILD-AND-RECOVERY.md)
 <!-- desktop-downloads:end -->
 
 **iOS / iPadOS · Separate mobile edition**
 
 <a href="https://apps.apple.com/us/app/anicanto/id6828568012"><img src="https://anicanto.com/assets/app-store/download-en.svg" height="44" alt="Download on the App Store"></a>
 
-## Recent update · 0.25.64 / build 456
+## Recent update · 0.25.72 / build 464
 
-- Production settings list installed voice models. New automatic mixes check the start of confirmed dialogue.
+- Use optional Hong Kong Cantonese readback to check dubbed audio against the script. Download Ming 3.0 from the voice model list.
 
 ## Why AniCanto exists
 

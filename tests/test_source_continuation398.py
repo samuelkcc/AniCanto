@@ -65,6 +65,27 @@ class DesktopContinuation(unittest.TestCase):
         self.assertEqual(recover(), rows)
         self.assertEqual(self.calls, 1)
 
+    def test_caption_lag_uses_only_confirmed_words_and_reuses_the_same_window(self):
+        import desktop_voice_guard
+        with wave.open(str(self.job/'japanese-original.wav'), 'wb') as out:
+            out.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+            out.writeframes(b'\xaa\x00' * 16000 * 6)
+        word = SimpleNamespace(start=.25,end=1.5,word='ここにいるよ',probability=.92)
+        def decode(*args,**kwargs):
+            self.calls+=1
+            return [SimpleNamespace(words=[word])],None
+        spans=[dict(start=1.88,end=3.3)]
+        def attempt(config,unknown=(),speech=spans):
+            return clock.recover_caption_windows(SimpleNamespace(transcribe=decode), range(6*16000),
+                [],[dict(start=2,end=4,text='我喺度')],speech,config,self.job,lambda *args:None,unknown)
+        old=dict(self.cfg,duration=6)
+        new=dict(old,desktopVoiceGuard=desktop_voice_guard.REVISION)
+        self.assertEqual(attempt(old),[])
+        self.assertAlmostEqual(attempt(new)[0]['start'],1.9)
+        self.assertEqual(attempt(new,[dict(start=1.95,end=2.1)]),[])
+        self.assertEqual(attempt(new,speech=[dict(start=2.15,end=3.3)]),[])
+        self.assertEqual(self.calls,1)
+
     def test_unknown_windows_continue_and_keep_original_cues(self):
         rows = self.run_recovery()
         self.assertEqual(len(rows), 42)

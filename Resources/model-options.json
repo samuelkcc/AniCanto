@@ -6906,5 +6906,185 @@
     "license": "Apache-2.0 / MIT upstream",
     "licenseReviewRequired": false,
     "licenseEvidence": "licenses/model-evidence.json"
+  },
+  {
+    "id": "ming3-0.5b-8bit",
+    "category": "voice",
+    "engine": "ming3",
+    "title": "Ming 3.0 · 0.5B MLX 8-bit",
+    "repo": "mlx-community/Ming-3.0-tts-0.5B-8bit",
+    "revision": "d0d1da6f627e4b3f20cc2db6ba4aee86d45343ad",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1067,
+        "sha": "2872f1918dfc04fdeb7f5d66d8d1b773594c9375e7c8f7bda39780bb97ad4fba"
+      },
+      {
+        "path": "README.md",
+        "size": 4360,
+        "sha": "0af63591f3ab08d8e057330477928692ce8a4234618aacd4f2a0095c5d50bda9"
+      },
+      {
+        "path": "added_tokens.json",
+        "size": 1785,
+        "sha": "34394b1e16d7da2db16618bd43a0f970902ade0075480bcd812fe62d559ec319"
+      },
+      {
+        "path": "campplus.safetensors",
+        "size": 27699096,
+        "sha": "a479586bd8f8f96cdb414eaa2fa07c6cd54d6d1636562e2d75a0211cb3b0a6fd"
+      },
+      {
+        "path": "config.json",
+        "size": 6087,
+        "sha": "8ea3e685a870fd1a535d3b4a4c975fc20c4fca56e67acdef06fe40004064c73b"
+      },
+      {
+        "path": "configuration.json",
+        "size": 51,
+        "sha": "6720b8448f6ad5b4631689a60857bdeb238053a37f6cc6a5936eb50c2a3b9296"
+      },
+      {
+        "path": "merges.txt",
+        "size": 1671853,
+        "sha": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+      },
+      {
+        "path": "model.safetensors",
+        "size": 1573366591,
+        "sha": "e88a4b53cb5b705703e961389f3d7f0e8b72c240b4dad796bf9961cc018971fc"
+      },
+      {
+        "path": "model.safetensors.index.json",
+        "size": 201850,
+        "sha": "f59991abebed1a4f798a9488568af496d925e6eea507450aa8051a06f475a2ce"
+      },
+      {
+        "path": "special_tokens_map.json",
+        "size": 2726,
+        "sha": "2c2ec51b9da5db654ac20de8310350d0c9c1a65918ae0181b80dacd2919b4fc3"
+      },
+      {
+        "path": "tokenizer.json",
+        "size": 11431389,
+        "sha": "87d54ca3b44ea2f822ba39a0a45cb1b61644bd6606d9d3536dea75367bffb06d"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "size": 16260,
+        "sha": "12d6162c815edef24f8606e65b60d43fe0d92b0a4e150a0db8fa01c523aaf36a"
+      },
+      {
+        "path": "vocab.json",
+        "size": 2776833,
+        "sha": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    ],
+    "bytes": 1617179948,
+    "parameterB": 0.5,
+    "estimatedMemoryGB": 6,
+    "precision": "8bit",
+    "languages": [
+      "yue",
+      "zh",
+      "en"
+    ],
+    "license": "MIT",
+    "legacy": "models/ming3-0.5b-8bit",
+    "platform": "darwin"
+  },
+  {
+    "id": "hk-asr-mlx8",
+    "category": "hkReadback",
+    "engine": "qwen-asr",
+    "title": "Qwen3-ASR · Hong Kong Cantonese readback · MLX 8-bit",
+    "repo": "AFewWordsFromLeo/Qwen3-ASR-1.7B-Cantonese-HK-MLX-8bit",
+    "revision": "27dac925bec3362e13344b7cdbd90850835eb018",
+    "files": [
+      {
+        "path": "README.md",
+        "size": 3642,
+        "sha": "3855ce13dae186b315ec320faf96f8ad40a799045812d8fe39ae62e3704c4f91"
+      },
+      {
+        "path": "added_tokens.json",
+        "size": 1566,
+        "sha": "de40784677cbd1843cabe5fbee078c7e042cd0b62155f0810af5a13842e5722a"
+      },
+      {
+        "path": "chat_template.jinja",
+        "size": 1434,
+        "sha": "f50e6b694fbf4a683206e37869990d68333fe95d285730f084c838a34b0d98c2"
+      },
+      {
+        "path": "chat_template.json",
+        "size": 1161,
+        "sha": "75a8cfca24f00de72d796fbfed6858fc9614ef3dabd8696684cc3bc03a9c58ff"
+      },
+      {
+        "path": "config.json",
+        "size": 7316,
+        "sha": "f78ccf11c6bb56254d1d974b9cf7fba4cab9e6658ccae4bee14adb90aaebbc67"
+      },
+      {
+        "path": "generation_config.json",
+        "size": 131,
+        "sha": "ebfc270f9b6fa54f4ff848905ee717431bf5caa03673b787a3bb425537d02e51"
+      },
+      {
+        "path": "merges.txt",
+        "size": 1671853,
+        "sha": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+      },
+      {
+        "path": "model.safetensors",
+        "size": 2463307385,
+        "sha": "5b051753530a9cd7959b3a6105cba2bc7a18e68d84ec13ee18ddeff47af0c2c5"
+      },
+      {
+        "path": "model.safetensors.index.json",
+        "size": 78928,
+        "sha": "b62daee0e37a7bedb8675f69c733eef18a398235ea513f0999f3805d5ac4dedf"
+      },
+      {
+        "path": "preprocessor_config.json",
+        "size": 330,
+        "sha": "45e120a4eda2c20c5d7f2ea9354e63536bf35e27aa573fb7cdf78017b378770d"
+      },
+      {
+        "path": "processor_config.json",
+        "size": 487,
+        "sha": "bc0b230081b44e629dd5b9045b78495615c1831b4b9f4cffe97bd37e82a6156a"
+      },
+      {
+        "path": "special_tokens_map.json",
+        "size": 1008,
+        "sha": "7b376c510ccf9d88bb9bbee41dfc5052122e16e0dec1124a8d8983c59259a9f3"
+      },
+      {
+        "path": "tokenizer.json",
+        "size": 11429377,
+        "sha": "bd2a97b55c8f7f9c328c73ee9b9178771037e9f566dfca8e238a063d41cbac92"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "size": 12517,
+        "sha": "7f335cbd3b6f1036808e23613c1c1919f8d5570c11cb55420e5094e036f45669"
+      },
+      {
+        "path": "vocab.json",
+        "size": 2776833,
+        "sha": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    ],
+    "bytes": 2479293968,
+    "parameterB": 1.7,
+    "precision": "8bit",
+    "estimatedMemoryGB": 6.1,
+    "license": "Apache-2.0",
+    "licenseReviewRequired": false,
+    "licenseEvidence": "licenses/model-evidence.json",
+    "platform": "darwin"
   }
 ]

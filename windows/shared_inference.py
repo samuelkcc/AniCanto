@@ -11,13 +11,17 @@ sys.path.insert(0,str(SHARED))
 
 def execute(action,cfg):
     if sys.platform!='win32':raise RuntimeError('Native Windows inference must be executed and tested on Windows.')
-    if action not in ('tts','separate','speakers','independent-voices','cosy','asr','normal-listen','voxcpm2','wsyue','drama3'):raise ValueError('Unintegrated Windows inference action: '+str(action))
+    if action not in ('tts','separate','speakers','independent-voices','cosy','asr','normal-listen','voxcpm2','wsyue','drama3','ming3'):raise ValueError('Unintegrated Windows inference action: '+str(action))
     if action=='normal-listen':
         from normal_mode import listen
         return listen(cfg)
     if action=='asr':
         from asr_verify import verify
         return verify(cfg)
+    if action=='ming3':
+        from ming3 import synthesize
+        from dubbing_runner import emit
+        return synthesize(cfg,emit)
     if action=='drama3':
         from native_drama import synthesize
         from dubbing_runner import emit

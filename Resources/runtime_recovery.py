@@ -21,7 +21,7 @@ def run(cfg,action,request,emit,execute):
     try:return execute(cfg,action,request,emit)
     except (RuntimeError,ValueError) as error:
         if isinstance(error,UserSkipped) or not recoverable(error):raise
-        if action not in ('tts','cosy','qwen','voxcpm2','wsyue','drama3') or not request.get('items'):raise
+        if action not in ('tts','cosy','qwen','voxcpm2','wsyue','drama3','ming3') or not request.get('items'):raise
         original=error
     check(request)
     # The failed subprocess has exited and released its model before this call.

@@ -13,7 +13,9 @@ export function setupParameters(plan){
 export function presetReasons(p){
  const reasons=[];
  for(const code of p.blockers||[]){
-  if(code==='insufficient-system-memory')reasons.push('Not enough system memory');
+  if(code==='insufficient-system-memory' && p.engine==='ming3' && p.estimatedSystemPeakGB>6)
+   reasons.push('Qwen 9B · '+p.estimatedSystemPeakGB+' GB RAM');
+  else if(code==='insufficient-system-memory')reasons.push('Not enough system memory');
   else if(code==='insufficient-gpu-memory')reasons.push('Not enough dedicated GPU memory');
   else if(code==='insufficient-model-memory')reasons.push('Not enough memory available for models');
   else if(code==='full-drama-gpu-adapter-unavailable')reasons.push('Full Drama 3 GPU support is not available in this Windows build');
@@ -30,6 +32,6 @@ export function presetCardTitle(p){
  const id=String(p?.id||'');
  const cpuOnly=id.length>4&&id.endsWith('-cpu');
  const base=cpuOnly?id.slice(0,-4):id;
- const label=base.startsWith('quality')?'Full Drama 3':base.startsWith('balanced')?'Balanced':'Memory saving';
+ const label=base==='ming'?'Ming 3.0':base.startsWith('quality')?'Full Drama 3':base.startsWith('balanced')?'Balanced':'Memory saving';
  return {id,base,label,cpuOnly};
 }

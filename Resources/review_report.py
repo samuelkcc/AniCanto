@@ -92,6 +92,12 @@ def project(root,review,row):
         for v in read(folder/'resolved-segment-issues.json',[]):insert(v,engine,language,'repaired',origin+'/resolved-segment-issues.json')
         for v in read(folder/'timing.json',[]):
             if v.get('originalFallback'):insert(dict(v,kind='preview-original-fallback'),engine,language,origin=origin+'/timing.json')
+        for evidence in read(folder/'desktop-listening.json',{}).get('rows',[]):
+            if evidence.get('reason') or evidence.get('asrAdvisory'):
+                insert(dict(evidence,kind='targeted-language-or-integrity',
+                            heard=evidence.get('asr',{}).get('heard',''),needsReview=True),
+                       engine,language,'language-unconfirmed' if not evidence.get('reason') else 'unresolved',
+                       origin+'/desktop-listening.json')
         checks=read(folder/'normal-checks.json',{})
         for v in read(folder/'failed-voice-choices.json',{}).get('decisions',[]):
             insert(dict(v,kind='failed-voice-choice'),engine,language,origin=origin+'/failed-voice-choices.json')

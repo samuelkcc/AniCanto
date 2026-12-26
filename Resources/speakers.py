@@ -144,6 +144,17 @@ def stable_assignments(matrix, entries, with_evidence=False):
     return (stable,evidence) if with_evidence else stable
 
 
+def speaker_vector(session, clip):
+    import numpy as np
+    import torch, torchaudio
+    features = torchaudio.compliance.kaldi.fbank(torch.from_numpy(clip.copy()).unsqueeze(0) * 32768,
+        num_mel_bins=80, frame_length=25, frame_shift=10, sample_frequency=16000, window_type='hamming', dither=0)
+    features -= features.mean(dim=0, keepdim=True)
+    vector = session.run(None, {session.get_inputs()[0].name: features.unsqueeze(0).numpy()})[0].reshape(-1)
+    norm = np.linalg.norm(vector)
+    if not np.isfinite(vector).all() or norm < 1e-8: raise ValueError('聲紋模型輸出無效')
+    return vector / norm
+
 def analyze(cfg, emit):
     from dubbing_runner import offline
     offline()
@@ -171,13 +182,7 @@ def analyze(cfg, emit):
     from reference_quality import measure
 
     def embedding(clip):
-        features = torchaudio.compliance.kaldi.fbank(torch.from_numpy(clip.copy()).unsqueeze(0) * 32768,
-            num_mel_bins=80, frame_length=25, frame_shift=10, sample_frequency=16000, window_type='hamming', dither=0)
-        features -= features.mean(dim=0, keepdim=True)
-        vector = session.run(None, {session.get_inputs()[0].name: features.unsqueeze(0).numpy()})[0].reshape(-1)
-        norm = np.linalg.norm(vector)
-        if not np.isfinite(vector).all() or norm < 1e-8: raise ValueError('聲紋模型輸出無效')
-        return vector / norm
+        return speaker_vector(session, clip)
 
     entries, vectors, skipped = [], [], []
     for index, cue in enumerate(cfg['cues']):

@@ -400,10 +400,10 @@ final class Engine: @unchecked Sendable {
     }
     func installDubbing(_ kind: String, variant: String? = nil) throws {
         if !runtimeReady { try installRuntime() }
-        if lightweightPackage,let runtime=["separator":"separator-runtime","speakers":"separator-runtime","asr":"asr-runtime","gsv":"gsv-runtime","cosy":"cosy-runtime","qwen":"qwen-runtime","drama3":"text-runtime","voxcpm2":"local-tts-runtime","wsyue":"local-tts-runtime"][kind] {try ensureMacRuntime(runtime)}
+        if lightweightPackage,let runtime=["separator":"separator-runtime","speakers":"separator-runtime","asr":"asr-runtime","gsv":"gsv-runtime","cosy":"cosy-runtime","qwen":"qwen-runtime","ming3":"ming3-runtime","drama3":"text-runtime","voxcpm2":"local-tts-runtime","wsyue":"local-tts-runtime"][kind] {try ensureMacRuntime(runtime)}
         if kind == "separator" && !python.path.hasPrefix(resources.path) { try installPythonPackages(python,["install","faster-whisper==1.2.1"]) }
         try run(python, [resources.appendingPathComponent("dubbing_setup.py").path, root.path, kind] + (variant.map {[$0]} ?? []), protocolOutput: true)
-        event("完成", kind == "drama3" ? "Drama 3 已部署，可以離線試音。" : kind == "voxcpm2" ? "VoxCPM2 已部署，可以離線試聽。" : kind == "wsyue" ? "WenetSpeech-Yue 已部署，可以離線試聽廣東話。" : kind == "qwen" ? "Qwen3-TTS 模型已部署，請先試聽廣東話。" : kind == "cosy" ? "CosyVoice 3 已部署，可以離線試聽。" : kind == "gsv" ? "GPT-SoVITS 已部署，請到角色頁設定參考聲音。" : "背景分離模型已部署，可以試聽背景軌。", 1)
+        event("完成", kind == "ming3" ? "Ming 3.0" : kind == "drama3" ? "Drama 3 已部署，可以離線試音。" : kind == "voxcpm2" ? "VoxCPM2 已部署，可以離線試聽。" : kind == "wsyue" ? "WenetSpeech-Yue 已部署，可以離線試聽廣東話。" : kind == "qwen" ? "Qwen3-TTS 模型已部署，請先試聽廣東話。" : kind == "cosy" ? "CosyVoice 3 已部署，可以離線試聽。" : kind == "gsv" ? "GPT-SoVITS 已部署，請到角色頁設定參考聲音。" : "背景分離模型已部署，可以試聽背景軌。", 1)
     }
     func ensureSpeechTiming(qualityChecks:Bool=true) throws {
         if !runtimeReady { try installRuntime() }

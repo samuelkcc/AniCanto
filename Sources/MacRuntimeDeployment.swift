@@ -43,7 +43,7 @@ extension Engine {
         guard runtimeVerified(name) else {throw AppFailure(message:"Runtime verification did not complete: "+name)}
     }
     func requiredMacRuntimes(engine:String)->[String] {
-        let voice=["drama3":"text-runtime","gpt-sovits-v2":"gsv-runtime","gpt-sovits":"gsv-runtime","cosyvoice3":"cosy-runtime","voxcpm2":"local-tts-runtime","wsyue":"local-tts-runtime"][engine] ?? "text-runtime"
+        let voice=["ming3":"ming3-runtime","drama3":"text-runtime","gpt-sovits-v2":"gsv-runtime","gpt-sovits":"gsv-runtime","cosyvoice3":"cosy-runtime","voxcpm2":"local-tts-runtime","wsyue":"local-tts-runtime"][engine] ?? "text-runtime"
         return Array(Set(["runtime","text-runtime","asr-runtime","separator-runtime",voice])).sorted()
     }
     func runtimeInventory(engine:String)->[[String:Any]] {

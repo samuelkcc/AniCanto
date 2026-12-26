@@ -20,7 +20,9 @@ def read(path,default):
 @bounded_repair('normal_voice_fallback.repair')
 def repair(cfg,job,cues,paths,placement,run,emit):
     from independent_voices import own_voice_first
-    if own_voice_first(cfg) and not __import__('repair_permissions').generic(cfg):return paths
+    import repair_permissions
+    missing_fill = cfg.get('_mandatoryPresence') and repair_permissions.fills_missing(cfg)
+    if own_voice_first(cfg) and not (repair_permissions.generic(cfg) or missing_fill):return paths
     if __import__('repair_permissions').enabled(cfg) and not __import__('repair_permissions').generic(cfg) and not cfg.get('_mandatoryPresence'):return paths
     if cfg.get('editorRender') or cfg.get('productionMode')!='normal' or not placement or not cfg.get('automaticVoiceFallback',True):return paths
     from dubbing import gsv_audio,profile_for,is_vocalization
@@ -40,6 +42,7 @@ def repair(cfg,job,cues,paths,placement,run,emit):
     records=[];profiles={};drafts=[]
     for i,(cue,path) in enumerate(zip(cues,paths)):
         index=cue.get('reviewIndex',i)+1
+        if missing_fill and not __import__('desktop_voice_guard').eligible(cue):continue
         if own_voice_first(cfg) and audio_present(path):continue
         if cfg.get('_mandatoryPresence') and audio_present(path):continue
         if cfg.get('preferFirstAudibleTake',True) and audio_present(path) and index not in pending and placement[i].get('fit'):continue
@@ -65,6 +68,8 @@ def repair(cfg,job,cues,paths,placement,run,emit):
             continue
         reference_sha=hashlib.sha256(Path(reference['reference']).read_bytes()).hexdigest()
         identity=[REVISION,cfg.get('ttsBackend'),cfg.get('drama3Model'),cfg.get('gsvVersion'),language,index,cue['start'],cue['end'],cue['cantonese'],reference_sha]
+        if cfg.get('ttsBackend')=='ming3':
+            identity.extend([cfg.get('mingRevision'),cfg.get('mingModel')])
         if __import__('delivery_policy').bounded_delivery(cfg):identity.append(cfg.get('_genericAttempt',0))
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()[:24]
         record=ledger.get(key)
@@ -84,7 +89,7 @@ def repair(cfg,job,cues,paths,placement,run,emit):
             continue
         records.append((i,index,key,reference));profiles[reference['id']]=reference
         draft=dict(cue,reviewIndex=index-1,speakerId=reference['id'],_seed=781433,_targetSeconds=placement[i]['deadline']-placement[i]['start'],_deliveryStyle='cantonese-strict-clauses' if language=='yue' else 'complete-clauses');drafts.append(draft)
-        if record is None:ledger[key]=dict(index=index,status='reserved',text=cue['cantonese'],action='target-language-reference',maximumAttempts=1 if objective or __import__('delivery_policy').bounded_delivery(cfg) else 2,reason='timing-after-source-voice-repairs' if timing_exhausted and index not in pending else 'language-or-missing-voice',voiceSimilarityCertified=False,referenceID=reference.get('naturalReferenceId'),referenceLanguage=language,referenceSHA256=reference_sha)
+        if record is None:ledger[key]=dict(index=index,status='reserved',text=cue['cantonese'],action='target-language-reference',maximumAttempts=1 if objective or __import__('delivery_policy').bounded_delivery(cfg) else 2,reason='timing-after-source-voice-repairs' if not missing_fill and timing_exhausted and index not in pending else 'language-or-missing-voice',voiceSimilarityCertified=False,referenceID=reference.get('naturalReferenceId'),referenceLanguage=language,referenceSHA256=reference_sha)
     if not records:return selected
     def save():atomic_json(marker,ledger)
     save();folder=job/'target-reference-batch';folder.mkdir(exist_ok=True)
@@ -122,6 +127,10 @@ def repair(cfg,job,cues,paths,placement,run,emit):
     for n,path in candidates:
         path=__import__('speech_duration').trim(cfg,job,path)
         i,index,key,reference=records[n];record=ledger[key];proof=evidence.get(index,{})
+        import desktop_voice_guard as guard
+        if guard.enabled(cfg) and not guard.sustained(path):
+            record.update(status='generation-failed',reason='no-sustained-signal')
+            continue
         verified=verified_check(proof,cues[i]['cantonese'],language)
         foreign_script_only=objective and language in ('yue','zh') and not any(re.search(r'[\u3400-\u9fff]',str(text)) for text in (proof.get('heard',''),proof.get('independent',{}).get('heard','')))
         modern=__import__('delivery_policy').bounded_delivery(cfg)

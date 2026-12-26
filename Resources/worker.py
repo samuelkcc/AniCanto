@@ -1435,7 +1435,7 @@ def render_review(request):
         cmd += ["-channel_layout:a:1", source_layout]
     cmd += ["-c:a", "aac", "-b:a", "192k", "-c:s", "mov_text", "-metadata:s:a:0", "language="+voice_language[2], "-metadata:s:a:0", "title="+voice_language[1]+" · "+cfg.get("ttsBackend", ""), "-disposition:a:0", "default", "-metadata:s:s:0", "language="+voice_language[2], "-movflags", "+faststart"]
     cmd += ["-disposition:s:0", "0" if burn else "default", "-metadata:s:s:0", "title=廣東話字幕"]
-    voice_label = {"cosyvoice3":"CosyVoice 3", "gpt-sovits":"GPT-SoVITS V4", "gpt-sovits-v2":"GPT-SoVITS V2 Pro Plus", "gpt-sovits-v3":"GPT-SoVITS V3", "qwen-tts":"Qwen3-TTS", "voxcpm2":"VoxCPM2", "wsyue":"WenetSpeech-Yue", "drama3":"Drama 3"}.get(cfg.get("ttsBackend"), "Cantonese")
+    voice_label = {"cosyvoice3":"CosyVoice 3", "gpt-sovits":"GPT-SoVITS V4", "gpt-sovits-v2":"GPT-SoVITS V2 Pro Plus", "gpt-sovits-v3":"GPT-SoVITS V3", "qwen-tts":"Qwen3-TTS", "voxcpm2":"VoxCPM2", "wsyue":"WenetSpeech-Yue", "drama3":"Drama 3","ming3":"Ming 3.0"}.get(cfg.get("ttsBackend"), "Cantonese")
     cmd += ["-metadata:s:a:0", "handler_name="+voice_language[1]+" / "+voice_language[0]+" · " + voice_label, "-metadata:s:s:0", "handler_name="+voice_language[1]+" / "+voice_language[0]]
     if burn:cmd += ["-metadata", "comment=CantoSync:burned-captions", "-fps_mode:v", "vfr", "-enc_time_base:v", "1:90000"]
     if has_audio and not defer_packages:

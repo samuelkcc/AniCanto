@@ -1550,6 +1550,86 @@
       "retired": false,
       "status": "declared-permissive; original Whisper MIT attribution retained",
       "effectiveLicense": "Apache-2.0"
+    },
+    {
+      "repo": "registry.ollama.ai/library/qwen4",
+      "revision": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+      "errors": [],
+      "documents": [
+        {
+          "path": "licenses/common/Ollama-Qwen4-Apache-2.0.txt",
+          "sha256": "a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998",
+          "url": "https://registry.ollama.ai/v2/library/qwen4/blobs/sha256:a77197ae634a2711833136677536249134808a6e35137a028ffc384bb5ea7998"
+        }
+      ],
+      "declaredLicense": "apache-2.0",
+      "evidenceKind": "License layer from the pinned Ollama model manifest.",
+      "status": "declared-permissive",
+      "effectiveLicense": "Apache-2.0"
+    },
+    {
+      "repo": "mlx-community/Ming-3.0-tts-0.5B-8bit",
+      "revision": "d0d1da6f627e4b3f20cc2db6ba4aee86d45343ad",
+      "documents": [
+        {
+          "path": "licenses/ming3/mlx/LICENSE",
+          "sha256": "2872f1918dfc04fdeb7f5d66d8d1b773594c9375e7c8f7bda39780bb97ad4fba",
+          "url": "https://huggingface.co/mlx-community/Ming-3.0-tts-0.5B-8bit/resolve/d0d1da6f627e4b3f20cc2db6ba4aee86d45343ad/LICENSE"
+        }
+      ],
+      "errors": [],
+      "retired": false,
+      "status": "declared-permissive",
+      "effectiveLicense": "MIT",
+      "id": "ming3-0.5b-8bit"
+    },
+    {
+      "repo": "audio-cpp/Ming-3.0-TTS-0.5B-GGUF",
+      "revision": "2eb8d37c7f10672e69c8aa33091baa04c461b66c",
+      "documents": [
+        {
+          "path": "licenses/ming3/gguf/LICENSE",
+          "sha256": "3a55f3df052c2a5f943704ef18aa499afe376fe92893828c5de4602e6dabb396",
+          "url": "https://huggingface.co/audio-cpp/Ming-3.0-TTS-0.5B-GGUF/resolve/2eb8d37c7f10672e69c8aa33091baa04c461b66c/LICENSE"
+        }
+      ],
+      "errors": [],
+      "retired": false,
+      "status": "declared-permissive",
+      "effectiveLicense": "MIT",
+      "id": "ming3-0.5b-q8"
+    },
+    {
+      "repo": "AFewWordsFromLeo/Qwen3-ASR-1.7B-Cantonese-HK-MLX-8bit",
+      "revision": "27dac925bec3362e13344b7cdbd90850835eb018",
+      "documents": [
+        {
+          "path": "licenses/hk-readback/mac/README.md",
+          "sha256": "3855ce13dae186b315ec320faf96f8ad40a799045812d8fe39ae62e3704c4f91",
+          "url": "https://huggingface.co/AFewWordsFromLeo/Qwen3-ASR-1.7B-Cantonese-HK-MLX-8bit/resolve/27dac925bec3362e13344b7cdbd90850835eb018/README.md"
+        }
+      ],
+      "errors": [],
+      "retired": false,
+      "status": "declared-permissive",
+      "effectiveLicense": "Apache-2.0",
+      "id": "hk-asr-mlx8"
+    },
+    {
+      "repo": "koelony/Qwen3-ASR-1.7B-Cantonese-HK",
+      "revision": "99c1fa08f95e12ccf74a44de8cd973af795327be",
+      "documents": [
+        {
+          "path": "licenses/hk-readback/win/README.md",
+          "sha256": "45c95a0eb619f6ede81418072445a8a6b7f3a5341aebe0562e8d900470ea16af",
+          "url": "https://huggingface.co/koelony/Qwen3-ASR-1.7B-Cantonese-HK/resolve/99c1fa08f95e12ccf74a44de8cd973af795327be/README.md"
+        }
+      ],
+      "errors": [],
+      "retired": false,
+      "status": "declared-permissive",
+      "effectiveLicense": "Apache-2.0",
+      "id": "hk-asr-native"
     }
   ]
 }

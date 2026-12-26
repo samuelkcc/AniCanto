@@ -8,7 +8,8 @@ def units(text,language):
  return len(re.findall(r'[\u3400-\u9fff]|[A-Za-z]+|\d',str(text)))
 def instruction(cfg,language):
  if not __import__('basic_flow').enabled(cfg):return ''
- return __import__('hk_spoken_style').instruction(cfg,language)+(' FIRST-DRAFT LENGTH: use durationGuidance as a SOFT spoken-length estimate in this target language. '
+ import dialogue_draft460 as dialogue
+ return ((' '+dialogue.DIRECTION+' ') if dialogue.enabled(cfg,language) else '')+__import__('hk_spoken_style').instruction(cfg,language)+(' FIRST-DRAFT LENGTH: use durationGuidance as a SOFT spoken-length estimate in this target language. '
   'Aim at the original speech time; a following free gap or permitted overlap is tolerance, not space for more text. '
   'Keep all meaning, names, negation, numbers, relationships and emotion. Prefer direct natural clauses and contractions in English. '
   'Do not expand short reactions into explanations. Expand number/name readings mentally when judging length. '
@@ -53,6 +54,8 @@ def apply(cfg,job,cues,rows,language):
   rate=sorted(rates)[len(rates)//2] if len(rates)>=3 else RATES[language]
   value=dict(revision=REVISION,language=language,engine=engine,referenceIdentity=reference,clockSource='source-speech' if 'speechStart' in cue and 'speechEnd' in cue else 'cue-clock fallback; speech timing unconfirmed',sourceSeconds=round(seconds,3),spokenUnit='words with syllable-aware phrasing' if language=='en' else 'spoken syllable estimate; characters are a proxy',suggestedRange=[max(1,round(seconds*rate*.8)),max(2,round(seconds*rate*1.15))],rate=round(rate,3),rateSource='same-engine/reference observed complete takes' if len(rates)>=3 else 'conservative language prior; uncertain',preserveCompleteMeaning=True)
   row['durationGuidance']=value;audit[language+':'+str(index)]=value
+  import dialogue_draft460 as dialogue
+  if dialogue.enabled(cfg,language):dialogue.attach(cfg,cues,index,row)
  atomic_json(path,dict(audit))
  return rows
 

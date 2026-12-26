@@ -38,6 +38,12 @@ def main():
         raise SystemExit('Missing staged shared release. Package the shared desktop interface before delivery.')
     if hashlib.sha256(host_bytes).hexdigest()!=hashlib.sha256((staged/'Contents/MacOS'/'AniCanto').read_bytes()).hexdigest():
         raise SystemExit('dist/ does not match the staged shared release.')
+    if any(row['id']=='ming3' for row in json.loads((resources/'production-contract.json').read_text())['engines']):
+        for name in ['ming3-requirements.lock','mac-runtime-catalog.json','voice-models.json','model-options.json']:
+            if (resources/name).read_bytes()!=(ROOT/'Resources'/name).read_bytes():
+                raise SystemExit('Stale Ming input: '+name)
+        if not (resources/'licenses/ming3/mlx/LICENSE').is_file():
+            raise SystemExit('Missing Ming MLX notice.')
     for source in sorted((ROOT/'Resources').glob('*.py')):
         if source.read_bytes()!=(resources/source.name).read_bytes():
             raise SystemExit('Stale Mac worker module: '+source.name)

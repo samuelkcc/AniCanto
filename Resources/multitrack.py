@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 import uuid
 
-ENGINES = {'gpt-sovits-v2':'GPT-SoVITS V2 Pro Plus','gpt-sovits-v3':'GPT-SoVITS V3','cosyvoice3': 'CosyVoice 3', 'gpt-sovits': 'GPT-SoVITS V4', 'qwen-tts': 'Qwen3-TTS','voxcpm2':'VoxCPM2','wsyue':'WenetSpeech-Yue','drama3':'Drama 3'}
+ENGINES = {'gpt-sovits-v2':'GPT-SoVITS V2 Pro Plus','gpt-sovits-v3':'GPT-SoVITS V3','cosyvoice3': 'CosyVoice 3', 'gpt-sovits': 'GPT-SoVITS V4', 'qwen-tts': 'Qwen3-TTS','voxcpm2':'VoxCPM2','wsyue':'WenetSpeech-Yue','drama3':'Drama 3','ming3':'Ming 3.0'}
 
 
 def batch_completion(cfg, review_path, partial):
@@ -25,6 +25,7 @@ def batch_completion(cfg, review_path, partial):
 
 
 def recorded_model(row,cfg):
+    if row['engine']=='ming3':return cfg.get('mingRevision')
     if row['engine'].startswith('gpt-sovits'):
         try:settings=json.loads((Path(row['folder'])/'review.json').read_text()).get('config',{})
         except (OSError,ValueError):settings={}
@@ -431,6 +432,8 @@ def render(w, request):
         if ai_result:
             from ai_result_repair import finish
             ai_result=finish(w,job,successes,ai_result)
+    from desktop_voice_guard import review_tracks
+    listening = review_tracks(w,cfg,successes,target_keys)
     from dialogue_delivery import audit as delivery_audit
     delivery_coverage=delivery_audit(successes)
     w.atomic_json(job/'dialogue-delivery-audit.json',delivery_coverage)
@@ -600,6 +603,7 @@ def render(w, request):
     report['automaticRecovery']=[dict(engine=x['engine'],language=x['language'],path=str(x['folder']/'automatic-recovery.json')) for x in successes if (x['folder']/'automatic-recovery.json').is_file()]
     report['audioFallbacks']=audio_fallbacks
     report['encodedSpeechChecks']=encoded_checks
+    if listening:report['desktopListening']=listening
     report['captionSpanRecovery']=dict(changed=len(span_changes),path=str(job/'caption-span-recovery.json'))
     report['originalFailedEngines']=original_failures
     if ai_result:report['aiAutoFix']=ai_result
@@ -667,7 +671,7 @@ def render(w, request):
     (job/'result-summary.txt').write_text(summary)
     if ai_result:
         from ai_result_repair import summary as ai_summary
-        summary=ai_summary(ai_result)+'\n'+delivery_summary(delivery_coverage)+f'\n配音音軌：{len(successes)}/{len(pairs)}；字幕軌：{len(tracks)}。\n成品：{destination}\n詳細紀錄：{job / "ai-repair-summary.json"}'
+        summary=ai_summary(ai_result)+'\n'+delivery_summary(delivery_coverage)+f'\n配音音軌：{len(successes)}/{len(pairs)}；字幕軌：{len(embedded)}。\n成品：{destination}\n詳細紀錄：{job / "ai-repair-summary.json"}'
         partial=bool(failures or ai_result['unresolved'] or delivery_coverage['status']=='missing-dialogue')
         (job/'result-summary.txt').write_text(summary)
     if recovered_scripts:
@@ -700,7 +704,19 @@ def render(w, request):
         from repair_limits import read as recovery_read,root as recovery_root
         report['systemVoiceFallbacks']=[dict(engine=row['engine'],language=row['language'],**item) for row in successes for item in row['report'].get('systemVoiceFallbacks',[])]
         report['repairTimeBudget']=recovery_read(recovery_root(cfg,job)/'repair-time-budget.json')
-    report['qualityDefects']=bool(partial or incomplete_delivery)
+    notes=[]
+    if package_warnings:
+        notes.append(f'字幕封裝 {len(embedded)}/{len(tracks)}；附加音軌或字幕有遺漏，請查閱報告。')
+    if listening:
+        flagged=sum(len(item['issues']) for item in listening)
+        if flagged:notes.append(f'混音或粵語覆聽有 {flagged} 段需要試聽，已保留錄音。')
+        if any(item['status'] not in ('checked','no-eligible-takes') for item in listening):
+            notes.append('部分聲音檢查未能完成，請查閱報告。')
+    if notes:
+        report['qualityStatus']='needs-review'
+        summary+='\n'+'\n'.join(notes)
+        (job/'result-summary.txt').write_text(summary)
+    report['qualityDefects']=bool(partial or incomplete_delivery or notes)
     w.atomic_json(job/'report.json',report)
     # A finished, playable export is a final version. Quality findings remain
     # in the report and never change its filename or block the next video.
@@ -714,4 +730,4 @@ def render(w, request):
     sync(cfg['storage'],review_path,destination,review['status'])
     from production_progress import finish
     finish(partial=partial,exported=destination.is_file())
-    w.emit('完成', ('正式成品已保存；缺聲及原聲後備位置已記入校對報告。' if incomplete_delivery else (ai_summary(ai_result) if ai_result else f'已輸出 {len(successes)} 條配音音軌。' + (' 部分引擎失敗，可重試；已完成音軌會沿用。' if failures else '') + ' 聲線同時間仍請試聽核對。')),1,output=str(destination),artifactRole='published',deliveryKind='complete',partial=False,autoRepair=bool(ai_result),**batch_completion(cfg,review_path,False))
+    w.emit('完成', (' '.join(notes) if notes else '正式成品已保存；缺聲及原聲後備位置已記入校對報告。' if incomplete_delivery else (ai_summary(ai_result) if ai_result else f'已輸出 {len(successes)} 條配音音軌。' + (' 部分引擎失敗，可重試；已完成音軌會沿用。' if failures else '') + ' 聲線同時間仍請試聽核對。')),1,output=str(destination),artifactRole='published',deliveryKind='complete',partial=False,autoRepair=bool(ai_result),**batch_completion(cfg,review_path,False))

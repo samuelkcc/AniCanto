@@ -13,15 +13,15 @@ struct VoiceEngineChoice: Identifiable, Decodable {
     static func requiresReference(_ id:String)->Bool {all.contains {$0.id==id} || ["gpt-sovits-v3","qwen-tts"].contains(id)}
     static let gpt = Self(id:"gpt-sovits", title:"GPT-SoVITS V4", memory:"16 GB+", download:"1.82 GB", kind:"gsv")
     var gsvVersion:String? {id=="gpt-sovits-v2" ? "v2ProPlus":id=="gpt-sovits-v3" ? "v3":id=="gpt-sovits" ? "v4":nil}
-    var shortTitle:String {if id=="gpt-sovits-v2" {return "V2 Pro+"};return gsvVersion.map {"GPT "+$0.uppercased()} ?? (id=="voxcpm2" ? "VoxCPM2":id=="wsyue" ? "WS-Yue":id=="drama3" ? "Drama 3":"Cosy 3")}
+    var shortTitle:String {if id=="ming3" {return "Ming 3.0"};if id=="gpt-sovits-v2" {return "V2 Pro+"};return gsvVersion.map {"GPT "+$0.uppercased()} ?? (id=="voxcpm2" ? "VoxCPM2":id=="wsyue" ? "WS-Yue":id=="drama3" ? "Drama 3":"Cosy 3")}
     var languages:[String] {StudioContract.rows.first {$0.id==id}?.languages ?? ["yue","en"]}
     static let all:[Self] = StudioContract.rows.map {Self(id:$0.id,title:$0.title,memory:$0.memory,download:$0.download,kind:$0.kind)}
 }
 
 extension AppModel {
     var selectedEngines: [String] { let primary=VoiceEngineChoice.active(ttsBackend); return [primary] + extraEngines.filter { id in id != primary && VoiceEngineChoice.all.contains(where:{$0.id==id}) }.sorted() }
-    func voiceModelSelection(_ id:String)->String {switch id {case "gpt-sovits-v2":return "v2ProPlus";case "gpt-sovits":return "v4";case "gpt-sovits-v3":return "v3";case "drama3":return drama3Model;case "voxcpm2":return voxcpmModel;case "wsyue":return wsyueModel;case "qwen-tts":return qwenModel;default:return cosyModel}}
-    func setVoiceModel(_ id:String,_ value:String) {switch id {case "gpt-sovits-v2","gpt-sovits","gpt-sovits-v3":break;case "drama3":drama3Model=value;case "voxcpm2":voxcpmModel=value;case "wsyue":wsyueModel=value;case "qwen-tts":qwenModel=value;default:cosyModel=value}}
+    func voiceModelSelection(_ id:String)->String {switch id {case "gpt-sovits-v2":return "v2ProPlus";case "gpt-sovits":return "v4";case "gpt-sovits-v3":return "v3";case "ming3":return "ming3-0.5b-8bit";case "drama3":return drama3Model;case "voxcpm2":return voxcpmModel;case "wsyue":return wsyueModel;case "qwen-tts":return qwenModel;default:return cosyModel}}
+    func setVoiceModel(_ id:String,_ value:String) {switch id {case "gpt-sovits-v2","gpt-sovits","gpt-sovits-v3":break;case "ming3":break;case "drama3":drama3Model=value;case "voxcpm2":voxcpmModel=value;case "wsyue":wsyueModel=value;case "qwen-tts":qwenModel=value;default:cosyModel=value}}
     func engineReady(_ id: String,language:String?=nil) -> Bool {
         if let language,let choice=VoiceEngineChoice.all.first(where:{$0.id==id}),!choice.languages.contains(language) {return false}
         return id.hasPrefix("gpt-sovits") ? engine.gsvVersionReady(VoiceEngineChoice.all.first {$0.id==id}?.gsvVersion ?? "v4") : VoiceModelVariant.all.first(where:{$0.id == voiceModelSelection(id)}).map(voiceVariantReady) ?? false

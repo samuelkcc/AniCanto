@@ -6,6 +6,7 @@ one place so an untouched Expert panel has the same output as Basic mode.
 import math
 
 SPECS = {
+    'ming3': {},
     'drama3': {
         'dramaTemperature': (1., .3, 1.2, float),
         'dramaTopP': (.9, .3, 1., float),

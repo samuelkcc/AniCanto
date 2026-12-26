@@ -171,6 +171,7 @@ def translate(w,cfg,job,cues):
                     else:remaining.append(i)
                 pending=remaining;w.atomic_json(Path(job)/'cues.json',cues)
             for i in fresh:
+                if language=='yue':__import__('dialogue_draft460').check(cfg,cues,i)
                 if not valid_target(cues[i].get(field,''),language,source_language):
                     cues[i][field]='';cues[i].setdefault('normalDefects',[]).append('missing-'+field)
                 elif language=='yue' and written_mandarin(cues[i].get(field,'')):cues[i].setdefault('normalDefects',[]).append('written-register-needs-review')
@@ -463,6 +464,9 @@ def inspect(cfg,job,cues,paths,emit):
 
 @bounded_repair('normal_mode.repair_missing_only')
 def repair_missing_only(cfg,job,cues,paths,run,emit):
+    import desktop_voice_guard as guard
+    def usable(path):
+        return audio_present(path) and (not guard.enabled(cfg) or guard.sustained(path))
     from worker import atomic_json
     from dubbing import gsv_audio,is_vocalization
     from normal_policy import finish_requested
@@ -484,11 +488,20 @@ def repair_missing_only(cfg,job,cues,paths,run,emit):
     previous={r['index']:r for r in saved.get('rows',[])}
     for row in rows:
         old=previous.get(row['index'],{})
-        if old.get('repaired') and audio_present(old.get('candidateAudio','')):
+        if old.get('repaired') and usable(old.get('candidateAudio','')):
             selected[row['position']]=Path(old['candidateAudio']);row.update(repaired=True,candidateAudio=old['candidateAudio'],attempts=old.get('attempts',[]))
+    if guard.enabled(cfg):
+        # A retry with the same missing source reference cannot generate speech.
+        profiles={p['id']:p for p in cfg.get('voiceProfiles',[]) if p.get('id')}
+        for row in rows:
+            cue=cues[row['position']]
+            p=profiles.get(cue.get('speakerId'),{})
+            if (not row['repaired'] and cfg.get('voiceStyleMode')=='clone' and not p.get('engineReferences')
+                and p.get('referenceIssue') and (not p.get('reference') or not p.get('promptText','').strip())):
+                row.update(referenceUnavailable=True,reason='missing-source-reference')
     for attempt in range(max(0,min(2,int(cfg.get('maximumMissingRepairAttempts',2))))):
         if finish_requested(cfg):break
-        active=[r for r in rows if not r['repaired'] and r['index'] not in history.get(str(attempt),[])]
+        active=[r for r in rows if not r['repaired'] and not r.get('referenceUnavailable') and r['index'] not in history.get(str(attempt),[])]
         if not active:continue
         pending=[dict(cues[r['position']],reviewIndex=r['index']-1,_seed=104771+attempt*104729) for r in active]
         key=hashlib.sha256(json.dumps([cfg.get('ttsBackend'),cfg.get('targetLanguage'),pending,attempt],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:24]
@@ -502,7 +515,7 @@ def repair_missing_only(cfg,job,cues,paths,run,emit):
         except (OSError,RuntimeError,ValueError) as error:
             fresh=[];emit('一般補回缺聲','未完成補聲；已生成錄音保留：'+str(error)[:180])
         for row,audio in zip(active,fresh):
-            accepted=audio_present(audio);row['attempts'].append(dict(candidateAudio=str(audio),repaired=accepted))
+            accepted=usable(audio);row['attempts'].append(dict(candidateAudio=str(audio),repaired=accepted))
             if accepted:selected[row['position']]=Path(audio);row.update(repaired=True,candidateAudio=str(audio))
         atomic_json(marker,dict(policy='missing-only',identity=identity,attempts=history,maximumExtraAttempts=2,rows=rows))
     old=job/'normal-checks.json';prior={}

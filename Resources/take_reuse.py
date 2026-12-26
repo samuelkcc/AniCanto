@@ -38,6 +38,7 @@ def identity(request,item,engine,hashes):
         if key not in hashes:hashes[key]=hashlib.sha256(reference.read_bytes()).hexdigest()
     except OSError:return None
     config={k:request.get(k) for k in CONFIG_FIELDS}
+    if engine=='ming3':config['mingRevision']=request.get('mingRevision')
     config['targetLanguage']=request.get('targetLanguage','yue')
     config['productionMode']=request.get('productionMode','standard')
     values={k:item.get(k) for k in ITEM_FIELDS}
@@ -91,7 +92,12 @@ def plan(job,request,engine):
             if path.with_suffix('.failure.json').exists():continue
             if type(item.get('reviewIndex')) is int and item['reviewIndex']+1 in flagged:continue
             generation=read(path.with_suffix('.generation.json'))
-            if generation and generation.get('status')!='completed':continue
+            if engine=='ming3':
+                # Early Mac trials recorded the completed inference before the WAV
+                # was published. Check the model, WAV and the failure marker too.
+                if not generation or generation.get('revision')!=request.get('mingRevision'):continue
+                if not generation.get('generatedSeconds') or generation.get('status','completed')!='completed':continue
+            elif generation and generation.get('status')!='completed':continue
             if engine=='drama3' and __import__('drama_prompt').defects(generation):continue
             if not healthy(path):continue
             found[key]=(path,manifest,generation)
@@ -103,7 +109,7 @@ def plan(job,request,engine):
     return rows,existing
 
 def recover(job,request,engine,emit):
-    if engine not in ('drama3','tts','cosy','voxcpm2','wsyue','qwen'):return
+    if engine not in ('drama3','tts','cosy','voxcpm2','wsyue','qwen','ming3'):return
     rows,existing=plan(job,request,engine)
     receipt=[]
     for row in rows:

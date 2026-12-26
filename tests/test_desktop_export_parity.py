@@ -99,6 +99,21 @@ class DesktopExportTests(unittest.TestCase):
         self.assertIn('00:00:02,500 --> 00:00:03,000\n丙', actual)
         self.assertEqual(source.read_text(encoding='utf-8'), text)
 
+    def test_bad_middle_track_preserves_other_languages_and_times(self):
+        self.build_video(self.base)
+        tracks=[]
+        for lang,word in [('yue','你好'),('zh',''),('en','Welcome')]:
+            path=self.root/(lang+'.srt')
+            path.write_text(f'1\n00:00:01,500 --> 00:00:02,500\n{word}\n' if word else 'invalid')
+            tracks.append(dict(path=path,mode=lang,language=lang))
+        out,_,_,kept,warnings=export_packages.package(
+            self.cfg,self.run_cli,Mock(),self.base,self.candidate,4,[],tracks,self.probe(self.base))
+        self.assertEqual(kept,[tracks[0],tracks[-1]])
+        self.assertEqual([warning['position'] for warning in warnings],[1])
+        for n,word in enumerate(['你好','Welcome']):
+            data=self.run_cli(['ffmpeg','-v','error','-i',out,'-map',f'0:s:{n}','-f','srt','-']).decode()
+            self.assertIn('00:00:01,500 --> 00:00:02,500\n'+word,data)
+
     def test_required_track_and_user_cancel_cannot_report_success(self):
         self.build_video(self.base)
         self.build_video(self.source)

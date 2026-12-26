@@ -15,7 +15,7 @@ import time
 
 HERE = Path(__file__).resolve().parent
 SHARED = HERE/'shared' if (HERE/'shared').is_dir() else HERE.parent/'Resources'
-ACTIONS = {'tts':'gpt', 'separate':'separator', 'speakers':'separator', 'independent-voices':'separator', 'cosy':'cosy', 'asr':'asr', 'normal-listen':'asr', 'voxcpm2':'local', 'wsyue':'local', 'drama3':'drama3'}
+ACTIONS = {'ming3':'ming3', 'tts':'gpt', 'separate':'separator', 'speakers':'separator', 'independent-voices':'separator', 'cosy':'cosy', 'asr':'asr', 'normal-listen':'asr', 'voxcpm2':'local', 'wsyue':'local', 'drama3':'drama3'}
 
 
 def launch_spec(cfg, action, request):
@@ -23,13 +23,17 @@ def launch_spec(cfg, action, request):
     if action not in ACTIONS:
         raise ValueError(f'Windows native adapter is not integrated for {action}; no incompatible Mac runtime was launched.')
     root=Path(cfg['storage']);kind=ACTIONS[action]
-    runtime='analysis' if kind=='separator' else 'worker' if kind=='drama3' else kind
+    runtime='analysis' if kind=='separator' else 'worker' if kind in ('drama3','ming3') else kind
     marker=root/f'{kind}-windows-ready.json'
     try:ready=json.loads(marker.read_text(encoding='utf-8'))
     except (OSError,ValueError) as error:
         raise ValueError(f'Native Windows {kind} setup is incomplete.') from error
     if not isinstance(ready,dict) or ready.get('modelLoadPassed') is not True:
         raise ValueError(f'Native Windows {kind} has not passed its model-load probe.')
+    if kind=='ming3':
+        import ming_native
+        if not ready.get('speechInferencePassed') or ready.get('variant')!=ming_native.MODEL or ready.get('revision')!=ming_native.REVISION:
+            raise ValueError('Run Ming 3.0 setup and verify speech before conversion.')
     if kind=='local':
         if ready.get('speechInferencePassed') is not True or action not in ready.get('verifiedEngines',[]):
             raise ValueError('The selected native voice engine has not passed its own speech probe.')
@@ -45,6 +49,7 @@ def launch_spec(cfg, action, request):
     if backend not in ('nvidia','amd','cpu','cuda') or (backend=='cuda' and action!='drama3'):raise ValueError('Unsupported native voice runtime backend.')
     wanted=request.get('device', 'auto')
     if wanted=='mps':wanted='auto' # Only the hardware choice migrates, never MLX weights.
+    if action=='ming3':wanted='cpu'
     if wanted not in ('auto','cpu','cuda') and not str(wanted).startswith('cuda:'):
         raise ValueError('Unsupported native voice inference device.')
     if backend=='cpu' and str(wanted).startswith('cuda'):raise ValueError('CUDA was requested from a CPU-only runtime.')
@@ -53,6 +58,10 @@ def launch_spec(cfg, action, request):
     index=int(str(wanted).split(':',1)[1]) if str(wanted).startswith('cuda:') else int(request.get('gpuIndex',0))
     if index<0:raise ValueError('Invalid native GPU index.')
     native=dict(request,device=device,gpuIndex=index,nativeBackend=backend,nativeFormat=ready.get('nativeFormat','pytorch'),nativeAdapter='shared-worker-1')
+    if kind=='ming3':
+        if request.get('mingRevision',cfg.get('mingRevision'))!=ming_native.REVISION:
+            raise ValueError('The saved Ming revision does not match the Windows runtime.')
+        native.update(mingRevision=ming_native.REVISION,mingModel=ming_native.MODEL)
     if kind=='local':native[key]=expected
     if action=='drama3' and ready.get('variant')=='drama3-small-iq3' and request.get('drama3Model',cfg.get('drama3Model'))!='drama3-small-iq3':raise ValueError('Drama3-small is retired and cannot replace the selected model. Deploy a supported quality preset.')
     if action=='drama3':native.update(drama3Backend=device,drama3Model=ready.get('variant',request.get('drama3Model','drama3-native-q2')))
@@ -65,7 +74,7 @@ def run_model_job(cfg, action, request, emit):
     request=dict(request,asrModel=cfg.get('asrModel'))
     if cfg.get('_trackControl'):request['_trackControl']=cfg['_trackControl']
     check(request)
-    if action in ('tts','cosy','voxcpm2','wsyue','drama3'):
+    if action in ('tts','cosy','voxcpm2','wsyue','drama3','ming3'):
         from native_service import unload
         unload(cfg)
     python,request=launch_spec(cfg,action,request)

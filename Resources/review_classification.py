@@ -9,6 +9,19 @@ def read(path,default):
   value=json.loads(Path(path).read_text());return value if isinstance(value,type(default)) else default
  except (OSError,ValueError):return default
 
+def current_generic(records, timing, evidence):
+ """Only the actual input to the current render can earn the generic badge."""
+ source = timing.get('generationSourceAudio')
+ if not source or any(timing.get(k) for k in ('skipped','originalPreserved','originalFallback')):
+  return False
+ for take in records:
+  if (take.get('status') in ('adopted','selected-unverified')
+      and take.get('selectedAudio') == source and take.get('selectedAudioSHA256')
+      and evidence.inspect(source).get('sha256') == take['selectedAudioSHA256']):
+   return True
+ return False
+
+
 class AudioEvidence:
  """Runs in the backend RPC, off the interface thread. Cache is optional telemetry."""
  def __init__(self,root,bound):
@@ -65,6 +78,9 @@ def project(root,report,review,row,evidence,contexts):
    folder,local_review=contexts.get((language,engine),(Path(root),review));timings={x['index']:x for x in read(folder/'timing.json',[]) if type(x.get('index')) is int}
    coverage=tracks.get((language,engine),{});delivered={x['index']:x for x in coverage.get('rows',[])};excluded={x['index']:x for x in coverage.get('excluded',[])}
    local_cues={c.get('reviewIndex',n)+1:c for n,c in enumerate(local_review.get('cues',[]))}
+   bank={}
+   for entry in read(folder/'target-reference-recovery.json',{}).values():
+    if isinstance(entry,dict):bank.setdefault(entry.get('index'),[]).append(entry)
    for n,parent in enumerate(cues):
     index=parent.get('reviewIndex',n)+1;cue=local_cues.get(index,parent);key=(index,language,engine);issue=items.get(key);fixed=resolved.get(key);timing=timings.get(index,{});delivery=delivered.get(index,{})
     draft_choice=choices.get((index,language+':'+engine))
@@ -78,6 +94,7 @@ def project(root,report,review,row,evidence,contexts):
     available=health['state']=='available'
     if not choice and (timing.get('originalFallback') or timing.get('originalPreserved')):available=False;health=dict(health,state='missing-target')
     if not choice and timing.get('skipped'):available=False;health=dict(health,state='missing-target')
+    generic=available and not choice and current_generic(bank.get(index,()),timing,evidence)
     stale_physical=bool(issue and issue.get('kind') in PHYSICAL and available and (delivery.get('available') or choice))
     # Current health disproves only an old physical absence. Keep other current
     # language, wording and timing evidence as an advisory, with history intact.
@@ -96,15 +113,16 @@ def project(root,report,review,row,evidence,contexts):
     else:
      advisory=bool(issue and issue.get('kind') not in PHYSICAL and issue.get('kind') not in ('first-audible-take-retained','target-reference-recovery','automatic-recovery','failed-voice-choice','preview-original-fallback')) or bool(cue.get('sourcePrimaryFallback') or cue.get('translationWarnings'))
      if isinstance(timing.get('renderedEnd'),(int,float)) and isinstance(cue.get('end'),(int,float)) and timing['renderedEnd']-cue['end']>2:advisory=True
-     group='reportAdvisory' if advisory else 'reportAvailable';state='available'
+     group='reportAdvisory' if advisory or generic else 'reportAvailable';state='available'
     if issue and (cue.get('captionCovered') or cue.get('originalSpeechReason')=='subtitle-continuation'):
      history.append(dict(issue));issue=dict(issue,kind='subtitle-continuation',message='Shared subtitle content is assigned to a main spoken turn. Continuation fragments avoid repeating the same translation; this alone is not missing dubbing.',repairEligible=False,reviewLevel='advisory');items[key]=issue
     if issue:
-     issue.update(reportGroup=group,deliveryState=state,recordingSHA256=health.get('sha256'))
+     issue.update(genericVoiceUsed=generic,reportGroup=group,deliveryState=state,recordingSHA256=health.get('sha256'))
      if available and issue.get('kind')=='first-audible-take-retained':issue['reviewLevel']='available'
     record=dict(index=index,engine=engine,language=language,captionOnly=bool(cue.get('captionOnly')),captionCovered=bool(cue.get('captionCovered')),captionCoverageOwners=cue.get('captionCoverageOwners',[]),preservationReason=cue.get('originalSpeechReason'),reportGroup=group,deliveryState=state,recordingAvailable=available,recordingSHA256=health.get('sha256'),selectedAudio=str(path) if path and available else None,processingState=row.get('status','unknown'),verificationState='inconclusive' if issue else 'not-run',hasReviewNote=group=='reportAdvisory',repaired=bool(fixed and available),userChoice=bool(choice),pendingExport=bool(draft_choice),qualityCertified=False)
+    record['genericVoiceUsed']=generic
     rows.append(record)
  counts={k:sum(x['reportGroup']==k for x in rows) for k in ['reportMissing','reportAdvisory','reportAvailable','reportPreserved','reportSource','checking']}
  report.update(issues=list(items.values()),resolvedIssues=list(resolved.values()),reportRows=rows,reportHistory=history,reportClassificationRevision=REVISION)
- report['reviewState'].update(reportCounts=counts,sourceUnconfirmed=counts['reportSource'],pending=counts['reportMissing'],needsDubbing=counts['reportMissing'],repairEligible=sum(x.get('reportGroup')=='reportMissing' and bool(x.get('repairEligible')) for x in items.values()),advisory=counts['reportAdvisory'],available=counts['reportAvailable'],checking=counts['checking'],userChoices=sum(x['userChoice'] for x in rows),repaired=sum(x['repaired'] for x in rows),qualityCertified=False)
+ report['reviewState'].update(genericVoiceFills=sum(x['genericVoiceUsed'] for x in rows),reportCounts=counts,sourceUnconfirmed=counts['reportSource'],pending=counts['reportMissing'],needsDubbing=counts['reportMissing'],repairEligible=sum(x.get('reportGroup')=='reportMissing' and bool(x.get('repairEligible')) for x in items.values()),advisory=counts['reportAdvisory'],available=counts['reportAvailable'],checking=counts['checking'],userChoices=sum(x['userChoice'] for x in rows),repaired=sum(x['repaired'] for x in rows),qualityCertified=False)
  evidence.flush();return report

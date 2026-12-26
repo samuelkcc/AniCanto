@@ -1,4 +1,4 @@
-"""Per-line original references without speaker embeddings, clustering or vision.
+"""Per-line original references with optional verified speaker matching.
 
 Each reference is bounded to its own source utterance. New versioned requests
 use digital silence for the engine floor. Legacy requests retain their saved
@@ -229,11 +229,21 @@ def prepare(cfg, emit):
             emit('逐句聲音配對',f'已準備第 {index+1}/{len(cfg["cues"])} 句獨立原聲參考。',workID='independent-voice-mapping',workCompleted=index+1,workTotal=len(cfg['cues']))
     result=dict(revision=policy_revision(cfg),profiles=profiles,assignments=assignments,speakerGrouped=False,visualAnalysis=False)
     from worker import atomic_json
+    import desktop_voice_guard as guard
+    if guard.enabled(cfg):
+        try:
+            result['speakerCheck']=guard.analyze(cfg, profiles)
+        except Exception as error:
+            # Optional ONNX providers have runtime-specific exception classes.
+            from track_control import UserSkipped
+            if isinstance(error, UserSkipped):raise
+            result['speakerCheck']=dict(status='unavailable',error=str(error)[:300])
     atomic_json(job/'independent-voices.json',result)
 
 
 def assign(cfg,job,cues,emit):
     started=time.monotonic()
+    import desktop_voice_guard as guard
     from dubbing import model_job
     from speakers import transcribe_profiles
     from model_catalog import folder,choice,selected
@@ -248,12 +258,15 @@ def assign(cfg,job,cues,emit):
     if revision in SOURCE_WINDOW_REVISIONS:
         identity.append([(c.get('timingSource'),bool(c.get('subtitleContentOnlyGap'))) for c in cues])
     if own_voice_first(cfg):
-        identity.append([cfg.get('ttsBackend'),cfg.get('drama3Model'),[(c.get('japanese'),c.get('mixedVoices')) for c in cues]])
+        identity.append([cfg.get('ttsBackend'),cfg.get('drama3Model'),[(c.get('japanese'),bool(c.get('mixedVoices')) if guard.enabled(cfg) else c.get('mixedVoices')) for c in cues]])
     if cfg.get('sourceForcedAlignmentRevision'):
         identity.append([cfg['sourceForcedAlignmentRevision'],[c.get('sourceAlignedReference') for c in cues]])
     if content_bound(cfg):
         with source.open('rb') as stream:identity.append([IDENTITY_REVISION379,hashlib.file_digest(stream,'sha256').hexdigest()])
     if __import__('source_workflow').subtitle_content_only(cfg):identity.append(['subtitle-content-only',[bool(c.get('subtitleContentOnlyGap')) for c in cues]])
+    if guard.enabled(cfg):
+        identity.append([guard.REVISION, cfg.get('sourceLanguage'), [{k:c.get(k) for k in
+            ('japanese','captionOnly','sourceClockFallback','sourceVoiceStart','sourceVoiceEnd','timingSource','id')} | {'eligible':guard.eligible(c),'actor':guard.actor(c)} for c in cues]])
     key=hashlib.sha256(json.dumps(identity).encode()).hexdigest();cache=job/'independent-voices.json'
     saved=json.loads(cache.read_text()) if cache.exists() else {}
     def intact(profile):
@@ -265,7 +278,7 @@ def assign(cfg,job,cues,emit):
         return not expected or hashlib.sha256(path.read_bytes()).hexdigest()==expected
     reused=saved.get('key')==key and all(intact(p) for p in saved.get('profiles',[]))
     if not reused:
-        model_job(cfg,'independent-voices',dict(storage=str(root),job=str(job),audio=str(source),cues=cues,sourceLanguage=cfg.get('sourceLanguage','ja'),productionMode=cfg.get('productionMode','standard'),continueOnError=cfg.get('continueOnError',True),voiceReferencePaddingRevision=cfg.get('voiceReferencePaddingRevision'),voiceReferenceIdentityRevision=cfg.get('voiceReferenceIdentityRevision'),voiceReferenceWindowRevision=cfg.get('voiceReferenceWindowRevision'),ttsBackend=cfg.get('ttsBackend'),drama3Model=cfg.get('drama3Model')),emit)
+        model_job(cfg,'independent-voices',dict(desktopVoiceGuard=cfg.get('desktopVoiceGuard') if guard.enabled(cfg) else None,storage=str(root),job=str(job),audio=str(source),cues=cues,sourceLanguage=cfg.get('sourceLanguage','ja'),productionMode=cfg.get('productionMode','standard'),continueOnError=cfg.get('continueOnError',True),voiceReferencePaddingRevision=cfg.get('voiceReferencePaddingRevision'),voiceReferenceIdentityRevision=cfg.get('voiceReferenceIdentityRevision'),voiceReferenceWindowRevision=cfg.get('voiceReferenceWindowRevision'),ttsBackend=cfg.get('ttsBackend'),drama3Model=cfg.get('drama3Model')),emit)
         saved=json.loads(cache.read_text())
         speech=folder(root,choice(cfg.get('referenceSpeechModel') or selected(root,'referenceSpeech')))
         ready=[p for p in saved['profiles'] if p.get('reference')]
@@ -281,6 +294,7 @@ def assign(cfg,job,cues,emit):
             if text:profile['promptText']=text;profile['transcriptSource']='cue-source-wording';owned+=1
         if ready:emit('角色參考',f'{len(ready)} 句獨立原聲參考：{owned} 句直接用返本句時段嘅原文，其餘 {len(ready)-owned} 句先需要逐句辨識。',.29)
         transcribe_profiles(dict(cfg,independentVoiceMapping=True),job,ready,speech,emit)
+        if guard.enabled(cfg) and 'speakerCheck' in saved:guard.bind(saved,cues)
         saved['key']=key
         from worker import atomic_json
         atomic_json(cache,saved)
@@ -289,11 +303,19 @@ def assign(cfg,job,cues,emit):
         cue.update({k:v for k,v in row.items() if k!='index'})
     cfg.update(voiceProfiles=saved['profiles'],defaultSpeaker='',independentVoiceMapping=True)
     result=dict(status='complete',requested='independent',actual='independent',analyzed=len(saved['profiles']),total=sum(c.get('enabled',True) for c in cues),shortReferences=sum(bool(p.get('shortReference')) for p in saved['profiles']),sceneToneReferences=sum(p.get('paddingMethod')=='scene-tone' for p in saved['profiles']),silencePaddedReferences=sum(p.get('paddingMethod')=='silence' for p in saved['profiles']),missingReferences=sum(not p.get('reference') or not p.get('promptText') for p in saved['profiles']),speakerGrouped=False,visualAnalysis=False,method=policy_revision(cfg),elapsedSeconds=round(time.monotonic()-started,3),cacheReused=reused)
+    if guard.enabled(cfg):
+        result['speakerCheck']=saved.get('speakerCheck',{})
+        result['speakerGrouped']=bool(result['speakerCheck'].get('shared'))
+        if reused:
+            result['speakerCheck']=dict(result['speakerCheck'],modelCalls=0,seconds=0,cacheReused=True)
     cfg['roleAnalysisResult']=result
     from worker import atomic_json
     atomic_json(job/'voice-mapping.json',dict(result,profiles=saved['profiles']))
     # Lightweight compatibility feed for the live preview; these are per-line
     # references, never acoustic or visual character groups.
     atomic_json(job/'turn-voices.json',saved['profiles'])
+    if guard.enabled(cfg):
+        emit('逐句聲音配對',f"已準備 {len(saved['profiles'])} 句參考，共用聲線 {result['speakerCheck'].get('shared',0)} 句。",.29)
+        return cues
     emit('逐句聲音配對',f'已準備 {len(saved["profiles"])} 句獨立參考；沒有聲紋分組或角色畫面分析。',.29)
     return cues

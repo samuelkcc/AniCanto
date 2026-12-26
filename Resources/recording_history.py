@@ -78,7 +78,7 @@ def preserve_request(cfg, action, request):
     Readers also expose legacy diagnostic files, so an existing episode does
     not need to be regenerated merely to audition its failures.
     """
-    if action not in ('tts', 'cosy', 'qwen', 'voxcpm2', 'wsyue', 'drama3'):
+    if action not in ('tts', 'cosy', 'qwen', 'voxcpm2', 'wsyue', 'drama3', 'ming3'):
         return
     job = request.get('job')
     if not job:

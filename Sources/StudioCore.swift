@@ -52,10 +52,22 @@ extension Engine {
         let inventory=ModelOption.all.filter {$0.ready(root) || $0.ready(resources)}
         let installed=inventory.map(\.id)
         let selected=(try? Data(contentsOf:root.appendingPathComponent("model-selections.json"))).flatMap {try? JSONSerialization.jsonObject(with:$0) as? [String:String]} ?? [:]
-        var plan=try StudioContract.call(["operation":"deployment","hardware":StudioContract.hardware(resources:resources),"models":models,"engine":engine,"installedModels":installed,"selectedModels":selected,"requestedModels":requested,"singleModelPerCategory":true],resources:resources)
+        var plan=try StudioContract.call(["operation":"deployment","hardware":StudioContract.hardware(resources:resources),"models":models,"engine":engine,"installedModels":installed,"selectedModels":selected,"requestedModels":requested.filter { $0.key != "hkReadback" },"singleModelPerCategory":true],resources:resources)
         plan["requestedModels"]=requested
         #if arch(arm64)
         func addSpeechAcceleration(_ value:inout [String:Any]) {
+            if requested["hkReadback"] == "hk-asr-mlx8",
+               var roles=value["roles"] as? [String:String], var rows=value["downloads"] as? [[String:Any]], !rows.isEmpty,
+               var row=(models as? [[String:Any]])?.first(where:{$0["id"] as? String == "hk-asr-mlx8"}) {
+                let id="hk-asr-mlx8"
+                row["installed"]=installed.contains(id)
+                row["purposeKey"]="hkReadback"
+                roles["hkReadback"]=id
+                rows.append(row)
+                value["roles"]=roles
+                value["downloads"]=rows
+                value["modelDownloadBytes"]=rows.filter {$0["installed"] as? Bool != true}.reduce(Int64(0)) {$0+(($1["bytes"] as? NSNumber)?.int64Value ?? 0)}
+            }
             guard var roles=value["roles"] as? [String:String],roles["speech"]=="whisper-large-v3",
                   let accelerator=(models as? [[String:Any]])?.first(where:{$0["id"] as? String=="whisper-large-v3-mlx"}) else{return}
             var downloads=value["downloads"] as? [[String:Any]] ?? []

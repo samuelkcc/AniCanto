@@ -280,7 +280,7 @@ impl Host {
             let category=m["category"].as_str().unwrap_or("");
             let id=m["id"].as_str().unwrap_or("");
             let text_supported=category!="text" || {
-                #[cfg(windows)] { ["qwen3.5:9b","qwen3.5:35b"].contains(&id) }
+                #[cfg(windows)] { ["qwen3.5:9b","qwen4:35b-a3b-q4_K_M"].contains(&id) }
                 #[cfg(not(windows))] { ["mlx:qwen3.5-9b:4bit","mlx:qwen3.5-35b-a3b:4bit"].contains(&id) }
             };
             let platform_supported={
@@ -298,10 +298,14 @@ impl Host {
         let engine=params["engine"].as_str().unwrap_or("drama3");
         let requested=params["models"].as_object().cloned().unwrap_or_default();
         #[cfg(not(windows))] {
+            let mut requested=requested;
+            if params["hkReadback"]==true {requested.insert("hkReadback".into(),json!("hk-asr-mlx8"));}
             let models=serde_json::to_string(&requested).map_err(|e|e.to_string())?;
             let mut cmd=Command::new(&self.helper);cmd.args(["--studio-plan",engine,&models]);self.environment(&mut cmd);
             let output=cmd.output().map_err(|e|e.to_string())?;
-            return String::from_utf8_lossy(&output.stdout).lines().rev().find_map(|s|serde_json::from_str(s).ok()).ok_or("The Mac setup planner did not return a plan.".into());
+            let mut plan:Value=String::from_utf8_lossy(&output.stdout).lines().rev().find_map(|s|serde_json::from_str(s).ok()).ok_or("The Mac setup planner did not return a plan.")?;
+            if let Some(roles)=plan["requestedModels"].as_object_mut(){roles.remove("hkReadback");}
+            return Ok(plan);
         }
         #[cfg(windows)] {
             let load=|p:PathBuf|->Result<Value,String>{serde_json::from_slice(&std::fs::read(p).map_err(|e|e.to_string())?).map_err(|e|e.to_string())};
@@ -344,8 +348,20 @@ impl Host {
             let upper=names.to_ascii_uppercase();
             let modern=upper.contains("BLACKWELL") || upper.contains("RTX 50") || upper.contains("RTX PRO ") || upper.contains("B200") || upper.contains("R200");
             let major=if modern {"13"}else{"12"};
+            let hk=models.iter().find(|m|m["id"]=="hk-asr-native" && params["hkReadback"]==true);
             let decorate=|value:&mut Value| {
+                if let Some(row)=hk {
+                    if value["downloads"].as_array().is_some_and(|rows|!rows.is_empty()){
+                        let ready=installed.contains(&row["id"]);
+                        value["downloads"].as_array_mut().unwrap().push(json!({"id":row["id"],"title":row["title"],"bytes":row["bytes"],"installed":ready,"purposeKey":"hkReadback"}));
+                        value["roles"]["hkReadback"]=row["id"].clone();
+                        if !ready {value["modelDownloadBytes"]=json!(value["modelDownloadBytes"].as_u64().unwrap_or(0)+row["bytes"].as_u64().unwrap_or(0));}
+                    }
+                }
                 let mut components=Vec::new();
+                let ollama=&tools["ollama"];
+                let ollama_receipt=load(self.root.join("tools/ollama/verified.json")).unwrap_or(json!({}));
+                components.push(json!({"id":"ollama","title":format!("Ollama {}",ollama["version"].as_str().unwrap_or("")),"kind":"tool","bytes":ollama["size"],"installed":ollama_receipt["sha256"]==ollama["sha256"],"required":true}));
                 if value["engine"]=="drama3" && value["voiceBackend"]=="cuda" {
                     for stem in ["drama-full-cuda","drama-full-cudart"] {
                         let key=format!("{stem}{major}");let tool=&tools[&key];

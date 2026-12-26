@@ -17,7 +17,9 @@ def finish(cfg,job,cues,paths,run,emit):
  from track_control import UserSkipped
  import repair_permissions
  from independent_voices import own_voice_first
- selected=list(paths);repair_permissions.capture(cfg,job,cues,selected)
+ import desktop_voice_guard as guard
+ selected=guard.screen_takes(cfg,job,cues,paths)
+ repair_permissions.capture(cfg,job,cues,selected)
  if (cfg.get('mixOnsetRevision') == __import__('speech_duration').MIX_REVISION
      and repair_permissions.policy(cfg) == 'first-take'):
   from independent_voices import confirmed_source_range
@@ -28,14 +30,17 @@ def finish(cfg,job,cues,paths,run,emit):
        or is_vocalization(cue) or not confirmed_source_range(cue) or audio_present(path)):
     continue
    take=repair_permissions.first(cfg,job,cue)
-   if take and not rejected_audio(cfg,job,cue.get('reviewIndex',i)+1,take):
+   if take and (not guard.enabled(cfg) or guard.sustained(take)) and not rejected_audio(cfg,job,cue.get('reviewIndex',i)+1,take):
     selected[i]=take
  # One same-reference retry leaves room for one selected-engine generic fill.
  selected=repair_missing_only(dict(cfg,maximumMissingRepairAttempts=1,_generationGuardRoot=str(job)),job,cues,selected,run,emit)
- if (not own_voice_first(cfg) or repair_permissions.generic(cfg)) and any(not audio_present(p) for p in selected):
+ # Frozen jobs keep their old policy. An explicit source choice wins in all new modes.
+ allow_bank = repair_permissions.fills_missing(cfg) if cfg.get('missingVoiceRevision') else (
+     not own_voice_first(cfg) or repair_permissions.generic(cfg))
+ if allow_bank and any(not audio_present(p) for p in selected):
   from normal_voice_fallback import repair
   from natural_schedule import prepare
-  local=dict(cfg,productionMode='normal',_mandatoryPresence=True,_objectiveFallbackOnly=True,_sourceVoiceRepairsExhausted=True)
+  local=dict(cfg,productionMode='normal',_mandatoryPresence=True,_objectiveFallbackOnly=True,_sourceVoiceRepairsExhausted=True,_generationGuardRoot=str(job))
   selected=repair(local,job,cues,selected,prepare(local,job,cues,selected,run,emit),run,emit)
  # Content checking is an explicit cap. It does not authorize a retake.
  if cfg.get('contentChecks',0)>0:

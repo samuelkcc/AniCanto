@@ -43,6 +43,18 @@ def evidence(expected,heard,detected,target='yue'):
     return dict(expected=expected,heard=heard,similarity=round(similarity(expected,heard),4),textMatches=matches,criticalDifferences=critical,detectedLanguage=detected,languageMismatch=mismatch,languageUnverified=unverified,requiresReview=not matches or bool(critical) or mismatch or unverified,acceptancePolicy='same-normalized-text-and-target-language',method='independent-local-ASR; pronunciation/meaning not certified')
 
 
+MAX_ADVISORY_CALLS = 512
+
+
+def advisory_pending(job, pending):
+    ledger = Path(job)/'desktop-listening-reservations.json'
+    spent = json.loads(ledger.read_text()) if ledger.exists() else []
+    if not isinstance(spent, list) or not all(isinstance(key, str) for key in spent):
+        raise ValueError('Invalid listening record')
+    remaining = max(0, MAX_ADVISORY_CALLS - len(spent))
+    return [row for row in pending if row['key'] not in spent][:remaining], ledger
+
+
 def inspect(cfg,job,cues,paths,emit):
     from runtime_paths import python_for
     from model_catalog import selected
@@ -57,10 +69,17 @@ def inspect(cfg,job,cues,paths,emit):
         keys.append(key)
         if key not in cache and key not in queued:
             pending.append(dict(key=key,path=str(path),expected=expected));queued.add(key)
+    stats=cfg.get('_advisoryStats')
+    reservation=None
+    if stats is not None:
+        stats['asrCacheHits']=sum(key in cache for key in keys)
+        stats['asrCalls']=0
+        pending,ledger=advisory_pending(job,pending)
+        reservation=str(ledger)
     if pending:
         emit('配音核對',f'本機重新聽 {len(pending)} 段配音，檢查漏字／重複；聽寫差異會保留供覆核。',.87)
         request=Path(job)/'speech-check-request.json'
-        request.write_text(json.dumps(dict(storage=cfg['storage'],ffmpeg=cfg['ffmpeg'],executable=cfg.get('executable'),items=pending,cache=str(cachefile),targetLanguage=cfg.get('targetLanguage','yue'),asrModel=cfg.get('asrModel')),ensure_ascii=False))
+        request.write_text(json.dumps(dict(storage=cfg['storage'],ffmpeg=cfg['ffmpeg'],executable=cfg.get('executable'),items=pending,cache=str(cachefile),reservation=reservation,targetLanguage=cfg.get('targetLanguage','yue'),asrModel=cfg.get('asrModel')),ensure_ascii=False))
         env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1')
         with (Path(job)/'speech-check.log').open('a') as log:
             p=subprocess.Popen([str(python_for(Path(cfg['storage']),'asr-runtime')),str(Path(__file__).resolve()),str(request)],env=env,stdout=subprocess.PIPE,stderr=log,text=True)
@@ -68,6 +87,7 @@ def inspect(cfg,job,cues,paths,emit):
                 log.write(line);log.flush()
                 try:
                     event=json.loads(line)
+                    if stats is not None and 'reserved' in event:stats['asrCalls']+=1
                     if event.get('stage'):emit(event['stage'],event['message'],event.get('progress'))
                 except (ValueError,KeyError):pass
             code=p.wait()
@@ -75,13 +95,19 @@ def inspect(cfg,job,cues,paths,emit):
         cache=json.loads(cachefile.read_text())
     # Re-evaluate cheap textual policy from cached raw ASR; a policy update
     # must not require loading the acoustic model again for unchanged audio.
-    checks=[dict(cache[k],**evidence(cache[k]['expected'],cache[k].get('heard',''),cache[k].get('detectedLanguage',''),cfg.get('targetLanguage','yue'))) for k in keys]
+    if stats is not None:
+        stats['asrDeferred']=sum(key not in cache for key in keys)
+        if stats['asrDeferred']:stats['status']='asr-incomplete'
+    checks=[dict(cache[k],**evidence(cache[k]['expected'],cache[k].get('heard',''),cache[k].get('detectedLanguage',''),cfg.get('targetLanguage','yue')))
+            if k in cache or stats is None else dict(deferred=True,languageUnverified=True) for k in keys]
+    if stats is not None:return checks
     from cantonese_review import review
     return review(cfg,job,cues,paths,checks,emit)
 
 
 def verify(request):
     import contextlib
+    from atomic_files import write_json
     from asr_verify import load_model,audio_array
     import numpy as np
     with contextlib.redirect_stdout(sys.stderr):model=load_model(request['storage'],request.get('asrModel'))
@@ -89,6 +115,12 @@ def verify(request):
     for index,item in enumerate(request['items']):
         raw=subprocess.check_output([request['ffmpeg'],'-v','error','-i',item['path'],'-ar','16000','-ac','1','-f','f32le','pipe:1'])
         audio=np.frombuffer(raw,dtype=np.float32).copy()
+        if request.get('reservation'):
+            ledger=Path(request['reservation'])
+            spent=json.loads(ledger.read_text()) if ledger.exists() else []
+            if item['key'] in spent or len(spent)>=MAX_ADVISORY_CALLS:continue
+            write_json(ledger,spent+[item['key']])
+            print(json.dumps(dict(reserved=index)),flush=True)
         with contextlib.redirect_stdout(sys.stderr):
             result=model.generate(audio_array(audio),max_tokens=min(384,max(48,round(len(audio)/16000*20))),verbose=False)
         heard=result.text.strip()
@@ -97,7 +129,6 @@ def verify(request):
         detected=getattr(result,'language','') or ''
         if isinstance(detected,(list,tuple)):detected=detected[0] if detected else ''
         cache[item['key']]=evidence(item['expected'],heard,detected,request.get('targetLanguage','yue'))
-        from atomic_files import write_json
         write_json(file,cache,indent=2)
         print(json.dumps(dict(stage='配音核對',message=f'已覆聽第 {index+1}/{len(request["items"])} 段配音。',progress=.87+.01*(index+1)/len(request['items']),result=cache[item['key']]),ensure_ascii=False),flush=True)
 

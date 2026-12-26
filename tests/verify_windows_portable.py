@@ -35,6 +35,15 @@ with zipfile.ZipFile(payload) as archive:
               'shared/worker.py','shared/take_reuse.py','shared/secondary_speech.py','shared/project_edit.py',
               'shared/fonts/NotoSansCJKtc-Regular.otf','shared/natural-voices/catalog.json'):
   assert name in manifest,name
+ if any(e['id']=='ming3' for e in json.loads(archive.read('shared/production-contract.json'))['engines']):
+  for name in ('shared/ming3.py','shared/ming_native.py','shared/production-contract.json',
+               'native-models.json','tools/anicanto_ming.dll','shared/licenses/ming3/Native-NOTICES.txt'):
+   source=(ROOT/name[7:] if name.startswith('shared/licenses/') else ROOT/'Resources'/name[7:]
+           if name.startswith('shared/') else ROOT/'windows'/name)
+   assert archive.read(name)==source.read_bytes(),name
+  dll=archive.read('tools/anicanto_ming.dll')
+  assert b'audiocpp_session_run' in dll and b'audiocpp_request_set_voice_audio' in dll
+  assert not any(n.lower().endswith('.gguf') for n in manifest)
  assert archive.read('studio/backend.py')==(ROOT/'studio/backend.py').read_bytes()
  host=archive.read('tools/AniCanto-Studio.exe')
  host_icon=verify_icon(host,(ROOT/'studio/src-tauri/icons/icon.ico').read_bytes())

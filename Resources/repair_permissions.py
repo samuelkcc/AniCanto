@@ -9,6 +9,13 @@ REVISION='repair-fallback-permissions-249'
 def enabled(cfg):return cfg.get('repairPermissionsRevision')==REVISION
 def ai(cfg):return cfg.get('aiAutoFix') is True
 def policy(cfg):return cfg.get('failedVoicePolicy','first-take')
+MISSING_REVISION = 'same-engine-missing-1'
+
+def fills_missing(cfg):
+ # This grants only the existing bank attempt, never system or alternate TTS.
+ return (enabled(cfg) and cfg.get('missingVoiceRevision') == MISSING_REVISION
+         and policy(cfg) in ('generic','first-take') and not cfg.get('editorRender'))
+
 def generic(cfg):return policy(cfg)=='generic'
 def alternate(cfg):return ai(cfg) and cfg.get('automaticAlternateVoice') is True
 def native(cfg):return generic(cfg) and ai(cfg) and cfg.get('automaticSystemVoice') is True

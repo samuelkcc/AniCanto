@@ -1,7 +1,7 @@
 export const OUTPUT_LANGUAGES=[['yue','Hong Kong Cantonese','HK'],['zh','Mainland Mandarin','普'],['en','English','EN']];
 export const scriptField=language=>({yue:'text',zh:'mandarin',en:'english'})[language]||'text';
 export const languageTitle=language=>OUTPUT_LANGUAGES.find(r=>r[0]===language)?.[1]||language;
-export const ENGINES=[['drama3','Drama 3'],['gpt-sovits-v2','GPT V2 Pro+'],['gpt-sovits','GPT V4'],['cosyvoice3','CosyVoice 3'],['voxcpm2','VoxCPM2'],['wsyue','WenetSpeech-Yue']];
+export const ENGINES=[['drama3','Drama 3'],['ming3','Ming 3.0'],['gpt-sovits-v2','GPT V2 Pro+'],['gpt-sovits','GPT V4'],['cosyvoice3','CosyVoice 3'],['voxcpm2','VoxCPM2'],['wsyue','WenetSpeech-Yue']];
 export const THEMES={studio:'#7050B9',ocean:'#007E91',energy:'#B84D18',ninja:'#426D61',retro:'#B34372',forest:'#47773E',future:'#3268BC',mint:'#23796A',moonflower:'#8051AA'};
 export const PHASES=['prepare','recognition','roles','translation','voice','repair','export'];
 export function visibleMilestones(stages,basic){return basic?stages.filter(r=>!['roles','repair'].includes(r.id)):stages;}

@@ -41,7 +41,7 @@ def pending_models(root):
             # Frozen production settings also remember preferences for engines
             # that this job does not use. Do not lock those unrelated weights.
             engines=set(value.get('selectedEngines') or [])|({value['ttsBackend']} if value.get('ttsBackend') else set())
-            voice_keys={'cosyModel':{'cosyvoice3'},'drama3Model':{'drama3'},'qwenModel':{'qwen3'},'voxcpmModel':{'voxcpm2'},'wsyueModel':{'wsyue'},'gsvVersion':{'gpt-sovits','gpt-sovits-v2'}}
+            voice_keys={'mingModel':{'ming3'},'cosyModel':{'cosyvoice3'},'drama3Model':{'drama3'},'qwenModel':{'qwen3'},'voxcpmModel':{'voxcpm2'},'wsyueModel':{'wsyue'},'gsvVersion':{'gpt-sovits','gpt-sovits-v2'}}
             for key,x in value.items():
                 if engines and (key=='deploymentModels' or key in voice_keys and not engines.intersection(voice_keys[key])):continue
                 visit(x)

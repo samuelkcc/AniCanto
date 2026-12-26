@@ -2,7 +2,7 @@
 import copy,json
 from pathlib import Path
 
-ENGINES=['drama3','gpt-sovits-v2','gpt-sovits','cosyvoice3','voxcpm2','wsyue']
+ENGINES=['drama3','ming3','gpt-sovits-v2','gpt-sovits','cosyvoice3','voxcpm2','wsyue']
 
 def missing_setup(root,engines,allow_cpu_drama=False):
     """Reject an undeployed selection before recognising an entire episode."""
@@ -24,9 +24,13 @@ def missing_setup(root,engines,allow_cpu_drama=False):
             marker=ready('gpt')
             if not marker.get('modelLoadPassed') or not marker.get('speechInferencePassed') or not any(v in marker.get('speechVersions',[]) for v in ('v2ProPlus','v4')):missing.append(engine)
             continue
-        kind='gpt' if engine.startswith('gpt-sovits') else 'cosy' if engine=='cosyvoice3' else 'local' if engine in ('voxcpm2','wsyue') else 'drama3'
+        kind='ming3' if engine=='ming3' else 'gpt' if engine.startswith('gpt-sovits') else 'cosy' if engine=='cosyvoice3' else 'local' if engine in ('voxcpm2','wsyue') else 'drama3'
         marker=ready(kind)
         if not marker.get('modelLoadPassed') or not marker.get('speechInferencePassed'):missing.append(engine);continue
+        if kind=='ming3':
+            from ming_native import MODEL,REVISION,FILE
+            if (marker.get('revision')!=REVISION or marker.get('variant')!=MODEL
+                    or not (root/'models'/MODEL/FILE).is_file()):missing.append(engine)
         if kind=='gpt' and ('v2ProPlus' if engine=='gpt-sovits-v2' else 'v4') not in marker.get('speechVersions',[]):missing.append(engine)
         if kind=='local' and engine not in marker.get('verifiedEngines',[]):missing.append(engine)
     return missing

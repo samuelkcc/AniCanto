@@ -906,6 +906,7 @@ export const LOCALE={
     "Production mode is locked until processing finishes.": "制作模式在处理完成前处于锁定状态。",
     "When dubbing checks still fail": "当配音检查仍失败时",
     "Generic target-language voice from the script": "来自脚本的通用目标语言语音",
+    "Generic voice used": "已采用通用配音",
     "First audible generated take": "首次可听生成的录音",
     "Original source speech": "原始源语音",
     "After automatic repair, unresolved lines use this fallback. If it has no audible audio, the app tries source speech and flags the line for review.": "自动修复后，未解决的行使用此回退。若无可听音频，应用将尝试源语音并标记该行以供审查。",

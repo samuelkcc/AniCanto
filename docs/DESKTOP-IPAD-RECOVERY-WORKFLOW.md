@@ -9,7 +9,7 @@ The internal shared authority remains the source. This public projection does no
 | --- | --- |
 | WF-01 | New Basic jobs use the fast standard flow. Expert adds optional controls to that same flow. Extra AI controls default off or zero. |
 | WF-02 | Missing, silent, or damaged required dubbing always receives bounded fill attempts. Allow at most two retries after first generation. |
-| WF-03 | The default flow keeps the first audible TTS take. AI/ASR findings alone cannot replace it. Mandatory fill handles missing, silent, or damaged audio; optional mutation needs its own explicit permission. |
+| WF-03 | Keep the first audible TTS take. AI or ASR findings alone cannot replace it. Mandatory fill handles missing, silent, or damaged audio. The quiet captioned dialogue rule permits one measured, same-engine generic retry in the available allowance. Other changes need their own permission. |
 | WF-04 | Preserve each requested control through all initializers and resume. One control must not silently switch another on or off. |
 | WF-05 | Inspection and mutation are distinct permissions. Review alone reports findings; a separate enabled repair control authorizes recording changes. |
 | WF-06 | Content repair does not enable timing repair. Timing repair does not enable global content or visual review. |

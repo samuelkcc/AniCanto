@@ -16,9 +16,9 @@ def main(kind,root,backend=None):
   WhisperModel(str(resolve(root,selected(root,'speech'))),device='cpu',compute_type='int8',local_files_only=True)
   from native_tools import classifier
   classifier(root)
- elif kind=='asr':
+ elif kind in ('asr','hk-readback'):
   from native_asr import load
-  load(root)
+  load(root,'hk-asr-native' if kind=='hk-readback' else None)
  elif kind=='drama3':
   from native_drama import probe
   probe(root,backend=backend,emit=lambda stage,message,**extra:print(json.dumps(dict(stage=stage,message=message,**extra)),flush=True))

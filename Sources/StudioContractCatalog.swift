@@ -21,6 +21,19 @@ enum StudioContractCatalog {
       ]
     },
     {
+      "id": "ming3",
+      "title": "Ming 3.0 TTS · 0.5B",
+      "kind": "ming3",
+      "shortTitle": "Ming 3.0",
+      "languages": [
+        "yue",
+        "zh",
+        "en"
+      ],
+      "download": "1.62–1.75 GB",
+      "memory": "6 GB"
+    },
+    {
       "id": "gpt-sovits-v2",
       "title": "GPT-SoVITS V2 Pro Plus",
       "shortTitle": "V2 Pro+",

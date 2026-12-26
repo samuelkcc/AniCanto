@@ -54,6 +54,9 @@ def install(root, kind, variant=None):
   from qwen_voice import install
   install(Path(root),variant)
   return
+ if kind=='ming3':
+  from ming3 import install as install_ming
+  return install_ming(Path(root),variant)
  if kind=='cosy':
   from cosy import install
   install(Path(root),variant)

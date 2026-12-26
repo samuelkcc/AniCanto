@@ -35,10 +35,10 @@ def prepare(cfg,job,profile,run):
                      referenceRanges=candidate.get('ranges') or [candidate.get('range',[])],referenceQuality=source_quality,referenceSHA256=candidate.get('referenceSHA256'))
     source=Path(profile['reference']);digest=hashlib.sha256(source.read_bytes()).hexdigest()
     from speech_level import REVISION as level_revision
-    reference_rate=32000 if engine.startswith('gpt-sovits') else 44100 if engine=='drama3' else 24000
+    reference_rate=32000 if engine.startswith('gpt-sovits') else 44100 if engine in ('drama3','ming3') else 24000
     identity=dict(engine=engine,sourceSHA=digest,prompt=profile['promptText'],language=profile.get('language','ja'),revision=6 if engine.startswith('gpt-sovits') else 5,levelRevision=level_revision)
     if coverage:identity['completeSpeechCoverage']=coverage
-    if engine.startswith('gpt-sovits') or engine=='drama3':identity['referenceSampleRate']=reference_rate
+    if engine.startswith('gpt-sovits') or engine in ('drama3','ming3'):identity['referenceSampleRate']=reference_rate
     if bound:identity['sourceIdentityRevision']=__import__('independent_voices').IDENTITY_REVISION379
     key=hashlib.sha256(json.dumps(identity,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:24]
     folder=Path(cfg['storage'])/'engine-references'/engine/key;folder.mkdir(parents=True,exist_ok=True)

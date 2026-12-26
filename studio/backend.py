@@ -26,7 +26,7 @@ from workflow_settings import validated
 VIDEO_TYPES = {'.mkv','.mp4','.mov','.m4v','.avi','.webm','.ts'}
 SUBTITLE_TYPES = {'.srt','.ass','.ssa','.vtt'}
 SETTING_KEYS = set(defaults()) | {'model','visualModel','asrModel','speechModel','referenceSpeechModel',
-    'drama3Model','cosyModel','qwenModel','voxcpmModel','wsyueModel','gsvDevice','voiceProfiles','defaultSpeaker',
+    'mingModel','drama3Model','cosyModel','qwenModel','voxcpmModel','wsyueModel','gsvDevice','voiceProfiles','defaultSpeaker',
     'backgroundGain','backgroundDucking','appearance','animeTheme','controlDensity',
     'subtitle','subtitleStream','ocrRect','ocr','ocrAutoRegion','exportFolder','translationSource','allowCrossEngineRepair',
     'randomAnimeTheme','themeSession','voiceStyleMode','roleAnalysisMode','visualRoleAnalysisEnabled','deploymentModels',
@@ -102,7 +102,7 @@ class Studio:
                 status='complete' if output and Path(output).is_file() else 'attention',output=output,progress=1 if output else 0))
         selected=read(self.root/'model-selections.json',{})
         for role,key in [('text','model'),('visual','visualModel'),('asr','asrModel'),('speech','speechModel'),
-                         ('referenceSpeech','referenceSpeechModel'),('drama3','drama3Model'),('cosyvoice3','cosyModel')]:
+                         ('referenceSpeech','referenceSpeechModel'),('ming3','mingModel'),('drama3','drama3Model'),('cosyvoice3','cosyModel')]:
             if selected.get(role):self.store.settings[key]=selected[role]
         if not self.store.selected and self.store.queue:self.store.selected=self.store.queue[-1]['id']
         self.store.save();write(marker,dict(importedAt=time.time(),projects=len(self.store.queue)))
@@ -396,6 +396,9 @@ class Studio:
             if op=='set-project-terms':
                 if row.get('status') in ('running','paused'):raise ValueError('Finish this conversion before changing its frozen terminology.')
                 rules=validate_terms(p.get('rules',[]));row['termRules']=rules;self.store.save()
+                from dialogue_draft460 import saved_terms
+                saved_terms(self.root,row.get('video',''),{r['source']:r['yue'] for r in rules
+                    if r['locked'] and r['kind'] in ('name','technique') and not r['preserveOriginal'] and r['yue']})
                 if row.get('review'):
                     draft=self.draft(row);draft.setdefault('settings',{})['termRules']=rules
                     self.dispatch('save-draft',dict(id=row['id'],draft=draft))
@@ -448,6 +451,7 @@ class Studio:
             patch=p.get('settings',{})
             if not isinstance(patch,dict) or set(patch)-SETTING_KEYS:raise ValueError('Unsupported production setting.')
             patch=dict(patch)
+            if 'hkReadback' in patch and type(patch['hkReadback']) is not bool:raise ValueError('Invalid Cantonese readback setting.')
             explicit_language=not target and 'dubLanguages' in patch
             if not target and p.get('language') is not None and not explicit_language and not self.store.ui.get('explicitDubbingLanguage'):
                 patch['dubLanguages']=defaults(p['language'])['dubLanguages']
@@ -458,7 +462,7 @@ class Studio:
             if patch.get('normalRepairPolicy','missing-only') not in ('missing-only','verified'):raise ValueError('Unknown normal repair policy.')
             if patch.get('speechAcceleration','auto') not in ('auto','cpu'):raise ValueError('Unknown speech acceleration mode.')
             if patch.get('independentAsrBackend','auto') not in ('auto','mlx','cpu'):raise ValueError('Unknown independent ASR backend.')
-            if (any(k in patch and patch[k]!=base.get(k) for k in ('productionMode','workMode','fullAIReview','aiAutoFix','limitSpeechDuration','contentChecks','repairExcessiveAudibleOverlap','skipNonDialogueCaptions','translationTextReview','safeEndpointCheck','analyzeBackgroundGaps','fullFilmSinging'))
+            if (any(k in patch and patch[k]!=base.get(k) for k in ('productionMode','workMode','fullAIReview','aiAutoFix','limitSpeechDuration','contentChecks','hkReadback','repairExcessiveAudibleOverlap','skipNonDialogueCaptions','translationTextReview','safeEndpointCheck','analyzeBackgroundGaps','fullFilmSinging'))
                     and any(r.get('status')=='running' and r.get('request') for r in self.store.queue)):
                 raise ValueError('Production mode is locked until processing finishes.')
             if 'failedVoicePolicy' in patch and any(r.get('status')=='running' and r.get('request') for r in self.store.queue):
@@ -758,7 +762,7 @@ class Studio:
                 if p.get('reanalyze'):cfg.update(forceRetranslate=True,rebuildDialogue=True,analysisRerunToken=uuid.uuid4().hex)
                 if self.platform!='win32':
                     selected=read(self.root/'model-selections.json',{})
-                    for role,key in [('text','model'),('visual','visualModel'),('asr','asrModel'),('speech','speechModel'),('referenceSpeech','referenceSpeechModel'),('drama3','drama3Model'),('cosyvoice3','cosyModel')]:
+                    for role,key in [('text','model'),('visual','visualModel'),('asr','asrModel'),('speech','speechModel'),('referenceSpeech','referenceSpeechModel'),('ming3','mingModel'),('drama3','drama3Model'),('cosyvoice3','cosyModel')]:
                         if selected.get(role):cfg.setdefault(key,selected[role])
                     if not cfg.get('model'):
                         # The platform adapter performs model availability
@@ -907,8 +911,10 @@ class Studio:
                 rows=[r for r in rows if r.get('engine') not in ('ollama',) and not str(r['id']).startswith('asr-native')]
             import re
             from engine_policy import ACTIVE
-            rows=[r for r in rows if r.get('category')!='text' or re.fullmatch(r'(?:mlx:qwen3\.5-(?:9b|35b-a3b):[^:]+|qwen3\.5:(?:9b|35b))',r['id'])]
-            return [{k:r.get(k) for k in ('id','title','category','engine','bytes','estimatedMemoryGB','license')} for r in rows if not r.get('retired') and not r.get('licenseReviewRequired') and r.get('category') in ('text','voice','speech','asr') and (r.get('category')!='voice' or r.get('engine') in ACTIVE) and r.get('files') and r.get('bytes')]
+            rows=[r for r in rows if r.get('category')!='text'
+                  or r['id'] in ('qwen3.5:9b','qwen4:35b-a3b-q4_K_M')
+                  or re.fullmatch(r'mlx:qwen3\.5-(?:9b|35b-a3b):[^:]+',r['id'])]
+            return [{k:r.get(k) for k in ('id','title','category','engine','bytes','estimatedMemoryGB','license')} for r in rows if not r.get('retired') and not r.get('licenseReviewRequired') and r.get('category') in ('text','voice','speech','asr','hkReadback') and (r.get('category')!='voice' or r.get('engine') in ACTIVE) and r.get('files') and r.get('bytes')]
         if op=='maintain-model':
             from model_maintenance import model
             ident=p.get('id');mode=p.get('mode','repair')
@@ -950,6 +956,7 @@ class Studio:
             plan=self.dispatch('plan',dict(engine=engine,models=requested,dramaBackend=drama_backend,backend=p.get('backend','auto')))
             from model_switch import begin
             token=begin(self.root,plan,requested,p.get('removeOld',False),self.store.mode=='expert')
+            requested=__import__('hk_readback').deployment(requested,self.store.settings,self.platform)
             if self.platform=='win32':
                 python=self.root/'runtimes/ui/Scripts/python.exe'
                 return dict(program=str(python),args=[str(WINDOWS/'native_setup.py'),'--engine',engine,'--models-json',json.dumps(requested),'--drama-backend',drama_backend,'--backend',p.get('backend',plan.get('setupBackend','auto'))],action='setup',root=str(self.root),modelSwitchToken=token)
@@ -963,11 +970,11 @@ class Studio:
             result=finish(self.root,p['token'],catalog(),folder,bool(p.get('success')))
             if result['status']=='complete':
                 roles=result['plan']['roles'];engine=result['plan']['engine']
-                engines=list(dict.fromkeys([engine]+self.store.settings.get('selectedEngines',[]))) if self.store.mode=='expert' else [engine]
+                engines=list(dict.fromkeys([engine]+self.store.settings.get('selectedEngines',[]))) if self.store.mode=='expert' and 'windows-memory-default-ming3' not in result['plan'].get('warnings',[]) else [engine]
                 settings=dict(ttsBackend=engine,selectedEngines=engines,defaultAudioEngine=engine,deploymentModels=result['requested'])
                 for role,key in [('text','model'),('asr','asrModel'),('speech','speechModel'),('referenceSpeech','referenceSpeechModel')]:
                     if roles.get(role):settings[key]=roles[role]
-                if roles.get('voice'):settings[{'drama3':'drama3Model','cosyvoice3':'cosyModel','voxcpm2':'voxcpmModel','wsyue':'wsyueModel'}.get(engine,'voiceModel')]=roles['voice']
+                if roles.get('voice'):settings[{'ming3':'mingModel','drama3':'drama3Model','cosyvoice3':'cosyModel','voxcpm2':'voxcpmModel','wsyue':'wsyueModel'}.get(engine,'voiceModel')]=roles['voice']
                 if self.platform=='win32':
                     receipt=read(self.root/'native-ready.json',{})
                     settings.update(model=receipt.get('textModel',settings.get('model')),dramaBackend=receipt.get('dramaBackend',result['plan'].get('dramaBackend','auto')))
@@ -977,11 +984,14 @@ class Studio:
             engine=p.get('engine') or self.store.settings['ttsBackend'];requested=p.get('models',self.store.settings.get('deploymentModels',{}))
             from model_switch import ROLES
             if not isinstance(requested,dict) or set(requested)-ROLES or any(not isinstance(v,str) for v in requested.values()):raise ValueError('Unknown model choice.')
+            requested=__import__('hk_readback').deployment(requested,self.store.settings,self.platform)
             if self.platform=='win32':
                 from native_setup import plan
                 return plan(engine,requested=requested,backend=p.get('backend','auto'),drama_backend=p.get('dramaBackend',self.store.settings.get('dramaBackend','auto')))
             response=subprocess.check_output([str(self.helper),'--studio-plan',engine,json.dumps(requested)],timeout=60)
-            return json.loads(response.decode().strip().splitlines()[-1])
+            result=json.loads(response.decode().strip().splitlines()[-1])
+            result.get('requestedModels',{}).pop('hkReadback',None)
+            return result
         if op=='log-sources':return self.log_sources()
         if op=='export-logs':return self.debug_report()
         if op=='logs':

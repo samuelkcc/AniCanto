@@ -35,7 +35,7 @@ def _model_job(cfg, action, request, emit):
 def _model_job_impl(cfg, action, request, emit):
  __import__('repair_limits').check()
  from recording_history import preserve_request
- if action in ('tts','cosy','qwen','voxcpm2','wsyue','drama3') and request.get('items'):
+ if action in ('tts','cosy','qwen','voxcpm2','wsyue','drama3','ming3') and request.get('items'):
   from take_reuse import recover,archive
   try:
    archive(request['job'],request,action)
@@ -46,7 +46,7 @@ def _model_job_impl(cfg, action, request, emit):
    emit('配音','全部片段已有完成錄音，跳過模型載入。',workID='tts',workCompleted=len(request['items']),workTotal=len(request['items']),primaryGeneration=bool(request.get('primaryGeneration')))
    return
  guard=None
- if action in ('tts','cosy','qwen','voxcpm2','wsyue','drama3') and request.get('items'):
+ if action in ('tts','cosy','qwen','voxcpm2','wsyue','drama3','ming3') and request.get('items'):
   from generation_guard import reserve
   guard=reserve(cfg,request);request=dict(request,items=guard[2])
  preserve_request(cfg,action,request)
@@ -78,23 +78,23 @@ def _run_model_job(cfg, action, request, emit):
  from repair_limits import deadline
  recovery_deadline=deadline()
  if recovery_deadline is not None:request['_repairDeadlineUTC']=recovery_deadline
- if action in ('tts','cosy','qwen','voxcpm2','wsyue','drama3') and cfg.get('_trackControl'):
+ if action in ('tts','cosy','qwen','voxcpm2','wsyue','drama3','ming3') and cfg.get('_trackControl'):
   request['_trackControl']=cfg['_trackControl']
   from track_control import check
   check(request)
  from model_handoff import release_text
  release_text(cfg,emit)
- root=Path(cfg['storage']);kind='drama3' if action=='drama3' else 'local-tts' if action in ('voxcpm2','wsyue','drama3') else 'asr' if action in ('asr','normal-listen') else ('separator' if action in ('separate','speakers','independent-voices') else ('qwen' if action=='qwen' else 'cosy' if action=='cosy' else 'gsv'))
+ root=Path(cfg['storage']);kind='ming3' if action=='ming3' else 'drama3' if action=='drama3' else 'local-tts' if action in ('voxcpm2','wsyue','drama3') else 'asr' if action in ('asr','normal-listen') else ('separator' if action in ('separate','speakers','independent-voices') else ('qwen' if action=='qwen' else 'cosy' if action=='cosy' else 'gsv'))
  python=python_for(root,'text-runtime' if kind=='drama3' else f'{kind}-runtime')
  if not python.exists() or not (root/f'{kind}-ready.json').exists():
-  label={'asr':'日語核對模型','separator':'背景分離模型','cosy':'CosyVoice 3','gsv':'GPT-SoVITS','qwen':'Qwen3-TTS','local-tts':'VoxCPM2 / WenetSpeech-Yue','drama3':'Drama 3'}[kind]
+  label={'ming3':'Ming 3.0','asr':'日語核對模型','separator':'背景分離模型','cosy':'CosyVoice 3','gsv':'GPT-SoVITS','qwen':'Qwen3-TTS','local-tts':'VoxCPM2 / WenetSpeech-Yue','drama3':'Drama 3'}[kind]
   raise ValueError('請先到「環境與模型」部署 '+label+'。')
  req=Path(request['out'] if action=='separate' else request['job'])/f'{action}-request.json'
  req.parent.mkdir(parents=True,exist_ok=True);req.write_text(json.dumps(request,ensure_ascii=False))
  env=os.environ.copy();env['PATH']=str(Path(cfg['ffmpeg']).parent)+os.pathsep+env.get('PATH','');env['PYTORCH_ENABLE_MPS_FALLBACK']='1';env['ORT_DISABLE_TELEMETRY']='1'
  log=req.with_suffix('.log');error=None
  with open(log,'w') as errors:
-  script='normal_mode.py' if action=='normal-listen' else 'drama3.py' if action=='drama3' else 'asr_verify.py' if action=='asr' else 'qwen_voice.py' if action=='qwen' else 'dubbing_runner.py'
+  script='ming3.py' if action=='ming3' else 'normal_mode.py' if action=='normal-listen' else 'drama3.py' if action=='drama3' else 'asr_verify.py' if action=='asr' else 'qwen_voice.py' if action=='qwen' else 'dubbing_runner.py'
   p=subprocess.Popen([str(python),str(Path(__file__).with_name(script)),action,str(req)],stdout=subprocess.PIPE,stderr=errors,env=env,text=True)
   # A stalled model must not hold the queue indefinitely. Progress events reset
   # the deadline; termination is of this child only, not another user process.
@@ -306,7 +306,10 @@ def gsv_audio(cfg,job,cues,run,emit):
  from natural_voices import prepare_cast
  prepare_cast(cfg,job,cues,run)
  backend=cfg.get("ttsBackend","gpt-sovits")
- if backend not in ("gpt-sovits","gpt-sovits-v2","gpt-sovits-v3","cosyvoice3","qwen-tts","voxcpm2","wsyue","drama3"): raise ValueError("請選擇角色配音引擎。")
+ if backend not in ("gpt-sovits","gpt-sovits-v2","gpt-sovits-v3","cosyvoice3","qwen-tts","voxcpm2","wsyue","drama3","ming3"): raise ValueError("請選擇角色配音引擎。")
+ if backend=='ming3':
+  import ming3
+  ming3.validate(cfg)
  if backend in ('voxcpm2','wsyue','drama3'):
   from local_tts import validate
   validate(cfg,backend)
@@ -328,7 +331,7 @@ def gsv_audio(cfg,job,cues,run,emit):
     p=profile_for(cue,cfg);cast[p['id']]=p
    except (ValueError,OSError):pass
   record(cfg,job,list(cast.values()))
- if backend.startswith('gpt-sovits') or (backend in ('cosyvoice3','voxcpm2','wsyue','drama3','qwen-tts') and cfg.get('voiceStyleMode')=='clone'):
+ if backend.startswith('gpt-sovits') or (backend in ('cosyvoice3','voxcpm2','wsyue','drama3','ming3','qwen-tts') and cfg.get('voiceStyleMode')=='clone'):
   eligible={}
   for cue in cues:
    if cue.get('editorAudio') or cue.get('preserveOriginalSpeech'):continue
@@ -385,7 +388,7 @@ def gsv_audio(cfg,job,cues,run,emit):
    if not one_pass(cfg) and backend in ('qwen-tts','gpt-sovits','gpt-sovits-v2','gpt-sovits-v3'):
     from qwen_reference import prepare
     profile=prepare(dict(cfg,ttsBackend=backend),job,profile,emit)
-   if cfg.get('independentReferences',True) and ((backend=='qwen-tts' and cfg.get('qwenReferenceMode','original')=='original') or (backend.startswith('gpt-sovits') and cfg.get('gsvReferenceMode','original')=='original') or backend in ('cosyvoice3','voxcpm2','wsyue','drama3')):
+   if cfg.get('independentReferences',True) and ((backend=='qwen-tts' and cfg.get('qwenReferenceMode','original')=='original') or (backend.startswith('gpt-sovits') and cfg.get('gsvReferenceMode','original')=='original') or backend in ('cosyvoice3','voxcpm2','wsyue','drama3','ming3')):
     from engine_reference import prepare as engine_prepare
     profile=engine_prepare(dict(cfg,ttsBackend=backend),job,profile,run)
     manifest=json.loads(Path(profile['referenceProvenance']).read_text()) if profile.get('referenceProvenance') else {}
@@ -419,6 +422,7 @@ def gsv_audio(cfg,job,cues,run,emit):
    if backend in ('voxcpm2','wsyue','drama3'):
     from local_tts import selection,REVISION as local_revision
     identity.extend([local_revision,selection(cfg,backend),cfg.get('voxcpmDevice','mps') if backend=='voxcpm2' else cfg.get('nativeDramaFormat','mlx') if backend=='drama3' else 'cpu'])
+   if backend=='ming3':identity.append(ming3.REVISION)
    if backend=='drama3':
     from drama3 import REVISION as drama_revision
     identity.append(drama_revision)
@@ -454,12 +458,13 @@ def gsv_audio(cfg,job,cues,run,emit):
   request=dict(gsvVersion=cfg.get('gsvVersion','v4'),storage=cfg['storage'],job=str(job),items=items,device=cfg.get('gsvDevice','mps'),sampleSteps=int(cfg.get('gsvSampleSteps',32)),targetLanguage=cfg.get('targetLanguage','yue'),qwenModel=cfg.get('qwenModel'),cosyModel=cfg.get('cosyModel'),voxcpmModel=cfg.get('voxcpmModel'),wsyueModel=cfg.get('wsyueModel'),drama3Model=cfg.get('drama3Model'),voxcpmDevice=cfg.get('voxcpmDevice','mps'),localTTSThreads=cfg.get('localTTSThreads',2),audioRerunToken=cfg.get('audioRerunToken'))
   from voice_parameters import overrides as voice_parameter_overrides
   request.update(voice_parameter_overrides(cfg,backend))
+  if backend=='ming3':request['mingRevision']=ming3.REVISION
   request['primaryGeneration']=primary_generation
   try:
    if backend=='qwen-tts':
     from qwen_recovery import generate
     generate(cfg,job,request,emit,model_job)
-   else:model_job(cfg,backend if backend in ('voxcpm2','wsyue','drama3') else 'cosy' if backend=='cosyvoice3' else 'tts',request,emit)
+   else:model_job(cfg,backend if backend in ('voxcpm2','wsyue','drama3','ming3') else 'cosy' if backend=='cosyvoice3' else 'tts',request,emit)
   except (RuntimeError,ValueError) as error:
    from track_control import UserSkipped
    skipped=isinstance(error,UserSkipped)

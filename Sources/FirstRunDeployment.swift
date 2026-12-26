@@ -72,6 +72,7 @@ extension Engine {
         case "speech":return readyVariantMarker("speech-ready.json",option.id)
         case "voice":
             switch option.engine {
+            case "ming3":return readyVariantMarker("ming3-ready.json",option.id)
             case "drama3":return readyVariantMarker("drama3-ready.json",option.id)
             case "voxcpm2","wsyue":return readyVariantMarker(option.engine+"-ready.json",option.id) && FileManager.default.fileExists(atPath:root.appendingPathComponent("local-tts-ready.json").path)
             case "gpt-sovits","gpt-sovits-v2","gpt-sovits-v3":return readyMarkerValue("gsv-"+option.id+"-ready.json","version",option.id) && FileManager.default.fileExists(atPath:root.appendingPathComponent("gsv-ready.json").path)

@@ -70,7 +70,7 @@ def build(root,row):
     details['timing']=read(job/'processing-time.json',{}) or {}
     details['ocr']=dict(metrics=read(job/'ocr-metrics.json',{}) or {},status=read(job/'ocr-status.json',{}) or {},source=read(job/'input-source.json',{}) or {},discovery=read(job/'ocr-discovery/ocr-progress.json',{}) or {})
     details['ocr'].update(details['ocr']['metrics'])
-    details['sourceCues']=[dict(index=i+1,**take(c,('start','end','japanese','text','cantonese','english','speakerId','enabled','missingScript','preserveOriginalSpeech','normalDefects','sourceReviewReasons'))) for i,c in enumerate(review.get('cues',[])[:1000])]
+    details['sourceCues']=[dict(index=i+1,**take(c,('start','end','japanese','text','cantonese','english','speakerId','enabled','missingScript','preserveOriginalSpeech','normalDefects','dialogueAdvisories','sourceReviewReasons'))) for i,c in enumerate(review.get('cues',[])[:1000])]
     details['issues']=read(job/'segment-issues.json',[]) or []
     details['translationBrevity']=read(job/'translation-brevity.json',{}) or {}
     tracks=[];running=row.get('status')=='running'
@@ -93,6 +93,7 @@ def build(root,row):
             track['timing']=read(folder/'timing.json',[]) or []
             track['speechLevels']=read(folder/'speech-levels.json',[]) or []
             track['speechMixLevel']=read(folder/'speech-mix-level.json',{}) or {}
+            track['desktopListening']=read(folder/'desktop-listening.json',{}) or {}
             track['mixAudibility']=read(folder/'mix-audibility.json',{}) or {}
             # Sampling is known only when persisted by the generator. Earlier
             # native runs used server defaults; never label those as .7/.7.

@@ -244,6 +244,8 @@ def analyze(cfg,job,captions,run,emit):
     repaired_coverage=source_clock_recovery.coverage_enabled(cfg)
     if repaired_coverage:
         key=hashlib.sha256((key+source_clock_recovery.COVERAGE_REVISION).encode()).hexdigest()
+        if __import__('desktop_voice_guard').enabled(cfg):
+            key=hashlib.sha256((key+cfg['desktopVoiceGuard']).encode()).hexdigest()
     cache=job/'japanese-analysis.json'
     saved=json.loads(cache.read_text()) if cache.exists() else {}
     model=None;audio=None

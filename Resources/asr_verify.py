@@ -45,7 +45,7 @@ def install(root,variant=None):
     from model_catalog import install as download,selected
     variant=variant or selected(root,'asr');download(root,variant)
     call([python,Path(__file__),'prepare',root,variant])
-    (root/'asr-ready.json').write_text(json.dumps(dict(variant=variant)))
+    (root/('hk-readback-ready.json' if variant=='hk-asr-mlx8' else 'asr-ready.json')).write_text(json.dumps(dict(variant=variant)))
 
 
 def audio_array(audio):

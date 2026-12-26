@@ -13,5 +13,5 @@ class NativeVision:
 
 def model_id(cfg):
  ident=cfg.get('visualModel') or cfg.get('model')
- if not str(ident).startswith('qwen3.5:'):raise ValueError('Select an installed native Qwen3.5 vision model.')
+ if not str(ident).startswith(('qwen3.5:','qwen4:')):raise ValueError('Select an installed native Qwen vision model.')
  return ident,ident

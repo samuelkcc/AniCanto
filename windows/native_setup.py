@@ -1,5 +1,5 @@
 """One-click native Windows deployment, pinned models, isolated tools and reuse."""
-import argparse,hashlib,json,os,shutil,subprocess,sys,time,zipfile
+import argparse,hashlib,json,os,shutil,subprocess,sys,tempfile,time,zipfile
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 SHARED=HERE/'shared' if (HERE/'shared').is_dir() else HERE.parent/'Resources'
@@ -63,6 +63,8 @@ def plan(engine='drama3',hardware=None,allow_cpu_drama=False,backend='auto',requ
  if h.get('backend') in ('unprobed',None):h['backend']='cpu'
  try:selected=json.loads((root/'model-selections.json').read_text())
  except (OSError,ValueError):selected={}
+ requested=dict(requested or {})
+ include_hk=requested.pop('hkReadback',None)=='hk-asr-native'
  result=core('deployment',hardware=h,engine=engine,models=rows,installedModels=installed,selectedModels=selected,requestedModels=requested or {},singleModelPerCategory=True,allowDramaCPU=allow_cpu_drama,dramaBackend=drama_backend)
  h=result.get('hardware',h)
  if native_version:
@@ -75,12 +77,21 @@ def plan(engine='drama3',hardware=None,allow_cpu_drama=False,backend='auto',requ
  from drama_full_cuda import components,ready as cuda_ready,deployment_hardware
  h=deployment_hardware(root,h) if result.get('engine')=='drama3' and result.get('voiceBackend')=='cuda' else h
  classifier=next(r for r in rows if r['id']=='audio-classifier-native')
+ ollama=json.loads((HERE/'native-tools.json').read_text())['ollama']
+ try:ollama_receipt=json.loads((root/'tools/ollama/verified.json').read_text())
+ except (OSError,ValueError):ollama_receipt={}
+ ollama_installed=ollama_receipt.get('sha256')==ollama['sha256'] and any((root/'tools/ollama').rglob('ollama.exe'))
  def enrich(value):
   if not value.get('downloads'):return
+  if include_hk:
+   hk=next(r for r in rows if r['id']=='hk-asr-native')
+   value['roles']['hkReadback']=hk['id']
+   value['downloads'].append(dict(id=hk['id'],title=hk['title'],bytes=hk['bytes'],revision=hk['revision'],installed=available(root,hk),purposeKey='hkReadback'))
   if not any(r['id']==classifier['id'] for r in value['downloads']):
    value['downloads'].append(dict(id=classifier['id'],title=classifier['title'],bytes=classifier['bytes'],installed=available(root,classifier),purposeKey='audio-classification'))
   value['modelDownloadBytes']=sum(r.get('bytes',0) for r in value['downloads'] if not r.get('installed'))
   value['tools']=components(root,h) if value.get('engine')=='drama3' and value.get('voiceBackend')=='cuda' else []
+  value['tools'].append(dict(id='ollama',title='Ollama '+ollama['version'],kind='tool',bytes=ollama['size'],installed=ollama_installed,required=True))
   value['toolDownloadBytes']=sum(r['bytes'] for r in value['tools'] if not r['installed'])
   value['totalDownloadBytes']=value['modelDownloadBytes']+value['toolDownloadBytes']
   value['memoryPools']=pools(value)
@@ -94,7 +105,9 @@ def plan(engine='drama3',hardware=None,allow_cpu_drama=False,backend='auto',requ
  except (OSError,ValueError):ready={}
  from setup_readiness import keep_verified_visual,status
  keep_verified_visual(result,ready)
- readiness=status(result,ready,(root/'setup-invalidated.json').exists(),not result.get('tools') or cuda_ready(root,require_speech=True))
+ needs_drama_cuda=any(item['id']!='ollama' for item in result.get('tools',[]))
+ readiness=status(result,ready,(root/'setup-invalidated.json').exists(),
+                  not needs_drama_cuda or cuda_ready(root,require_speech=True))
  result['setupReady']=readiness['ready'];result['setupStatus']=readiness
  try:
   verified=json.loads((root/'drama3-windows-ready.json').read_text())
@@ -188,10 +201,32 @@ def tool(name):
   if receipt.get('sha256')==row['sha256'] and (intact if row.get('requiredFiles') else bool(list(target.rglob(name+'.exe')))):return target
  archive=root/'downloads'/(name+'-'+row['sha256'][:12]+'.zip')
  emit('Download / verify '+name,downloadBytes=row['size']);download(row['url'],archive,row['sha256'],row['size'])
+ if name=='ollama':
+  target.parent.mkdir(parents=True,exist_ok=True)
+  with tempfile.TemporaryDirectory(dir=target.parent,prefix='.ollama-setup-') as staging:
+   staged=Path(staging)/'new'
+   extract_zip(archive,staged)
+   if len(list(staged.rglob('ollama.exe')))!=1:raise ValueError('Tool archive is incomplete: ollama')
+   (staged/'verified.json').write_text(json.dumps(row))
+   previous=Path(staging)/'previous'
+   if target.exists():target.rename(previous)
+   try:staged.rename(target)
+   except OSError:
+    if previous.exists():previous.rename(target)
+    raise
+  return target
  extract_zip(archive,target,row.get('extractSuffix'),row.get('extractRuntime',False))
  if row.get('requiredFiles') and not all((target/n).is_file() for n in row['requiredFiles']):raise ValueError('Tool archive is incomplete: '+name)
  receipt=dict(row,files={p.relative_to(target).as_posix():dict(bytes=p.stat().st_size,sha256=sha256(p)) for p in target.rglob('*') if p.is_file() and p.suffix in ('.dll','.exe')})
  marker.write_text(json.dumps(receipt));return target
+
+def pin_ollama_manifest(root,row):
+ digest=row['manifestSHA256']
+ manifest=next(f for f in row['files'] if f.get('content') and f['sha']==digest)
+ original=folder(root,row)/manifest['path']
+ tag=original.name+'-canto-'+digest[:12]
+ shutil.copy2(original,original.with_name(tag))
+ return row['id'].split(':',1)[0]+':'+tag
 
 def install_model(row):
  if row.get('retired'):raise ValueError('This model is retired and cannot be downloaded.')
@@ -239,7 +274,7 @@ def probe_runtime(python,backend):
  return json.loads(result.strip().splitlines()[-1])
 
 def setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,drama_backend='auto'):
- root=data_root();names=['model-selections.json','native-ready.json','setup-invalidated.json','drama3-windows-ready.json','drama-full-cuda-ready.json']
+ root=data_root();names=['ming3-windows-ready.json','model-selections.json','native-ready.json','setup-invalidated.json','drama3-windows-ready.json','drama-full-cuda-ready.json']
  prior={name:(root/name).read_bytes() if (root/name).is_file() else None for name in names}
  try:return _setup(engine,backend,allow_cpu_drama,requested,drama_backend)
  except BaseException:
@@ -265,7 +300,7 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
    alternative=next((p for p in advice.get('qualityPresets',[]) if p.get('available') and p.get('id')==advice.get('recommendedPreset')),None)
    if alternative and not requested:
     emit('Available GPU memory cannot fit the requested combination; applying the compatible recommended model plan.')
-    engine=alternative['engine'];requested=alternative['requestedModels'];backend=alternative['plan'].get('setupBackend',backend)
+    engine=alternative['engine'];requested={**alternative['requestedModels'],**({'hkReadback':'hk-asr-native'} if (requested or {}).get('hkReadback') else {})};backend=alternative['plan'].get('setupBackend',backend)
    elif backend!='cpu':
     cpu=plan(engine,backend='cpu',requested=requested,drama_backend='cpu')
     if cpu.get('canDeployModels'):backend='cpu';drama_backend='cpu';emit('Available GPU memory cannot fit this plan. Using the same selected models on CPU.')
@@ -310,9 +345,6 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
  h=deployment.get('hardware',h)
  if deployment['blockers']:raise ValueError('; '.join(deployment['blockers']))
  emit('Deployment plan',deployment=deployment)
- ffdir=tool('ffmpeg');tool('ollama')
- ffmpeg=next(ffdir.rglob('ffmpeg.exe'));ffprobe=next(ffdir.rglob('ffprobe.exe'))
- os.environ['PATH']=str(ffmpeg.parent)+os.pathsep+os.environ.get('PATH','')
  all_rows={r['id']:r for r in catalog()}
  required=[all_rows[r['id']] for r in deployment['downloads']]
  # Audio classification is independent of transcription and always included.
@@ -320,6 +352,9 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
  if classifier not in required:required.append(classifier)
  space=sum(r['bytes'] for r in required if not complete(root,r))
  if shutil.disk_usage(root).free<space+int(deployment.get('toolDownloadBytes',0))*3+8_000_000_000:raise ValueError('Not enough disk space for models plus runtime workspace (8 GB reserve).')
+ ffdir=tool('ffmpeg');tool('ollama')
+ ffmpeg=next(ffdir.rglob('ffmpeg.exe'));ffprobe=next(ffdir.rglob('ffprobe.exe'))
+ os.environ['PATH']=str(ffmpeg.parent)+os.pathsep+os.environ.get('PATH','')
  for index,row in enumerate(required):
   emit('Model '+str(index+1)+' / '+str(len(required))+' · '+row['title'],setupStep='models',modelProgress=dict(index=index+1,total=len(required),title=row['title']))
   install_model(row)
@@ -327,15 +362,14 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
  selected=deployment['roles'];selected['asr']='asr-native-1.7b'
  selected[deployment['engine']]=selected['voice']
  text_row=all_rows[selected['text']]
- text_alias=selected['text']+'-canto-'+text_row['manifestSHA256'][:12]
- original=root/'models/ollama/manifests/registry.ollama.ai/library/qwen3.5'/selected['text'].split(':',1)[1]
- shutil.copy2(original,original.with_name(text_alias.split(':',1)[1]))
+ text_alias=pin_ollama_manifest(root,text_row)
  (root/'model-selections.json').write_text(json.dumps(selected))
  emit('Loading and verifying installed models. First load can take longer.',setupStep='verify')
  call([analysis,HERE/'setup_checks.py','analysis',root])
  (root/'separator-windows-ready.json').write_text(json.dumps(dict(backend=backend,modelLoadPassed=True)))
  (root/'separator-ready.json').write_text(json.dumps(dict(nativeFormat='pytorch',backend=backend)))
  call([asr,HERE/'setup_checks.py','asr',root])
+ if selected.get('hkReadback'):call([asr,HERE/'setup_checks.py','hk-readback',root])
  (root/'asr-windows-ready.json').write_text(json.dumps(dict(backend=backend,modelLoadPassed=True)))
  (root/'asr-ready.json').write_text(json.dumps(dict(variant='asr-native-1.7b',nativeFormat='pytorch')))
  (root/'speech-ready.json').write_text(json.dumps(dict(variant=selected['speech'],nativeFormat='ctranslate2')))
@@ -363,6 +397,10 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
   marker=root/'local-windows-ready.json';previous=json.loads(marker.read_text()) if marker.is_file() else {}
   if previous.get('backend')!=backend:previous={} # A different Torch/device runtime needs its own probes.
   (root/'local-windows-ready.json').write_text(json.dumps(dict(backend=backend,engines=list(dict.fromkeys(previous.get('engines',[])+[chosen])),verifiedEngines=[e for e in previous.get('verifiedEngines',[]) if e!=chosen],variants=dict(previous.get('variants',{}),**{chosen:selected['voice']}),modelLoadPassed=True,speechInferencePassed=False)))
+ elif chosen=='ming3':
+  import ming_native
+  if selected['voice']!=ming_native.MODEL:raise ValueError('Invalid Ming variant.')
+  voice_backend='cpu'
  elif chosen=='drama3':
   voice_backend=deployment.get('voiceBackend','cpu');fallback_reason=None
   from drama_full_cuda import checked_deployment
@@ -371,7 +409,7 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
    drama_backend='cpu';deployment['voiceMemory']=dict(deployment.get('voiceMemory') or {},backend='cpu',gpuGB=0,cpuExpertLayers=0,contextLength=4096)
   (root/'drama3-windows-ready.json').write_text(json.dumps(dict(backend=voice_backend,modelLoadPassed=True,nativeFormat='gguf',variant=selected['voice'],memory=deployment.get('voiceMemory'),cudaFailure=fallback_reason)))
  from native_service import service,request as model_request
- with service(root):
+ with service(root,minimum_version=text_row.get('minimumRuntimeVersion')):
   test=model_request(11445,'/api/generate',dict(model=text_alias,prompt='Reply with OK.',stream=False,think=False,keep_alive=0,options=dict(num_predict=8)),1200)
   if not test.get('response','').strip():raise ValueError('Native text model did not return a test response.')
  # Probe the exact speech adapter used by production, not just its imports.
@@ -380,13 +418,16 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
  voice=next(v for v in voices() if v['language']=='yue')
  checks=root/'checks';checks.mkdir(exist_ok=True)
  probe_cfg=dict(storage=str(root),job=str(checks),device='cuda' if backend in ('nvidia','amd') else 'cpu',drama3Backend=voice_backend if chosen=='drama3' else None,targetLanguage='yue',gsvVersion='v2ProPlus' if chosen=='gpt-sovits-v2' else 'v4',cosyModel='cosy-native-0.5b',drama3Model=selected['voice'] if chosen=='drama3' else 'drama3-native-q2',drama3Memory=deployment.get('voiceMemory'),items=[dict(profile=dict(voice,name='Native probe'),text='今日一齊出發啦。',output=str(checks/'native-voice-probe.wav'),reviewIndex=0,seed=42,targetSeconds=4)])
+ if chosen=='ming3':probe_cfg.update(mingRevision=ming_native.REVISION,device='cpu')
  if chosen=='voxcpm2':probe_cfg['voxcpmModel']=selected['voice']
  if chosen=='wsyue':probe_cfg.update(wsyueModel=selected['voice'],device='cpu')
  (checks/'native-voice-probe.wav').unlink(missing_ok=True)
  file=checks/'native-voice-probe.json';file.write_text(json.dumps(probe_cfg,ensure_ascii=False))
  call([engine_runtime,HERE/'shared_inference.py','tts' if chosen.startswith('gpt-sovits') else 'cosy' if chosen=='cosyvoice3' else chosen,file])
  verify_speech_probe(worker,checks/'native-voice-probe.wav')
- kind='gpt' if chosen.startswith('gpt-sovits') else 'cosy' if chosen=='cosyvoice3' else 'local' if chosen in ('voxcpm2','wsyue') else 'drama3'
+ if chosen=='ming3':
+  (root/'ming3-windows-ready.json').write_text(json.dumps(dict(backend='cpu',modelLoadPassed=True,nativeFormat='gguf',variant=selected['voice'],revision=ming_native.REVISION,speechInferencePassed=True)))
+ kind='ming3' if chosen=='ming3' else 'gpt' if chosen.startswith('gpt-sovits') else 'cosy' if chosen=='cosyvoice3' else 'local' if chosen in ('voxcpm2','wsyue') else 'drama3'
  marker=root/(kind+'-windows-ready.json');verified=json.loads(marker.read_text());verified['speechInferencePassed']=True
  if kind=='gpt':verified['speechVersions']=list(dict.fromkeys(verified.get('speechVersions',[])+[version]))
  if kind=='local':verified['verifiedEngines']=list(dict.fromkeys(verified.get('verifiedEngines',[])+[chosen]))
@@ -395,7 +436,7 @@ def _setup(engine='drama3',backend='auto',allow_cpu_drama=False,requested=None,d
   from drama_full_cuda import MARKER,read
   cuda_receipt=read(root/MARKER,{});cuda_receipt['speechInferencePassed']=True
   (root/MARKER).write_text(json.dumps(cuda_receipt))
- receipt=dict(schemaVersion=1,analysisFallbackReason=analysis_fallback,requestedEngine=engine,engine=chosen,textModel=text_alias,backend=backend,hardware=h,ffmpeg=str(ffmpeg),ffprobe=str(ffprobe),roles=selected,voiceBackend=voice_backend if chosen=='drama3' else backend,dramaBackend=drama_backend,drama3Memory=deployment.get('voiceMemory'),cudaFailure=fallback_reason if chosen=='drama3' else None,allowDramaCPU=chosen=='drama3' and voice_backend=='cpu',modelLoadPassed=True,speechInferencePassed=True,speechQualityCertified=False,warnings=deployment['warnings'])
+ receipt=dict(schemaVersion=1,analysisFallbackReason=analysis_fallback,requestedEngine=engine,engine=chosen,textModel=text_alias,backend=backend,hardware=h,ffmpeg=str(ffmpeg),ffprobe=str(ffprobe),roles=selected,voiceBackend=voice_backend if chosen in ('drama3','ming3') else backend,dramaBackend=drama_backend,drama3Memory=deployment.get('voiceMemory'),cudaFailure=fallback_reason if chosen=='drama3' else None,allowDramaCPU=chosen=='drama3' and voice_backend=='cpu',modelLoadPassed=True,speechInferencePassed=True,speechQualityCertified=False,warnings=deployment['warnings'])
  (root/'native-ready.json').write_text(json.dumps(receipt,indent=2))
  (root/'setup-invalidated.json').unlink(missing_ok=True)
  emit('Native setup completed. The first conversion will validate speech and output on this PC.',ready=receipt,setupStep='ready')

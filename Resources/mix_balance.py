@@ -22,7 +22,8 @@ def levels(pcm,channels=1,sr=24000):
 
 def automatic_enabled(cfg):
     """Basic mix audibility belongs to Normal production, without AI review."""
-    return cfg.get('productionMode')=='normal' or bool(cfg.get('aiAutoFix'))
+    return (__import__('desktop_voice_guard').enabled(cfg) or cfg.get('productionMode')=='normal'
+            or bool(cfg.get('aiAutoFix')))
 
 
 def resolve(cfg,job,background):
@@ -58,7 +59,7 @@ def resolve(cfg,job,background):
             sr=bg.getframerate()
             for row in read_json(Path(job)/'timing.json',[]):
                 path=row.get('renderedAudio')
-                if row.get('skipped') or not path:continue
+                if row.get('skipped') or row.get('originalPreserved') or row.get('originalFallback') or not path:continue
                 try:
                     with wave.open(str(path)) as voice:
                         if voice.getsampwidth()!=2:raise ValueError('Voice is not PCM16')

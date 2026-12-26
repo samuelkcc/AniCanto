@@ -2,7 +2,7 @@ from primary_source import content as primary_content
 """Explicit one-pass production. Quality is unchecked, never certified as passed.
 
 Source timing, reference transcription and media validity remain necessary inputs.
-No character clustering, visual analysis, content audit or quality-driven retakes.
+New desktop requests can attach acoustic matches and advisory listening evidence.
 """
 import array
 import hashlib
@@ -20,6 +20,8 @@ def enabled(cfg):
 
 
 def warning(cfg):
+    if __import__('desktop_voice_guard').enabled(cfg):
+        return '聲線配對、混音及粵語覆聽結果請見校對報告。聽寫差異只供參考。'
     if cfg.get('productionMode')=='normal':
         from normal_mode import WARNING as normal_warning
         from normal_policy import retain
@@ -135,6 +137,7 @@ def translate(w,cfg,job,cues):
                 cues[i][field]=(w.traditional_cantonese(cfg,text.strip()) if language=='yue' else text.strip()) if isinstance(text,str) and text.strip() else ''
                 if cues[i][field]:cues[i][field]=__import__('own_turn').guard(w,cfg,job,cues,i,language,cues[i][field],fresh=True)
                 if not cues[i][field]:cues[i].setdefault('fastDefects',[]).append('missing-'+field)
+                if language=='yue':__import__('dialogue_draft460').check(cfg,cues,i)
             w.atomic_json(Path(job)/'cues.json',cues)
     __import__('source_proofread').review(w,cfg,job,cues)
     __import__('caption_speech_guard').review(w,cfg,job,cues)
@@ -458,6 +461,9 @@ def synthesize(cfg,job,cues,run,emit,generated_paths=None):
         rows.append(row)
         if cfg.get('targetLanguage')=='en' and cue.get('englishOverlapReview'):
             warnings.append(dict(index=row['index'],kind='english-script-overlap-review',message='英文疑似帶入鄰句；未有確認保留意思嘅修正，原稿及錄音保留供覆核。'))
+    if cfg.get('hkReadbackRevision'):
+        from hk_readback import review
+        review(cfg,job,rows,warnings,emit)
     if cfg.get('productionMode')=='normal':
         checkfile=job/'normal-checks.json'
         checks=json.loads(checkfile.read_text()) if checkfile.exists() else {}

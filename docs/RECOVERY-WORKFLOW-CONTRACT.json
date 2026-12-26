@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "id": "anicanto-recovery-workflow-4",
-  "updated": "2026-11-17",
+  "updated": "2026-12-12T18:04:00Z",
   "publicProjection": true,
   "platforms": [
     "macOS",
@@ -9,11 +9,11 @@
   ],
   "status": "Public desktop rules. Private platform implementation logs and device validation are omitted.",
   "applicationUserGuide": {
-    "revision": "guide-desktop-source-coverage-458",
+    "revision": "2026-12-26-desktop-464-1",
     "source": "docs/APPLICATION-USER-GUIDE.json",
-    "sha256": "5441bc8447a043d8b3ab91a2634c40981b2ec3438f026ffc8a47901053236dc7",
-    "controlGuideRevision": "controls-own-voice-first",
-    "controlGuideSHA256": "578e08b67dd09860a41f8263aa7750e97d7d5ea8831e4aadf2be3f38535cfba1"
+    "sha256": "cc082bfb2ee7847b73227965f413412857838bfbff11477978446355f87fb84b",
+    "controlGuideRevision": "2026-12-26-desktop-464-1",
+    "controlGuideSHA256": "6ffef17e8cb67bc5e98e5ebfb3581ee23d10bdaf9c76ef67627dfa776858f017"
   },
   "desktopMixOnset456": {
     "revision": "confirmed-take-onset-1",
@@ -61,7 +61,7 @@
     "version": "0.25.66",
     "build": 458,
     "guideRevision": "guide-desktop-source-coverage-458",
-    "guideSHA256": "5441bc8447a043d8b3ab91a2634c40981b2ec3438f026ffc8a47901053236dc7"
+    "guideSHA256": "92f9df748ede92fb47abfc7858290276b3859666087015ead4ff5d11efd33b80"
   },
   "standardFirstAudible": {
     "revision": "standard-first-audible-196",
@@ -254,7 +254,7 @@
     },
     {
       "id": "WF-03",
-      "requirement": "The default flow keeps the first audible TTS take. AI/ASR findings alone cannot replace it. Mandatory fill handles missing, silent, or damaged audio; optional mutation needs its own explicit permission."
+      "requirement": "Keep the first audible TTS take. AI or ASR findings alone cannot replace it. Mandatory fill handles missing, silent, or damaged audio. The quiet captioned dialogue rule permits one measured, same-engine generic retry in the available allowance. Other changes need their own permission."
     },
     {
       "id": "WF-04",
@@ -312,5 +312,24 @@
       "id": "WF-17",
       "requirement": "Excessive audible-overlap repair is an independent Expert option, default off. Only more than two seconds of confirmed simultaneous target speech permits one faithful rewrite and retake per affected line. Silence and empty gaps do not trigger it."
     }
-  ]
+  ],
+  "desktopReadback464": {
+    "revision": "hk-rendered-464",
+    "platforms": [
+      "macos",
+      "windows"
+    ],
+    "control": "hkCantoneseReadback",
+    "scope": "Basic and Expert. Default on for new Cantonese outputs. Apply explicit off. Install with default Cantonese setup.",
+    "models": {
+      "macos": "hk-asr-mlx8",
+      "windows": "hk-asr-native"
+    },
+    "maxBatchCalls": 1,
+    "maxUniqueTakes": 24,
+    "seconds": 60,
+    "promptText": false,
+    "replacement": false,
+    "resume": "Use the existing reservation and matching audio evidence. Never refund a spent batch."
+  }
 }

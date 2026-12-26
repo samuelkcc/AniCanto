@@ -48,7 +48,7 @@ class SetupExperienceTests(unittest.TestCase):
   hardware=dict(platform='windows',architecture='x86_64',memoryGB=32,acceleratorMemoryGB=16,backend='cuda',nativeWorkflowVersion=1)
   with tempfile.TemporaryDirectory() as d,patch.object(native_setup,'data_root',return_value=Path(d)),patch.object(gpu,'planning_hardware',return_value=hardware):
    plan=native_setup.plan(backend='cpu')
-  self.assertEqual(plan['voiceBackend'],'cpu');self.assertEqual(plan['tools'],[])
+  self.assertEqual(plan['voiceBackend'],'cpu');self.assertEqual([r['id'] for r in plan['tools']],['ollama'])
  def test_verified_small_model_is_kept_in_production_and_missing_setup(self):
   with tempfile.TemporaryDirectory() as folder:
    root=Path(folder);(root/'drama3-windows-ready.json').write_text(json.dumps(dict(variant='drama3-small-iq3',modelLoadPassed=True,speechInferencePassed=True)))
